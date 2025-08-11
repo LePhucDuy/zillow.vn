@@ -1,8 +1,57 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
+import cors from 'cors';
+import * as bodyParser from 'body-parser';
+import basicAuth from 'express-basic-auth';
+import {
+  ClassSerializerInterceptor,
+  INestApplication,
+  Logger,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  app.use(cors());
+  app.enableVersioning({
+    defaultVersion: '1',
+    prefix: 'api/v',
+    type: VersioningType.URI,
+  });
+  app.useGlobalPipes(new ValidationPipe({ transform: true }));
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
+  setupSwagger(app);
+
+  app.use(bodyParser.json({ limit: '100mb' }));
+  app.use(bodyParser.urlencoded({ limit: '100mb', extended: true }));
+
+  await app.listen(3000);
+  Logger.log(`Application is running on: ${await app.getUrl()}`);
+  Logger.log(`API Docs: ${await app.getUrl()}/api-docs`);
+}
+
+function setupSwagger(app: INestApplication<any>) {
+  app.use(
+    '/api-docs',
+    basicAuth({
+      challenge: true,
+      users: { zillow: 'Zillowat123' },
+    }),
+  );
+
+  const config = new DocumentBuilder()
+    .setTitle('Zillow API Documentation')
+    .setVersion('0.0.1')
+    .addBearerAuth()
+    .addServer('http://localhost:3000', 'localhost')
+    .build();
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api-docs', app, documentFactory, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
 }
 bootstrap();

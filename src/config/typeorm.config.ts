@@ -16,7 +16,7 @@ const config = {
   entities: ['dist/**/*.entity.js'],
   migrations: ['dist/database/migrations/*.js'],
   autoLoadEntities: true,
-  synchronize: true,
+  synchronize: false,
   logging: false,
 };
 
