@@ -54,4 +54,4 @@ function setupSwagger(app: INestApplication<any>) {
     },
   });
 }
-bootstrap();
+void bootstrap();

@@ -1,3 +1,3 @@
 [submodule "src/shared"]
 	path = src/shared
-	url = https://github.com/escovietnam-vn/zillow-ts-shared.git
+	url = git@github.com:escovietnam-vn/zillow-ts-shared.git

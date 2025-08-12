@@ -17,7 +17,7 @@ import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.inte
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) =>
-        configService.get('typeorm') as any,
+        configService.get('typeorm')!,
     }),
     GeographyModule,
   ],
