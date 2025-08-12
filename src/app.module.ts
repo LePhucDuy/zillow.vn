@@ -6,6 +6,7 @@ import typeormConfig from './config/typeorm.config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GeographyModule } from './modules/geography/geography.module';
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
+import { PropertyTypeModule } from './modules/property-types/property-types.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.inte
         configService.get('typeorm')!,
     }),
     GeographyModule,
+    PropertyTypeModule,
   ],
   controllers: [AppController],
   providers: [
