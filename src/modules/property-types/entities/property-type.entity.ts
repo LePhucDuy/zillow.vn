@@ -1,3 +1,4 @@
+import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'property_type' })
@@ -13,4 +14,7 @@ export class PropertyTypeEntity {
 
   @Column({ nullable: true })
   description?: string;
+
+  @Column()
+  type: LandTransactionType;
 }

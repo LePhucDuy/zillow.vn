@@ -33,30 +33,40 @@ export class CreatePropertyTypeTable1754905884186
             type: 'varchar',
             isNullable: true,
           },
+          {
+            name: 'type',
+            type: 'varchar',
+            length: '24',
+          },
         ],
       }),
     );
     await queryRunner.query(`
-            INSERT INTO property_type (id, name, slug) VALUES
-                (1, 'Căn Hộ Chung Cư', 'can-ho-chung-cu'),
-                (2, 'Nhà Trong Ngõ', 'nha-trong-ngo'),
-                (3, 'Nhà Mặt Phố', 'nha-mat-pho'),
-                (4, 'Biệt Thự, Liền Kề, Phân Lô', 'biet-thu-lien-ke-phan-lo'),
-                (5, 'Đất Nền, Dự Án', 'dat-nen-du-an'),
-                (6, 'Kho Bãi, Nhà Xưởng', 'kho-bai-nha-xuong'),
-                (7, 'Bất Động Sản Khác', 'bat-dong-san-khac'),
-                (8, 'Nhà Riêng', 'nha-rieng'),
-                (9, 'Nhà Biệt Thự, Liền Kề', 'nha-biet-thu-lien-ke'),
-                (10, 'Shophouse, Nhà Phố Thương Mại', 'shophouse-nha-pho-thuong-mai'),
-                (11, 'Nhà Trọ, Phòng Trọ', 'nha-tro-phong-tro'),
-                (12, 'Văn Phòng', 'van-phong'),
-                (13, 'Sang Nhượng Cửa Hàng, Ki Ốt', 'sang-nhuong-cua-hang-ki-ot'),
-                (14, 'Kho, Nhà Xưởng, Đất', 'kho-nha-xuong-dat'),
-                (15, 'Loại Bất Động Sản Khác', 'loai-bat-dong-san-khac');
-        `);
+      INSERT INTO property_type (id, name, slug, type) VALUES
+        -- Bất Động Sản Mua Bán
+        (1, 'Mua bán Căn Hộ Chung Cư', 'mua-ban-can-ho-chung-cu', 'FOR_SALE'),
+        (2, 'Mua bán Nhà Trong Ngõ', 'mua-ban-nha-trong-ngo', 'FOR_SALE'),
+        (3, 'Mua bán Nhà Mặt Phố', 'mua-ban-nha-mat-pho', 'FOR_SALE'),
+        (4, 'Mua bán Biệt Thự, Liền Kề, Phân Lô', 'mua-ban-biet-thu-lien-ke-phan-lo', 'FOR_SALE'),
+        (5, 'Mua bán Đất Nền, Dự Án', 'mua-ban-dat-nen-du-an', 'FOR_SALE'),
+        (6, 'Mua bán Kho Bãi, Nhà Xưởng', 'mua-ban-kho-bai-nha-xuong', 'FOR_SALE'),
+        (7, 'Mua bán Bất Động Sản Khác', 'mua-ban-bat-dong-san-khac', 'FOR_SALE'),
+
+        -- Bất Động Sản Cho Thuê
+        (8, 'Cho thuê Căn Hộ Chung Cư', 'cho-thue-can-ho-chung-cu', 'FOR_RENT'),
+        (9, 'Cho thuê Nhà Riêng', 'cho-thue-nha-rieng', 'FOR_RENT'),
+        (10, 'Cho thuê Nhà Biệt Thự, Liền Kề', 'cho-thue-nha-biet-thu-lien-ke', 'FOR_RENT'),
+        (11, 'Cho thuê Nhà Mặt Phố', 'cho-thue-nha-mat-pho', 'FOR_RENT'),
+        (12, 'Cho thuê Shophouse, Nhà Phố Thương Mại', 'cho-thue-shophouse-nha-pho-thuong-mai', 'FOR_RENT'),
+        (13, 'Cho thuê Nhà Trọ, Phòng Trọ', 'cho-thue-nha-tro-phong-tro', 'FOR_RENT'),
+        (14, 'Cho thuê Văn Phòng', 'cho-thue-van-phong', 'FOR_RENT'),
+        (15, 'Cho thuê Sang Nhượng Cửa Hàng, Ki Ốt', 'cho-thue-sang-nhuong-cua-hang-ki-ot', 'FOR_RENT'),
+        (16, 'Cho thuê Kho, Nhà Xưởng, Đất', 'cho-thue-kho-nha-xuong-dat', 'FOR_RENT'),
+        (17, 'Cho thuê Loại Bất Động Sản Khác', 'cho-thue-loai-bat-dong-san-khac', 'FOR_RENT');
+    `);
 
     await queryRunner.query(`
-      ALTER SEQUENCE property_type_id_seq RESTART WITH 16;
+      ALTER SEQUENCE property_type_id_seq RESTART WITH 18;
     `);
   }
 

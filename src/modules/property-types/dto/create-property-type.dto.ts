@@ -1,5 +1,6 @@
+import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsEnum, IsNotEmpty } from 'class-validator';
 
 export class CreatePropertyTypeDto {
   @ApiProperty({
@@ -22,4 +23,11 @@ export class CreatePropertyTypeDto {
     required: false,
   })
   description?: string;
+
+  @ApiProperty({
+    required: true,
+  })
+  @IsNotEmpty()
+  @IsEnum(LandTransactionType)
+  type: LandTransactionType;
 }
