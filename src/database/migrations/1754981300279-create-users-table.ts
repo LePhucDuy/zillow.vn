@@ -36,6 +36,7 @@ export class CreateUsersTable1754981300279 implements MigrationInterface {
             name: 'gender',
             type: 'varchar',
             length: '24',
+            isNullable: true,
           },
           {
             name: 'date_of_birth',
@@ -53,6 +54,7 @@ export class CreateUsersTable1754981300279 implements MigrationInterface {
             type: 'varchar',
             length: '256',
             isUnique: true,
+            isNullable: true,
           },
           {
             name: 'address',
