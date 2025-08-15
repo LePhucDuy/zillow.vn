@@ -7,6 +7,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { GeographyModule } from './modules/geography/geography.module';
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { PropertyTypeModule } from './modules/property-types/property-types.module';
+import { UsersModule } from './modules/users/users.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { SharedModule } from './modules/shared/shared.module';
 
 @Module({
   imports: [
@@ -22,6 +25,9 @@ import { PropertyTypeModule } from './modules/property-types/property-types.modu
     }),
     GeographyModule,
     PropertyTypeModule,
+    UsersModule,
+    AuthModule,
+    SharedModule
   ],
   controllers: [AppController],
   providers: [

@@ -1,0 +1,136 @@
+import { Gender } from '@/shared/enums/gender.enum';
+import { Status } from '@/shared/enums/status.enum';
+import { UserRole } from '@/shared/enums/user.enum';
+import { Exclude } from 'class-transformer';
+import { ProvinceEntity } from 'src/modules/geography/entities/province.entity';
+import { WardEntity } from 'src/modules/geography/entities/ward.entity';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+
+@Entity({
+  name: 'users',
+})
+export class UserEntity {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column({
+    name: 'full_name',
+  })
+  fullName: string;
+
+  @Column()
+  gender: Gender;
+
+  @Column({
+    name: 'date_of_birth',
+    nullable: true,
+  })
+  dateOfBirth: Date;
+
+  @Column({
+    unique: true,
+  })
+  phone: string;
+
+  @Column({
+    unique: true,
+    nullable: true,
+  })
+  email: string;
+
+  @Column({
+    nullable: true,
+  })
+  address: string;
+
+  @Column({
+    name: 'cccd',
+    unique: true,
+    nullable: true,
+  })
+  citizenId: string;
+
+  @Column({
+    name: 'cccd_issue_date',
+    nullable: true,
+  })
+  citizenIdIssueDate: Date;
+
+  @Column({
+    name: 'cccd_issue_place',
+    nullable: true,
+  })
+  citizenIdIssuePlace: string;
+
+  @Column({
+    name: 'ekyc_status',
+  })
+  ekycStatus: Status;
+
+  @Column({ default: Status.PENDING })
+  vneid: Status;
+
+  @Column()
+  @Exclude()
+  password: string;
+
+  @Column({
+    name: 'is_broker',
+  })
+  isBroker: boolean;
+
+  @Column({
+    name: 'province_code',
+    nullable: true,
+  })
+  provinceCode: string;
+
+  @OneToOne(() => ProvinceEntity, {
+    eager: true,
+  })
+  @JoinColumn({
+    name: 'province_code',
+  })
+  province?: ProvinceEntity;
+
+  @Column({
+    name: 'ward_code',
+    nullable: true,
+  })
+  wardCode: string;
+
+  @OneToOne(() => WardEntity, {
+    eager: true,
+  })
+  @JoinColumn({
+    name: 'ward_code',
+  })
+  ward?: WardEntity;
+
+  @Column()
+  role: UserRole;
+
+  @Column({
+    nullable: true,
+  })
+  avatar: string;
+
+  @CreateDateColumn({
+    name: 'created_at',
+  })
+  createdAt: Date;
+
+  @UpdateDateColumn({
+    name: 'updated_at',
+    nullable: true,
+  })
+  updatedAt: Date;
+}

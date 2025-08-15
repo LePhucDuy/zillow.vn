@@ -1,0 +1,77 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
+import { UsersService } from './users.service';
+import { CreateUserDto } from './dto/request/create-user.dto';
+import { UpdateUserDto } from './dto/request/update-user.dto';
+import { UserResponseDto } from './dto/response/user-response.dto';
+import { Public, Roles } from '../shared/constant/meta-data';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { UserRole } from '@/shared/enums/user.enum';
+import { Gender } from '@/shared/enums/gender.enum';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+
+@Controller({
+  path: 'admin/users',
+  version: '1',
+})
+@ApiTags('Users Admin')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
+export class UsersAdminController {
+  constructor(private readonly usersService: UsersService) {}
+
+  @Post()
+  create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
+    return this.usersService.create(createUserDto);
+  }
+
+  @Post('create-super-admin')
+  @Public()
+  @ApiOperation({ summary: 'Create super admin (one-time setup)' })
+  async createSuperAdmin(): Promise<UserResponseDto> {
+    const superAdminEmail = 'super_admin@yopmail.com';
+    const existingUser = await this.usersService.findOne({
+      where: { email: superAdminEmail },
+    });
+
+    if (existingUser) return existingUser;
+
+    const input: CreateUserDto = {
+      email: superAdminEmail,
+      phone: '0987654321',
+      password: 'Zillow@123',
+      role: UserRole.SUPER_ADMIN,
+      fullName: 'Super Admin',
+      gender: Gender.MALE,
+    };
+
+    return this.usersService.create(input);
+  }
+
+  @Get()
+  findAll(@Query() paginationQuery: PaginationQueryDto) {
+    return this.usersService.findAll(paginationQuery);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    return this.usersService.update(+id, updateUserDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.usersService.remove(+id);
+  }
+}
