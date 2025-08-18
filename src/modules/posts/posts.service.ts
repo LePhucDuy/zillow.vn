@@ -1,0 +1,121 @@
+import { StringUtil } from '@/shared/utils/string.util';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Not, Repository } from 'typeorm';
+import { PaginationService } from '../shared/service/pagination.service';
+import { CreatePostDto } from './dto/create-post.dto';
+import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
+import { PostEntity } from './entities/post.entity';
+
+@Injectable()
+export class PostsService {
+  constructor(
+    @InjectRepository(PostEntity)
+    private readonly postRepository: Repository<PostEntity>,
+    private readonly paginationService: PaginationService,
+  ) {}
+
+  private async ensureSlugIsUnique(slug: string, id?: number) {
+    const count = await this.postRepository.countBy({
+      slug,
+      ...(id ? { id: Not(id) } : {}),
+    });
+    return count === 0;
+  }
+
+  async create(input: CreatePostDto) {
+    if (input.slug) {
+      const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
+
+      if (!isSlugUnique) {
+        throw new ConflictException('Slug đã tồn tại');
+      }
+    } else {
+      input.slug = StringUtil.generateSlug(input.title);
+    }
+
+    const post = this.postRepository.create(input);
+    // TODO: upload featured image
+    return this.postRepository.save(post);
+  }
+
+  paginate(paginationQuery: FiltersPostPaginateDto) {
+    return this.paginationService.paginate(
+      this.postRepository,
+      paginationQuery,
+      {
+        where: {
+          ...(paginationQuery.status ? { status: paginationQuery.status } : {}),
+        },
+        order: { createdAt: 'DESC' },
+      },
+    );
+  }
+
+  findAll() {
+    return this.postRepository.find({
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+  }
+
+  async findOne(id: number) {
+    const post = await this.postRepository.findOneBy({ id });
+
+    if (!post) {
+      throw new NotFoundException('Không tìm thấy bài viết');
+    }
+
+    return post;
+  }
+
+  async findOneBySlug(slug: string) {
+    const post = await this.postRepository.findOneBy({ slug });
+
+    if (!post) {
+      throw new NotFoundException('Không tìm thấy bài viết');
+    }
+
+    return post;
+  }
+
+  async update(id: number, input: UpdatePostDto) {
+    if (input.slug) {
+      const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
+
+      if (!isSlugUnique) {
+        throw new ConflictException('Slug đã tồn tại');
+      }
+    } else {
+      input.slug = StringUtil.generateSlug(input.title!);
+    }
+
+    const post = await this.findOne(id);
+    post.title = input.title!;
+    post.slug = input.slug || post.slug;
+    post.postCategoryId = input.postCategoryId!;
+    post.excerpt = input.excerpt!;
+    post.content = input.content!;
+    post.keywords = input.keywords || '';
+    post.status = input.status!;
+    // TODO: upload featured image
+
+    return this.postRepository.save(post);
+  }
+
+  async remove(id: number) {
+    const result = await this.postRepository.delete(id);
+
+    if (result.affected === 0) {
+      throw new NotFoundException('Không tìm thấy bài viết');
+    }
+
+    return true;
+  }
+}

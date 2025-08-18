@@ -1,15 +1,17 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import typeormConfig from './config/typeorm.config';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { GeographyModule } from './modules/geography/geography.module';
-import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
-import { PropertyTypeModule } from './modules/property-types/property-types.module';
-import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { GeographyModule } from './modules/geography/geography.module';
+import { PropertyTypeModule } from './modules/property-types/property-types.module';
+import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { SharedModule } from './modules/shared/shared.module';
+import { UsersModule } from './modules/users/users.module';
+import { PostCategoriesModule } from './modules/post-categories/post-categories.module';
+import { PostsModule } from './modules/posts/posts.module';
 
 @Module({
   imports: [
@@ -27,7 +29,9 @@ import { SharedModule } from './modules/shared/shared.module';
     PropertyTypeModule,
     UsersModule,
     AuthModule,
-    SharedModule
+    SharedModule,
+    PostCategoriesModule,
+    PostsModule,
   ],
   controllers: [AppController],
   providers: [
