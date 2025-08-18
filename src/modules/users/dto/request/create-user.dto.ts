@@ -1,54 +1,68 @@
 import { Gender } from '@/shared/enums/gender.enum';
-import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsEnum, IsNotEmpty } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsDateString,
+} from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty()
   @IsNotEmpty()
   fullName: string;
 
-  @ApiProperty()
-  @IsNotEmpty()
+  @ApiProperty({
+    enum: Gender,
+  })
   @IsEnum(Gender)
+  @IsOptional()
   gender: Gender;
 
   @ApiProperty({
     required: false,
     default: null,
   })
-  dateOfBirth?: Date;
+  @IsOptional()
+  @IsDateString()
+  dateOfBirth?: string;
 
   @ApiProperty({
     required: false,
     default: null,
   })
+  @IsOptional()
   citizenId?: string;
 
   @ApiProperty({
     required: false,
     default: null,
   })
-  citizenIdIssueDate?: Date;
+  @IsOptional()
+  @IsDateString()
+  citizenIdIssueDate?: string;
 
   @ApiProperty({
     required: false,
     default: null,
   })
+  @IsOptional()
   citizenIdIssuePlace?: string;
 
   @ApiProperty({
     required: false,
     default: null,
   })
+  @IsOptional()
   avatar?: string;
 
-  @ApiProperty()
   @ApiProperty({
-    default: 'email@exapmle.com',
+    default: 'email@example.com',
     nullable: true,
   })
+  @IsOptional()
   @IsEmail()
   email: string;
 
@@ -62,26 +76,30 @@ export class CreateUserDto {
 
   @ApiProperty({
     default: UserRole.USER,
+    enum: UserRole,
   })
-  @IsNotEmpty()
   @IsEnum(UserRole)
+  @IsOptional()
   role: UserRole;
 
   @ApiProperty({
     required: false,
     default: null,
   })
+  @IsOptional()
   address?: string;
 
   @ApiProperty({
     required: false,
     default: null,
   })
+  @IsOptional()
   provinceCode?: string;
 
   @ApiProperty({
     required: false,
     default: null,
   })
+  @IsOptional()
   wardCode?: string;
 }
