@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { CreatePostCategoryDto } from './dto/create-post-category.dto';
 import { UpdatePostCategoryDto } from './dto/update-post-category.dto';
 import { PostCategoryEntity } from './entities/post-category.entity';
@@ -20,9 +20,8 @@ export class PostCategoriesService {
   private async ensureSlugIsUnique(slug: string, id?: number) {
     const count = await this.postCategoryRepository.countBy({
       slug,
-      id: id,
+      ...(id ? { id: Not(id) } : {}),
     });
-
     return count === 0;
   }
 
@@ -38,7 +37,6 @@ export class PostCategoriesService {
     }
 
     const newCategory = this.postCategoryRepository.create(input);
-    // TODO: upload featured image
     return this.postCategoryRepository.save(newCategory);
   }
 
@@ -72,7 +70,7 @@ export class PostCategoriesService {
 
   async update(id: number, input: UpdatePostCategoryDto) {
     if (input.slug) {
-      const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
+      const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
 
       if (!isSlugUnique) {
         throw new ConflictException('Slug đã tồn tại');
@@ -83,8 +81,7 @@ export class PostCategoriesService {
 
     const category = await this.findOne(id);
     category.name = input.name;
-    category.slug = input.slug;
-    // TODO: upload featured image
+    category.slug = input.slug || category.slug;
 
     return this.postCategoryRepository.save(category);
   }

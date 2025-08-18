@@ -1,0 +1,53 @@
+import { PostStatus } from '@/shared/enums/post-status';
+import {
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  Query,
+} from '@nestjs/common';
+import { ApiParam, ApiTags } from '@nestjs/swagger';
+import { Public } from '../shared/constant/meta-data';
+import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
+import { PostEntity } from './entities/post.entity';
+import { PostsService } from './posts.service';
+
+@Controller({
+  version: '1',
+  path: 'posts',
+})
+@ApiTags('[PUBLIC] Posts')
+@Public()
+export class PostsController {
+  constructor(private readonly postsService: PostsService) {}
+
+  @Get()
+  findAll(@Query() paginationQuery: FiltersPostPaginateDto) {
+    return this.postsService.paginate({
+      ...paginationQuery,
+      status: PostStatus.PUBLISHED, // only fetch published posts for public users
+    });
+  }
+
+  @Get(':id')
+  @ApiParam({
+    name: 'id',
+    description: 'ID or slug of the post',
+    type: String,
+  })
+  async findOne(@Param('id') id: string) {
+    let post: PostEntity;
+
+    if (isNaN(+id)) {
+      post = await this.postsService.findOneBySlug(id);
+    } else {
+      post = await this.postsService.findOne(+id);
+    }
+
+    if (!post || post.status !== PostStatus.PUBLISHED) {
+      throw new NotFoundException();
+    }
+
+    return post;
+  }
+}

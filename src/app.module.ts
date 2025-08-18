@@ -11,6 +11,7 @@ import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.inte
 import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
 import { PostCategoriesModule } from './modules/post-categories/post-categories.module';
+import { PostsModule } from './modules/posts/posts.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { PostCategoriesModule } from './modules/post-categories/post-categories.
     AuthModule,
     SharedModule,
     PostCategoriesModule,
+    PostsModule,
   ],
   controllers: [AppController],
   providers: [
