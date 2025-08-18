@@ -1,20 +1,7 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-} from '@nestjs/common';
-import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/request/create-user.dto';
+import { Body, Controller, Param, Patch } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { UpdateUserDto } from './dto/request/update-user.dto';
-import { UserResponseDto } from './dto/response/user-response.dto';
-import { Public } from '../shared/constant/meta-data';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { UserRole } from '@/shared/enums/user.enum';
-import { Gender } from '@/shared/enums/gender.enum';
+import { UsersService } from './users.service';
 
 @Controller({
   path: 'users',
@@ -23,6 +10,7 @@ import { Gender } from '@/shared/enums/gender.enum';
 @ApiTags('Users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(+id, updateUserDto);
