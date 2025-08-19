@@ -1,3 +1,4 @@
+import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
@@ -129,8 +130,11 @@ export class UserEntity {
   createdAt: Date;
 
   @UpdateDateColumn({
-    name: 'updated_at',
+    name: 'updated_at', 
     nullable: true,
   })
   updatedAt: Date;
+
+  @OneToOne(() => BrokerEntity, (broker) => broker.user)
+  broker?: BrokerEntity;
 }

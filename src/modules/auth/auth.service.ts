@@ -28,7 +28,6 @@ export class AuthService {
     };
 
     const token = this.jwtService.sign(payload);
-    this.logger.log(`User signed in: ${user.id}`);
 
     return {
       user,
@@ -68,9 +67,6 @@ export class AuthService {
       return null;
     }
 
-    this.logger.log(`Checking user ${phone}`);
-    this.logger.log(`Password match: ${isPasswordValid}`);
-
     return user;
   }
 
@@ -80,6 +76,7 @@ export class AuthService {
       relations: {
         province: true,
         ward: true,
+        broker: true,
       },
       loadEagerRelations: false,
     });

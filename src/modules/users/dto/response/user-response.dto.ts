@@ -1,4 +1,5 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
+import { IBrokerResponseDto } from '@/modules/brokers/dto/response/broker-response.dto';
 import { IProvinceResponseDto } from '@/modules/geography/dto/province-response.dto';
 import { IWardResponseDto } from '@/modules/geography/dto/ward-response.dto';
 import { Gender } from '@/shared/enums/gender.enum';
@@ -22,6 +23,7 @@ export interface IUserResponseDto {
   vneid?: Status;
   isBroker?: boolean;
   avatar?: string;
+  broker?: IBrokerResponseDto;
 }
 
 export class UserResponseDto
