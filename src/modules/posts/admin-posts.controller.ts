@@ -8,8 +8,10 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Roles } from '../shared/constant/meta-data';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
@@ -22,6 +24,7 @@ import { PostsService } from './posts.service';
 })
 @ApiTags('[ADMIN] Posts')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MODERATOR)
 export class AdminPostsController {
   constructor(private readonly postsService: PostsService) {}
