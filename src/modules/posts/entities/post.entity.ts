@@ -43,7 +43,7 @@ export class PostEntity {
   content: string;
 
   @Column()
-  keywords: string;
+  keywords?: string;
 
   @Column({
     name: 'view_count',
