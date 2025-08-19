@@ -1,6 +1,6 @@
 import { PostStatus } from '@/shared/enums/post-status';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreatePostDto {
   @ApiProperty()
@@ -18,7 +18,7 @@ export class CreatePostDto {
     default: null,
   })
   @IsOptional()
-  postCategoryId: number;
+  postCategoryId?: number;
 
   @ApiProperty()
   @IsNotEmpty()
@@ -41,6 +41,13 @@ export class CreatePostDto {
   })
   @IsOptional()
   featuredImage?: string;
+
+  @ApiProperty({
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isFeatured: boolean;
 
   @ApiProperty({
     enum: PostStatus,

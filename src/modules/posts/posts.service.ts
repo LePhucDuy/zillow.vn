@@ -29,14 +29,13 @@ export class PostsService {
   }
 
   async create(input: CreatePostDto) {
-    if (input.slug) {
-      const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
-
-      if (!isSlugUnique) {
-        throw new ConflictException('Slug đã tồn tại');
-      }
-    } else {
+    if (!input.slug || input.slug.trim() === '') {
       input.slug = StringUtil.generateSlug(input.title);
+    }
+    const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
+
+    if (!isSlugUnique) {
+      throw new ConflictException('Slug đã tồn tại');
     }
 
     const post = this.postRepository.create(input);
@@ -86,27 +85,30 @@ export class PostsService {
   }
 
   async update(id: number, input: UpdatePostDto) {
-    if (input.slug) {
-      const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
-
-      if (!isSlugUnique) {
-        throw new ConflictException('Slug đã tồn tại');
-      }
-    } else {
+    if (!input.slug || input.slug.trim() === '') {
       input.slug = StringUtil.generateSlug(input.title!);
+    }
+    const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
+
+    if (!isSlugUnique) {
+      throw new ConflictException('Slug đã tồn tại');
     }
 
     const post = await this.findOne(id);
     post.title = input.title!;
     post.slug = input.slug || post.slug;
-    post.postCategoryId = input.postCategoryId!;
+    post.postCategory = input.postCategoryId
+      ? ({ id: input.postCategoryId } as any)
+      : null;
     post.excerpt = input.excerpt!;
     post.content = input.content!;
     post.keywords = input.keywords || '';
     post.status = input.status!;
+    post.isFeatured = input.isFeatured || false;
     // TODO: upload featured image
 
-    return this.postRepository.save(post);
+    const updatedPost = await this.postRepository.save(post);
+    return updatedPost;
   }
 
   async remove(id: number) {

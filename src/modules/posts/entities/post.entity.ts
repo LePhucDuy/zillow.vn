@@ -7,6 +7,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -23,12 +24,10 @@ export class PostEntity {
   @Column()
   slug: string;
 
-  @Column({
-    name: 'post_category_id',
-  })
+  @RelationId((post: PostEntity) => post.postCategory)
   postCategoryId: number;
 
-  @ManyToOne(() => PostCategoryEntity, {
+  @ManyToOne(() => PostCategoryEntity, (category) => category.posts, {
     eager: true,
   })
   @JoinColumn({
@@ -47,9 +46,10 @@ export class PostEntity {
 
   @Column({
     name: 'view_count',
+    type: 'int',
     default: 0,
   })
-  viewCount: string;
+  viewCount: number;
 
   @Column({
     name: 'featured_image',

@@ -30,12 +30,13 @@ export class AdminPostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Post()
-  create(@Body() createPostDto: CreatePostDto) {
-    return this.postsService.create(createPostDto);
+  create(@Body() input: CreatePostDto) {
+    return this.postsService.create(input);
   }
 
   @Get()
   findAll(@Query() paginationQuery: FiltersPostPaginateDto) {
+    // paginationQuery.perPage = 1;
     return this.postsService.paginate(paginationQuery);
   }
 
@@ -45,8 +46,8 @@ export class AdminPostsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePostDto: UpdatePostDto) {
-    return this.postsService.update(+id, updatePostDto);
+  update(@Param('id') id: string, @Body() input: UpdatePostDto) {
+    return this.postsService.update(+id, input);
   }
 
   @Delete(':id')
