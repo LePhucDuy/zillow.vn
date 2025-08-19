@@ -5,6 +5,7 @@ import {
   Request,
   Body,
   Patch,
+  Param,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -59,8 +60,7 @@ export class AuthController {
   }
 
   @Patch('profile')
-  @ApiOperation({ summary: 'Update current user profile' })
-  @ApiBody({ type: UpdateUserDto, description: 'User update data' })
+  @ApiBody({ type: UpdateUserDto })
   @ApiBearerAuth()
   async updateCurrentUser(
     @CurrentUser() user: AuthEntity,

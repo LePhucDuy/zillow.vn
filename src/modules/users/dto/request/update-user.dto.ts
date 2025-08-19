@@ -58,4 +58,8 @@ export class UpdateUserDto {
   @ApiProperty({ required: false })
   @IsOptional()
   wardCode?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  isBroker?: boolean;
 }

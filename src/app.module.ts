@@ -12,6 +12,8 @@ import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
 import { PostCategoriesModule } from './modules/post-categories/post-categories.module';
 import { PostsModule } from './modules/posts/posts.module';
+import { BrokersModule } from './modules/brokers/brokers.module';
+import { BrokerCertificatesModule } from './modules/broker_certificates/broker_certificates.module';
 
 @Module({
   imports: [
@@ -32,6 +34,8 @@ import { PostsModule } from './modules/posts/posts.module';
     SharedModule,
     PostCategoriesModule,
     PostsModule,
+    BrokersModule,
+    BrokerCertificatesModule,
   ],
   controllers: [AppController],
   providers: [

@@ -14,12 +14,12 @@ import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { Public, Roles } from '../shared/constant/meta-data';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@/shared/enums/user.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { BrokersService } from '../brokers/brokers.service';
 
 @Controller({
   path: 'admin/users',
@@ -27,9 +27,12 @@ import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 })
 @ApiTags('Users Admin')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 export class UsersAdminController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly brokersService: BrokersService,
+  ) {}
 
   @Post()
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
@@ -76,5 +79,17 @@ export class UsersAdminController {
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
   remove(@Param('id') id: string) {
     return this.usersService.remove(+id);
+  }
+
+  @Patch('approve/:brokerId')
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
+  approve(@Param('brokerId') brokerId: number) {
+    return this.brokersService.approve(brokerId);
+  }
+
+  @Patch('reject/:brokerId')
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
+  reject(@Param('brokerId') brokerId: number) {
+    return this.brokersService.reject(brokerId);
   }
 }
