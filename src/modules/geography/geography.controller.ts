@@ -1,16 +1,14 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { GeographyService } from './geography.service';
 import { ProvinceResponseDto } from './dto/province-response.dto';
 import { WardResponseDto } from './dto/ward-response.dto';
-import { Public } from '../shared/constant/meta-data';
+import { GeographyService } from './geography.service';
 
 @Controller({
   path: 'provinces',
   version: '1',
 })
 @ApiTags('Geographic Data')
-@Public()
 export class GeographyController {
   constructor(private readonly geographyService: GeographyService) {}
 

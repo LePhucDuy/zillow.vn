@@ -56,6 +56,11 @@ export class PostEntity {
   })
   featuredImage?: string;
 
+  @Column({
+    name: 'is_featured',
+  })
+  isFeatured: boolean;
+
   @Column()
   status: PostStatus;
 

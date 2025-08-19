@@ -63,6 +63,11 @@ export class CreatePostsTable1755500654488 implements MigrationInterface {
             isNullable: true,
           },
           {
+            name: 'is_featured',
+            type: 'boolean',
+            default: false,
+          },
+          {
             name: 'status',
             type: 'varchar(24)',
             default: "'draft'",

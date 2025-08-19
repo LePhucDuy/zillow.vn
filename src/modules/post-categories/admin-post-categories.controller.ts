@@ -7,9 +7,11 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { Public, Roles } from '../shared/constant/meta-data';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Roles } from '../shared/constant/meta-data';
 import { CreatePostCategoryDto } from './dto/create-post-category.dto';
 import { UpdatePostCategoryDto } from './dto/update-post-category.dto';
 import { PostCategoriesService } from './post-categories.service';
@@ -20,6 +22,7 @@ import { PostCategoriesService } from './post-categories.service';
 })
 @ApiTags('[ADMIN] Post categories')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MODERATOR)
 export class AdminPostCategoriesController {
   constructor(private readonly postCategoriesService: PostCategoriesService) {}
@@ -30,13 +33,11 @@ export class AdminPostCategoriesController {
   }
 
   @Get()
-  @Public()
   findAll() {
     return this.postCategoriesService.findAll();
   }
 
   @Get(':id')
-  @Public()
   findOne(@Param('id') id: string) {
     return this.postCategoriesService.findOne(+id);
   }
