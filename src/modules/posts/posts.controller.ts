@@ -22,7 +22,7 @@ export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Get()
-  findAll(@Query() paginationQuery: FiltersPostPaginateDto) {
+  async findAll(@Query() paginationQuery: FiltersPostPaginateDto) {
     return this.postsService.paginate({
       ...paginationQuery,
       status: PostStatus.PUBLISHED, // only fetch published posts for public users

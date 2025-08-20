@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { FindOptionsWhere, Not, Raw, Repository } from 'typeorm';
 import { PaginationService } from '../shared/service/pagination.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
@@ -43,17 +43,25 @@ export class PostsService {
     return this.postRepository.save(post);
   }
 
-  paginate(paginationQuery: FiltersPostPaginateDto) {
-    return this.paginationService.paginate(
-      this.postRepository,
-      paginationQuery,
-      {
-        where: {
-          ...(paginationQuery.status ? { status: paginationQuery.status } : {}),
-        },
-        order: { createdAt: 'DESC' },
-      },
-    );
+  paginate(filters: FiltersPostPaginateDto) {
+    const where: FindOptionsWhere<PostEntity> = {
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.postCategoryId
+        ? { postCategory: { id: filters.postCategoryId } }
+        : {}),
+    };
+
+    if (filters.search) {
+      where.title = Raw(
+        () =>
+          `unaccent(lower(title)) ILIKE unaccent(lower('%${filters.search}%'))`,
+      );
+    }
+
+    return this.paginationService.paginate(this.postRepository, filters, {
+      where,
+      order: { createdAt: 'DESC' },
+    });
   }
 
   findAll() {

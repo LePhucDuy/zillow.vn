@@ -16,4 +16,11 @@ export class FiltersPostPaginateDto extends PaginationQueryDto {
   })
   @IsOptional()
   status?: PostStatus;
+
+  @ApiProperty({
+    required: false,
+    default: null,
+  })
+  @IsOptional()
+  postCategoryId?: number;
 }

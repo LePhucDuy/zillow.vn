@@ -1,6 +1,7 @@
 import { UserRole } from '@/shared/enums/user.enum';
 import {
   Body,
+  ClassSerializerInterceptor,
   Controller,
   Delete,
   Get,
@@ -9,12 +10,15 @@ import {
   Post,
   Query,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { plainToInstance } from 'class-transformer';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Roles } from '../shared/constant/meta-data';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
+import { PostCollectionResponseDto } from './dto/response/post-collection-response.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostsService } from './posts.service';
 
@@ -34,24 +38,35 @@ export class AdminPostsController {
     return this.postsService.create(input);
   }
 
+  @UseInterceptors(ClassSerializerInterceptor)
   @Get()
-  findAll(@Query() paginationQuery: FiltersPostPaginateDto) {
+  async findAll(@Query() paginationQuery: FiltersPostPaginateDto) {
     // paginationQuery.perPage = 1;
-    return this.postsService.paginate(paginationQuery);
+    const data = await this.postsService.paginate(paginationQuery);
+
+    const result = plainToInstance(PostCollectionResponseDto, data.result, {
+      excludeExtraneousValues: true,
+      enableImplicitConversion: true,
+    });
+
+    return {
+      meta: data.meta,
+      result,
+    };
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string) {
     return this.postsService.findOne(+id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() input: UpdatePostDto) {
+  async update(@Param('id') id: string, @Body() input: UpdatePostDto) {
     return this.postsService.update(+id, input);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
     return this.postsService.remove(+id);
   }
 }
