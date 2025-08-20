@@ -25,7 +25,7 @@ import { BrokersService } from '../brokers/brokers.service';
   path: 'admin/users',
   version: '1',
 })
-@ApiTags('Users Admin')
+@ApiTags('[ADMIN] Users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 export class UsersAdminController {

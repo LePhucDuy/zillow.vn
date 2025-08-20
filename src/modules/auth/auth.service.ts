@@ -1,14 +1,15 @@
+import { PasswordUtil } from '@/core/utils/password.util';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { UserEntity } from '../users/entities/user.entity';
-import { AuthResponseDto } from './dto/response/auth-response.dto';
-import { AuthEntity } from './entities/auth.entity';
 import { JwtService } from '@nestjs/jwt';
-import { UsersService } from '../users/users.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PasswordUtil } from '@/core/utils/password.util';
 import { CreateUserDto } from '../users/dto/request/create-user.dto';
 import { UpdateUserDto } from '../users/dto/request/update-user.dto';
+import { UserEntity } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
+import { ChangePasswordDto } from './dto/request/change-password.dto';
+import { AuthResponseDto } from './dto/response/auth-response.dto';
+import { AuthEntity } from './entities/auth.entity';
 
 @Injectable()
 export class AuthService {
@@ -91,5 +92,21 @@ export class AuthService {
     updateUserDto: UpdateUserDto,
   ): Promise<UserEntity> {
     return this.usersService.update(id, updateUserDto);
+  }
+
+  async changePassword(
+    id: number,
+    input: ChangePasswordDto,
+  ): Promise<UserEntity> {
+    const isOldPasswordValid = await this.usersService.verifyPassword(
+      id,
+      input.password,
+    );
+
+    if (!isOldPasswordValid) {
+      throw new UnauthorizedException('Mật khẩu cũ không chính xác');
+    }
+
+    return this.usersService.updatePassword(id, input.newPassword);
   }
 }
