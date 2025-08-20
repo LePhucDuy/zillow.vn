@@ -130,7 +130,7 @@ export class UserEntity {
   createdAt: Date;
 
   @UpdateDateColumn({
-    name: 'updated_at', 
+    name: 'updated_at',
     nullable: true,
   })
   updatedAt: Date;

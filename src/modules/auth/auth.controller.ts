@@ -1,26 +1,25 @@
+import { CurrentUser } from '@/core/decorator/user.decorator';
+import { Status } from '@/shared/enums/status.enum';
+import { UserRole } from '@/shared/enums/user.enum';
 import {
-  Controller,
-  Post,
-  UseGuards,
-  Request,
   Body,
+  Controller,
   Patch,
-  Param,
+  Post,
+  SerializeOptions,
+  UseGuards,
 } from '@nestjs/common';
-import { AuthService } from './auth.service';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { LocalAuthGuard } from './guards/local-auth.guard';
 import { Public } from '../shared/constant/meta-data';
+import { CreateUserDto } from '../users/dto/request/create-user.dto';
+import { UpdateUserDto } from '../users/dto/request/update-user.dto';
+import { UserResponseDto } from '../users/dto/response/user-response.dto';
+import { UserEntity } from '../users/entities/user.entity';
+import { AuthService } from './auth.service';
 import { LoginDto } from './dto/request/login.dto';
 import { AuthResponseDto } from './dto/response/auth-response.dto';
-import { CreateUserDto } from '../users/dto/request/create-user.dto';
-import { UserResponseDto } from '../users/dto/response/user-response.dto';
-import { UserRole } from '@/shared/enums/user.enum';
-import { Status } from '@/shared/enums/status.enum';
-import { UpdateUserDto } from '../users/dto/request/update-user.dto';
 import { AuthEntity } from './entities/auth.entity';
-import { CurrentUser } from '@/core/decorator/user.decorator';
-import { UserEntity } from '../users/entities/user.entity';
+import { LocalAuthGuard } from './guards/local-auth.guard';
 
 @Controller({
   path: 'auth',
@@ -38,7 +37,7 @@ export class AuthController {
     type: LoginDto,
     description: 'Login credentials',
   })
-  async signIn(@CurrentUser() user: UserEntity): Promise<AuthResponseDto> {
+  signIn(@CurrentUser() user: UserEntity): AuthResponseDto {
     return this.authService.signIn(user);
   }
 
@@ -49,6 +48,7 @@ export class AuthController {
     type: CreateUserDto,
     description: 'User registration data',
   })
+  @SerializeOptions({ type: UserEntity })
   async signUp(@Body() input: CreateUserDto): Promise<UserResponseDto> {
     const signupData = {
       ...input,
