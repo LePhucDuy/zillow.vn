@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { PropertyOwnersService } from './property-owners.service';
 import { CreatePropertyOwnerDto } from './dto/create-property-owner.dto';
 import { UpdatePropertyOwnerDto } from './dto/update-property-owner.dto';
@@ -16,14 +24,16 @@ export class PropertyOwnersController {
   findAll() {
     return this.propertyOwnersService.findAll();
   }
-
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.propertyOwnersService.findOne(+id);
+  async findOne(@Param('id') id: number) {
+    return this.propertyOwnersService.findOne({ where: { id } });
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updatePropertyOwnerDto: UpdatePropertyOwnerDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updatePropertyOwnerDto: UpdatePropertyOwnerDto,
+  ) {
     return this.propertyOwnersService.update(+id, updatePropertyOwnerDto);
   }
 
