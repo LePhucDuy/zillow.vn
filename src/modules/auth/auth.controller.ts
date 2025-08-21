@@ -7,9 +7,18 @@ import {
   Patch,
   Post,
   SerializeOptions,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Public } from '../shared/constant/meta-data';
 import { CreateUserDto } from '../users/dto/request/create-user.dto';
 import { UpdateUserDto } from '../users/dto/request/update-user.dto';
@@ -65,11 +74,15 @@ export class AuthController {
   @ApiBody({ type: UpdateUserDto })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('avatar'))
   async updateCurrentUser(
     @CurrentUser() user: AuthEntity,
-    @Body() updateUserDto: UpdateUserDto,
+    @Body() input: UpdateUserDto,
+    @UploadedFile() avatar?: Express.Multer.File,
   ): Promise<UserResponseDto> {
-    return this.authService.updateCurrentUser(user.id, updateUserDto);
+    input.avatar = avatar;
+    return this.authService.updateCurrentUser(user.id, input);
   }
 
   @Patch('profile/change-password')

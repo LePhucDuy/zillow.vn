@@ -23,6 +23,7 @@ export interface IUserResponseDto {
   vneid?: Status;
   isBroker?: boolean;
   avatar?: string;
+  avatarUrl?: string | null;
   broker?: IBrokerResponseDto;
 }
 

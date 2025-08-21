@@ -1,7 +1,7 @@
+import { Gender } from '@/shared/enums/gender.enum';
+import { UserRole } from '@/shared/enums/user.enum';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsEnum, IsOptional } from 'class-validator';
-import { UserRole } from '@/shared/enums/user.enum';
-import { Gender } from '@/shared/enums/gender.enum';
 
 export class UpdateUserDto {
   @ApiProperty({ required: false })
@@ -28,10 +28,6 @@ export class UpdateUserDto {
   @ApiProperty({ required: false })
   @IsOptional()
   citizenIdIssuePlace?: string;
-
-  @ApiProperty({ required: false })
-  @IsOptional()
-  avatar?: string;
 
   @ApiProperty({
     required: false,
@@ -62,4 +58,13 @@ export class UpdateUserDto {
   @ApiProperty({ required: false })
   @IsOptional()
   isBroker?: boolean;
+
+  @ApiProperty({
+    required: false,
+    type: 'string',
+    format: 'binary',
+    description: 'Avatar image file',
+  })
+  @IsOptional()
+  avatar?: Express.Multer.File;
 }

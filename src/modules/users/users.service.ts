@@ -1,24 +1,27 @@
+import { PasswordUtil } from '@/core/utils/password.util';
 import {
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { MinioClientService } from '../minio-client/minio-client.service';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { BaseService } from '../shared/service/base.service';
+import { PaginationService } from '../shared/service/pagination.service';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
-import { PasswordUtil } from '@/core/utils/password.util';
-import { InjectRepository } from '@nestjs/typeorm';
 import { UserEntity } from './entities/user.entity';
-import { Repository } from 'typeorm';
-import { BaseService } from '../shared/service/base.service';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
-import { PaginationService } from '../shared/service/pagination.service';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
   constructor(
+    private readonly dataSource: DataSource,
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
     private readonly paginationService: PaginationService,
+    private readonly minioClientService: MinioClientService,
   ) {
     super(userRepository);
   }
@@ -46,16 +49,34 @@ export class UsersService extends BaseService<UserEntity> {
     );
   }
 
-  async update(id: number, updateUserDto: UpdateUserDto) {
+  async update(id: number, input: UpdateUserDto): Promise<UserEntity> {
     const user = await this.userRepository.findOne({ where: { id } });
 
     if (!user) {
       throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
     }
-    const updatedUser = this.userRepository.merge(user, updateUserDto);
-    await this.userRepository.save(updatedUser);
 
-    return updatedUser;
+    return this.dataSource.manager.transaction(async (entityManager) => {
+      const { avatar, ...rest } = input;
+      const repo = entityManager.getRepository(UserEntity);
+      const updatedUser = repo.merge(user, rest);
+
+      updatedUser.address = input.address || null;
+      updatedUser.gender = input.gender || null;
+      updatedUser.email = input.email || null;
+
+      if (avatar) {
+        await this.minioClientService.deleteFile(user.avatar);
+        const uploadedFile = await this.minioClientService.upload(
+          avatar,
+          `avatars/${id}/${avatar.originalname}`,
+        );
+        updatedUser.avatar = uploadedFile.fileName;
+      }
+
+      await repo.save(updatedUser);
+      return updatedUser;
+    });
   }
 
   async remove(id: number): Promise<void> {

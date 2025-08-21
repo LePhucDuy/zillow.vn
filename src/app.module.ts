@@ -3,24 +3,26 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import minioConfig from './config/minio.config';
 import typeormConfig from './config/typeorm.config';
 import { AuthModule } from './modules/auth/auth.module';
+import { BrokerCertificatesModule } from './modules/broker_certificates/broker_certificates.module';
+import { BrokersModule } from './modules/brokers/brokers.module';
 import { GeographyModule } from './modules/geography/geography.module';
+import { MinioClientModule } from './modules/minio-client/minio-client.module';
+import { PostCategoriesModule } from './modules/post-categories/post-categories.module';
+import { PostsModule } from './modules/posts/posts.module';
 import { PropertyTypeModule } from './modules/property-types/property-types.module';
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
-import { PostCategoriesModule } from './modules/post-categories/post-categories.module';
-import { PostsModule } from './modules/posts/posts.module';
-import { BrokersModule } from './modules/brokers/brokers.module';
-import { BrokerCertificatesModule } from './modules/broker_certificates/broker_certificates.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
-      load: [typeormConfig],
+      load: [typeormConfig, minioConfig],
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -36,6 +38,7 @@ import { BrokerCertificatesModule } from './modules/broker_certificates/broker_c
     PostsModule,
     BrokersModule,
     BrokerCertificatesModule,
+    MinioClientModule,
   ],
   controllers: [AppController],
   providers: [

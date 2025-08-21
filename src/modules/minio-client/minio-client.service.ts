@@ -1,0 +1,50 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { Client } from 'minio';
+import { MINIO_CONNECTION } from 'nestjs-minio';
+
+@Injectable()
+export class MinioClientService {
+  bucketName = 'zillowvn';
+
+  constructor(@Inject(MINIO_CONNECTION) private readonly minioClient: Client) {}
+
+  async createBucketIfNotExists() {
+    const bucketExists = await this.minioClient.bucketExists(this.bucketName);
+
+    if (!bucketExists) {
+      await this.minioClient.makeBucket(this.bucketName);
+    }
+  }
+
+  async upload(file: Express.Multer.File, fileName: string, path = '') {
+    await this.createBucketIfNotExists();
+
+    const fullPath = `${path}${fileName}`;
+    const fileBuffer = file.buffer;
+
+    await this.minioClient.putObject(this.bucketName, fullPath, fileBuffer);
+
+    return {
+      bucket: this.bucketName,
+      fileName,
+      size: file.size,
+      contentType: file.mimetype,
+    };
+  }
+
+  async deleteFile(fileName: string) {
+    if (!fileName) return;
+    await this.minioClient.removeObject(this.bucketName, fileName);
+  }
+
+  async getPresignedUrl(bucket: string, key: string, expiresSeconds = 3600) {
+    const presignedUrl = await this.minioClient.presignedUrl(
+      'GET',
+      bucket,
+      key,
+      expiresSeconds,
+    );
+
+    return presignedUrl;
+  }
+}

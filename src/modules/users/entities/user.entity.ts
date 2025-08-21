@@ -2,7 +2,7 @@ import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
-import { Exclude } from 'class-transformer';
+import { Exclude, Expose } from 'class-transformer';
 import { ProvinceEntity } from 'src/modules/geography/entities/province.entity';
 import { WardEntity } from 'src/modules/geography/entities/ward.entity';
 import {
@@ -27,8 +27,12 @@ export class UserEntity {
   })
   fullName: string;
 
-  @Column()
-  gender: Gender;
+  @Column({
+    type: 'enum',
+    enum: Gender,
+    nullable: true,
+  })
+  gender?: Gender | null;
 
   @Column({
     name: 'date_of_birth',
@@ -44,13 +48,15 @@ export class UserEntity {
   @Column({
     unique: true,
     nullable: true,
+    type: 'varchar',
   })
-  email: string;
+  email?: string | null;
 
   @Column({
     nullable: true,
+    type: 'varchar',
   })
-  address: string;
+  address?: string | null;
 
   @Column({
     name: 'cccd',
@@ -123,6 +129,14 @@ export class UserEntity {
     nullable: true,
   })
   avatar: string;
+
+  @Expose()
+  get avatarUrl() {
+    if (this.avatar) {
+      return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.avatar}`;
+    }
+    return null;
+  }
 
   @CreateDateColumn({
     name: 'created_at',
