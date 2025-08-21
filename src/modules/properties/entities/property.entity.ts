@@ -13,7 +13,7 @@ import {
   OneToMany,
   CreateDateColumn,
   UpdateDateColumn,
-  Index,
+  JoinColumn,
 } from 'typeorm';
 
 @Entity('properties')
@@ -22,6 +22,7 @@ export class PropertyEntity {
   id: number;
 
   @ManyToOne(() => PropertyTypeEntity, { eager: true })
+  @JoinColumn({ name: 'property_type' })
   propertyType: PropertyTypeEntity;
 
   @Column({ name: 'unique_identifier' })
@@ -45,20 +46,21 @@ export class PropertyEntity {
   address: string;
 
   @ManyToOne(() => ProvinceEntity, { eager: true })
+  @JoinColumn({ name: 'province_code' })
   province: ProvinceEntity;
 
   @ManyToOne(() => WardEntity, { eager: true })
+  @JoinColumn({ name: 'ward_code' })
   ward: WardEntity;
 
   @Column({
-    type: 'geography',
+    type: 'geometry',
     spatialFeatureType: 'Point',
     srid: 4326,
     nullable: true,
   })
-  @Index({ spatial: true })
   @IsOptional()
-  location: string;
+  location: { type: 'Point'; coordinates: number[] };
 
   @Column({ nullable: true })
   @IsOptional()

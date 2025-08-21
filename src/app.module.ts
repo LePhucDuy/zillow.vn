@@ -16,7 +16,8 @@ import { PropertyTypeModule } from './modules/property-types/property-types.modu
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
-
+import { PropertiesModule } from './modules/properties/properties.module';
+import { PropertyOwnersModule } from './modules/property-owners/property-owners.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -38,6 +39,8 @@ import { UsersModule } from './modules/users/users.module';
     PostsModule,
     BrokersModule,
     BrokerCertificatesModule,
+    PropertiesModule,
+    PropertyOwnersModule,
     MinioClientModule,
   ],
   controllers: [AppController],
