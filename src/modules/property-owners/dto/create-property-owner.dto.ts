@@ -12,10 +12,6 @@ export class CreatePropertyOwnerDto {
   @IsNotEmpty()
   propertyId: number;
 
-  @IsOptional()
-  @IsInt()
-  userId?: number;
-
   @IsDateString()
   @IsNotEmpty()
   ownershipStartDate: Date;

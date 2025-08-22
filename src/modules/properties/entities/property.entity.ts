@@ -21,7 +21,10 @@ export class PropertyEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => PropertyTypeEntity, { eager: true })
+  @Column({ name: 'property_type', type: 'int', unsigned: true })
+  propertyTypeId: number;
+
+  @ManyToOne(() => PropertyTypeEntity, { eager: true, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'property_type' })
   propertyType: PropertyTypeEntity;
 
