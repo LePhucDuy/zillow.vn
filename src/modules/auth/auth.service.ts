@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { CreateUserDto } from '../users/dto/request/create-user.dto';
 import { UpdateUserDto } from '../users/dto/request/update-user.dto';
 import { UserEntity } from '../users/entities/user.entity';
+import { UserPasswordService } from '../users/user-password.service';
 import { UsersService } from '../users/users.service';
 import { ChangePasswordDto } from './dto/request/change-password.dto';
 import { AuthResponseDto } from './dto/response/auth-response.dto';
@@ -19,6 +20,7 @@ export class AuthService {
     private readonly userRepository: Repository<UserEntity>,
     private readonly jwtService: JwtService,
     private readonly usersService: UsersService,
+    private readonly userPasswordService: UserPasswordService,
   ) {}
 
   signIn(user: UserEntity): AuthResponseDto {
@@ -98,7 +100,7 @@ export class AuthService {
     id: number,
     input: ChangePasswordDto,
   ): Promise<UserEntity> {
-    const isOldPasswordValid = await this.usersService.verifyPassword(
+    const isOldPasswordValid = await this.userPasswordService.verifyPassword(
       id,
       input.password,
     );
@@ -107,6 +109,6 @@ export class AuthService {
       throw new UnauthorizedException('Mật khẩu cũ không chính xác');
     }
 
-    return this.usersService.updatePassword(id, input.newPassword);
+    return this.userPasswordService.updatePassword(id, input.newPassword);
   }
 }

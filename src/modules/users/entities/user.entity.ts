@@ -1,4 +1,5 @@
 import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
@@ -90,9 +91,10 @@ export class UserEntity {
   password: string;
 
   @Column({
-    name: 'is_broker',
+    name: 'broker_status',
+    default: Status.PENDING,
   })
-  isBroker: boolean;
+  brokerStatus: BrokerStatus;
 
   @Column({
     name: 'province_code',

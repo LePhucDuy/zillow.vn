@@ -9,10 +9,6 @@ export class CreateBrokerDto {
   @IsOptional()
   rating?: number;
 
-  @IsEnum(Status)
-  @IsOptional()
-  verificationStatus?: Status;
-
   @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
   @IsNotEmpty({ message: 'Company name is required for Enterprise broker' })
   companyName?: string;
@@ -24,4 +20,14 @@ export class CreateBrokerDto {
   @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
   @IsEnum(Status)
   ekybStatus?: Status;
+
+  @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
+  @IsNotEmpty({ message: 'Tax code is required for Enterprise broker' })
+  taxCode?: string;
+
+  @IsOptional()
+  rejectedReason?: string;
+
+  @IsOptional()
+  address?: string;
 }

@@ -69,6 +69,12 @@ export class UsersAdminController {
     return this.usersService.findAll(paginationQuery);
   }
 
+  @Get(':id')
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
+  findOneById(@Param('id') id: string) {
+    return this.usersService.findOneById(+id);
+  }
+
   @Patch(':id')
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {

@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBrokerDto } from './dto/request/create-broker.dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { UsersService } from '../users/users.service';
@@ -16,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import { UserEntity } from '../users/entities/user.entity';
 import { Status } from '@/shared/enums/status.enum';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
@@ -37,7 +33,10 @@ export class BrokersService extends BaseService<BrokerEntity> {
     dto.businessLicenseUrl = undefined;
     dto.ekybStatus = undefined;
     dto.brokerType = BrokerType.INDIVIDUAL;
+    dto.taxCode = undefined;
+    user.brokerStatus = BrokerStatus.PENDING;
 
+    await this.userRepository.save(user);
     return await this.brokerRepository.save({ ...dto, user });
   }
 
@@ -46,7 +45,9 @@ export class BrokersService extends BaseService<BrokerEntity> {
     dto: CreateBrokerDto,
   ): Promise<BrokerEntity> {
     dto.brokerType = BrokerType.ENTERPRISE;
+    user.brokerStatus = BrokerStatus.PENDING;
 
+    await this.userRepository.save(user);
     return await this.brokerRepository.save({ ...dto, user });
   }
 
@@ -82,14 +83,14 @@ export class BrokersService extends BaseService<BrokerEntity> {
     return await this.brokerRepository.save(updatedBroker);
   }
 
-  async isBroker(id: number): Promise<boolean> {
+  async ensureNotRegisterBroker(id: number): Promise<boolean> {
     const user = await this.userService.findOne({ where: { id } });
 
     if (!user) {
       throw new NotFoundException(`Người dùng với ${id} không tìm thấy`);
     }
 
-    return user.isBroker;
+    return user.brokerStatus !== BrokerStatus.NOT_REGISTERED;
   }
 
   async approve(brokerId: number) {
@@ -99,12 +100,11 @@ export class BrokersService extends BaseService<BrokerEntity> {
     });
     if (!broker) throw new NotFoundException();
 
-    broker.verificationStatus = Status.VERIFIED;
     if (broker.brokerType === BrokerType.ENTERPRISE) {
       broker.ekybStatus = Status.VERIFIED;
     }
 
-    broker.user.isBroker = true;
+    broker.user.brokerStatus = BrokerStatus.APPROVED;
     await this.userRepository.save(broker.user);
 
     return this.brokerRepository.save(broker);
@@ -113,14 +113,16 @@ export class BrokersService extends BaseService<BrokerEntity> {
   async reject(brokerId: number) {
     const broker = await this.brokerRepository.findOne({
       where: { id: brokerId },
+      relations: ['user'],
     });
     if (!broker) throw new NotFoundException();
 
-    broker.verificationStatus = Status.REJECTED;
     if (broker.brokerType === BrokerType.ENTERPRISE) {
       broker.ekybStatus = Status.REJECTED;
     }
 
+    broker.user.brokerStatus = BrokerStatus.REJECTED;
+    await this.userRepository.save(broker.user);
     return this.brokerRepository.save(broker);
   }
 

@@ -1,8 +1,8 @@
 import { CurrentUser } from '@/core/decorator/user.decorator';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import {
-  BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -12,7 +12,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AuthEntity } from '../auth/entities/auth.entity';
 import { UserEntity } from '../users/entities/user.entity';
 import { BrokersService } from './brokers.service';
 import { CreateBrokerDto } from './dto/request/create-broker.dto';
@@ -34,6 +33,11 @@ export class BrokersController {
     @CurrentUser() user: UserEntity,
     @Body() createBrokerDto: CreateBrokerDto,
   ) {
+    if (await this.brokersService.ensureNotRegisterBroker(user.id))
+      throw new ConflictException('User này đã đăng kí broker');
+    if (await this.brokersService.findOne({ where: { userId: user.id } }))
+      throw new ConflictException('User này đã có thông tin broker');
+
     if (createBrokerDto.brokerType === BrokerType.INDIVIDUAL) {
       return await this.brokersService.createIndividual(user, createBrokerDto);
     }
@@ -45,23 +49,19 @@ export class BrokersController {
     return await this.brokersService.findOne({ where: { id } });
   }
 
-  @Patch(':id')
+  @Patch()
   async update(
-    @Param('id') id: number,
-    @CurrentUser() user: AuthEntity,
+    @CurrentUser() user: UserEntity,
     @Body() updateBrokerDto: UpdateBrokerDto,
   ) {
-    if (!(await this.brokersService.isBroker(user.id))) {
-      throw new BadRequestException('Người dùng không phải là môi giới');
-    }
     if (updateBrokerDto.brokerType === BrokerType.INDIVIDUAL) {
       return await this.brokersService.updateIndividualBroker(
-        id,
+        user.id,
         updateBrokerDto,
       );
     }
     return await this.brokersService.updateEnterpriseBroker(
-      id,
+      user.id,
       updateBrokerDto,
     );
   }
