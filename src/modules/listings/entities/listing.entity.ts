@@ -50,7 +50,7 @@ export class ListingEntity {
   @Column({ default: 'Pending' })
   status: Status = Status.PENDING;
 
-  @Column({ name: 'rejected_reason', nullable: true })
+  @Column({ name: 'rejected_reason', nullable: true, type: 'varchar' })
   rejectedReason: string | null;
 
   @Column({ name: 'expire_at', type: 'date', nullable: true })
