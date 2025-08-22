@@ -33,11 +33,6 @@ export class CreatePropertyOwnersTable1755657340929
             isNullable: false,
           },
           {
-            name: 'user_id',
-            type: 'int',
-            isNullable: true,
-          },
-          {
             name: 'ownership_start_date',
             type: 'date',
           },
@@ -82,16 +77,6 @@ export class CreatePropertyOwnersTable1755657340929
         referencedColumnNames: ['id'],
         referencedTableName: this.tableProperties,
         onDelete: 'CASCADE',
-      }),
-    );
-
-    await queryRunner.createForeignKey(
-      this.tableName,
-      new TableForeignKey({
-        columnNames: ['user_id'],
-        referencedColumnNames: ['id'],
-        referencedTableName: this.tableUsers,
-        onDelete: 'SET NULL',
       }),
     );
   }

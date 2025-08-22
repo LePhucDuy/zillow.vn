@@ -19,7 +19,7 @@ import { LocationDto } from './location.dto';
 export class CreatePropertyDto {
   @IsNumber()
   @IsNotEmpty()
-  propertyType: PropertyTypeEntity;
+  propertyTypeId: number;
 
   @IsString()
   @MaxLength(128)
@@ -62,9 +62,8 @@ export class CreatePropertyDto {
   @Type(() => LocationDto)
   location?: LocationDto;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(64)
+  @IsEnum(PropertyDirection)
   direction?: PropertyDirection;
 
   @IsNumber()
@@ -92,7 +91,6 @@ export class CreatePropertyDto {
   @MaxLength(512)
   qrLink?: string;
 
-  @IsString()
   @IsOptional()
   @IsEnum(PropertyStatus)
   status?: PropertyStatus = PropertyStatus.PENDING;
