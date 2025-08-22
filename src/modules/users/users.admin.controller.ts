@@ -1,25 +1,25 @@
+import { Gender } from '@/shared/enums/gender.enum';
+import { UserRole } from '@/shared/enums/user.enum';
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  UseGuards,
+  Get,
+  Param,
+  Patch,
+  Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { UsersService } from './users.service';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { BrokersService } from '../brokers/brokers.service';
+import { Public, Roles } from '../shared/constant/meta-data';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
-import { Public, Roles } from '../shared/constant/meta-data';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { UserRole } from '@/shared/enums/user.enum';
-import { Gender } from '@/shared/enums/gender.enum';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
-import { BrokersService } from '../brokers/brokers.service';
+import { UsersService } from './users.service';
 
 @Controller({
   path: 'admin/users',
