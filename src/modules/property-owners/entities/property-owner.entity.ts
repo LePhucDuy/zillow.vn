@@ -20,10 +20,6 @@ export class PropertyOwnerEntity {
   @JoinColumn({ name: 'property_id' })
   property: PropertyEntity;
 
-  @ManyToOne(() => UserEntity, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'user_id' })
-  user?: UserEntity;
-
   @Column({ name: 'ownership_start_date', type: 'date' })
   ownershipStartDate: Date;
 
