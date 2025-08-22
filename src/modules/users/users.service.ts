@@ -49,6 +49,19 @@ export class UsersService extends BaseService<UserEntity> {
     );
   }
 
+  async findOneById(id: number): Promise<UserEntity> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      relations: ['broker'],
+    });
+
+    if (!user) {
+      throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
+    }
+
+    return user;
+  }
+
   async update(id: number, input: UpdateUserDto): Promise<UserEntity> {
     const user = await this.userRepository.findOne({ where: { id } });
 
@@ -85,27 +98,5 @@ export class UsersService extends BaseService<UserEntity> {
     if (result.affected === 0) {
       throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
     }
-  }
-
-  async verifyPassword(id: number, password: string): Promise<boolean> {
-    const user = await this.userRepository.findOne({
-      where: { id },
-      select: ['password', 'id'],
-    });
-    if (!user) return false;
-    return PasswordUtil.compare(password, user.password);
-  }
-
-  async updatePassword(id: number, password: string) {
-    const user = await this.userRepository.findOne({ where: { id } });
-
-    if (!user) {
-      throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
-    }
-
-    user.password = await PasswordUtil.hash(password);
-    await this.userRepository.save(user);
-
-    return user;
   }
 }
