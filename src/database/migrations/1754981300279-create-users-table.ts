@@ -96,9 +96,10 @@ export class CreateUsersTable1754981300279 implements MigrationInterface {
             type: 'varchar',
           },
           {
-            name: 'is_broker',
-            type: 'boolean',
-            default: false,
+            name: 'broker_status',
+            type: 'varchar',
+            length: '24',
+            default: "'not_registered'",
           },
           {
             name: 'province_code',

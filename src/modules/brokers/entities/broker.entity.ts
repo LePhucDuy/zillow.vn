@@ -26,9 +26,6 @@ export class BrokerEntity {
   @Column({ name: 'broker_type' })
   brokerType: BrokerType;
 
-  @Column({ name: 'verification_status', default: 'pending' })
-  verificationStatus: string;
-
   @Column({ type: 'double precision', default: 0.0 })
   rating: number;
 
@@ -40,6 +37,15 @@ export class BrokerEntity {
 
   @Column({ name: 'ekyb_status', type: 'varchar', nullable: true })
   ekybStatus: Status | null;
+
+  @Column({ name: 'rejected_reason', type: 'varchar', nullable: true })
+  rejectedReason: string | null;
+
+  @Column({ name: 'tax_code', type: 'varchar', nullable: true })
+  taxCode: string | null;
+
+  @Column({ name: 'address', type: 'varchar', nullable: true })
+  address: string | null;
 
   @OneToMany(
     () => BrokerCertificate,

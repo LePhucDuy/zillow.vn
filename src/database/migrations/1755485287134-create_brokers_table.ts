@@ -1,4 +1,9 @@
-import { MigrationInterface, QueryRunner, Table, TableForeignKey } from 'typeorm';
+import {
+  MigrationInterface,
+  QueryRunner,
+  Table,
+  TableForeignKey,
+} from 'typeorm';
 
 export class CreateBrokersTable1755485287134 implements MigrationInterface {
   private readonly tableBrokers = 'brokers';
@@ -28,12 +33,6 @@ export class CreateBrokersTable1755485287134 implements MigrationInterface {
             length: '24',
           },
           {
-            name: 'verification_status',
-            type: 'varchar',
-            length: '24',
-            default: "'pending'",
-          },
-          {
             name: 'rating',
             type: 'double precision',
             default: 0.0,
@@ -56,13 +55,18 @@ export class CreateBrokersTable1755485287134 implements MigrationInterface {
             isNullable: true,
           },
           {
-            name: 'created_at',
-            type: 'timestamptz',
-            default: 'CURRENT_TIMESTAMP',
+            name: 'rejected_reason',
+            type: 'varchar',
+            isNullable: true,
           },
           {
-            name: 'updated_at',
-            type: 'timestamptz',
+            name: 'tax_code',
+            type: 'varchar',
+            isNullable: true,
+          },
+          {
+            name: 'address',
+            type: 'varchar',
             isNullable: true,
           },
         ],

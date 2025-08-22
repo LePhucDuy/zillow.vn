@@ -1,3 +1,4 @@
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { UserRole } from '@/shared/enums/user.enum';
 import { ApiProperty } from '@nestjs/swagger';
@@ -57,7 +58,7 @@ export class UpdateUserDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
-  isBroker?: boolean;
+  brokerStatus?: BrokerStatus;
 
   @ApiProperty({
     required: false,
