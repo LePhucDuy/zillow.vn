@@ -8,7 +8,6 @@ import {
 } from 'typeorm';
 import { UserEntity } from '@/modules/users/entities/user.entity';
 import { PropertyEntity } from '@/modules/properties/entities/property.entity';
-import { IsOptional } from 'class-validator';
 
 @Entity('property_owners')
 export class PropertyOwnerEntity {
@@ -18,30 +17,24 @@ export class PropertyOwnerEntity {
   @ManyToOne(() => PropertyEntity, (property) => property.owners, {
     onDelete: 'CASCADE',
   })
+  @JoinColumn({ name: 'property_id' })
   property: PropertyEntity;
 
-  @Column({ name: 'user_id' })
-  @IsOptional()
-  userId: number;
-
-  @ManyToOne(() => UserEntity, { nullable: true })
+  @ManyToOne(() => UserEntity, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'user_id' })
-  user: UserEntity;
+  user?: UserEntity;
 
-  @Column({ name: 'ownership_start_date' })
+  @Column({ name: 'ownership_start_date', type: 'date' })
   ownershipStartDate: Date;
 
   @Column({ name: 'ownership_end_date', type: 'date', nullable: true })
-  @IsOptional()
-  ownershipEndDate: Date | null;
+  ownershipEndDate?: Date | null;
 
   @Column({ name: 'cccd', nullable: true })
-  @IsOptional()
-  cccd: string;
+  cccd?: string;
 
   @Column({ name: 'full_name', nullable: true })
-  @IsOptional()
-  fullName: string;
+  fullName?: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
