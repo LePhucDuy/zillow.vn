@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { BrokersService } from '../brokers/brokers.service';
+import { BrokersModule } from '../brokers/brokers.module';
 import { BrokerEntity } from '../brokers/entities/broker.entity';
 import { UserEntity } from './entities/user.entity';
 import { UserPasswordService } from './user-password.service';
@@ -9,9 +9,12 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([UserEntity, BrokerEntity])],
+  imports: [
+    TypeOrmModule.forFeature([UserEntity, BrokerEntity]),
+    forwardRef(() => BrokersModule),
+  ],
   controllers: [UsersController, UsersAdminController],
-  providers: [UsersService, UserPasswordService, BrokersService],
+  providers: [UsersService, UserPasswordService],
   exports: [UsersService, UserPasswordService],
 })
 export class UsersModule {}

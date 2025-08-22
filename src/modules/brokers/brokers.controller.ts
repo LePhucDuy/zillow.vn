@@ -1,22 +1,29 @@
 import { CurrentUser } from '@/core/decorator/user.decorator';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import {
+  BadRequestException,
   Body,
-  ConflictException,
   Controller,
   Delete,
   Get,
   Param,
   Patch,
   Post,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UserEntity } from '../users/entities/user.entity';
 import { BrokersService } from './brokers.service';
-import { CreateBrokerDto } from './dto/request/create-broker.dto';
+import {
+  CreateBrokerDto,
+  CreateBrokerWithFilesDto,
+} from './dto/request/create-broker.dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller({
   path: 'brokers',
@@ -29,19 +36,25 @@ export class BrokersController {
   constructor(private readonly brokersService: BrokersService) {}
 
   @Post()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    type: CreateBrokerWithFilesDto,
+  })
+  @UseInterceptors(AnyFilesInterceptor())
   async create(
     @CurrentUser() user: UserEntity,
-    @Body() createBrokerDto: CreateBrokerDto,
+    @Body() body: CreateBrokerDto,
+    @UploadedFiles() files: Array<Express.Multer.File>,
   ) {
-    if (await this.brokersService.ensureNotRegisterBroker(user.id))
-      throw new ConflictException('User này đã đăng kí broker');
-    if (await this.brokersService.findOne({ where: { userId: user.id } }))
-      throw new ConflictException('User này đã có thông tin broker');
-
-    if (createBrokerDto.brokerType === BrokerType.INDIVIDUAL) {
-      return await this.brokersService.createIndividual(user, createBrokerDto);
+    if (user.brokerStatus !== BrokerStatus.NOT_REGISTERED) {
+      throw new BadRequestException('Người dùng đã đăng ký làm môi giới');
     }
-    return this.brokersService.createEnterPrise(user, createBrokerDto);
+
+    if (body.brokerType === BrokerType.INDIVIDUAL) {
+      return await this.brokersService.createIndividual(user, body, files);
+    }
+
+    return this.brokersService.createEnterPrise(user, body, files);
   }
 
   @Get(':id')

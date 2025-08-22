@@ -26,7 +26,7 @@ export class MinioClientService {
 
     return {
       bucket: this.bucketName,
-      fileName,
+      fileName: fullPath,
       size: file.size,
       contentType: file.mimetype,
     };
@@ -46,5 +46,25 @@ export class MinioClientService {
     );
 
     return presignedUrl;
+  }
+
+  async removeFolder(path: string) {
+    if (!path) return;
+
+    // Ensure path ends with a slash
+    const prefix = path.endsWith('/') ? path : `${path}/`;
+
+    const objectsList: string[] = [];
+    const stream = this.minioClient.listObjects(this.bucketName, prefix, true);
+
+    for await (const obj of stream) {
+      if ('name' in obj) {
+        objectsList.push(obj.name);
+      }
+    }
+
+    if (objectsList.length > 0) {
+      await this.minioClient.removeObjects(this.bucketName, objectsList);
+    }
   }
 }

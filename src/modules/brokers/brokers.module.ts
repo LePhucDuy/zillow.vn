@@ -1,15 +1,21 @@
-import { Module } from '@nestjs/common';
-import { BrokersService } from './brokers.service';
-import { BrokersController } from './brokers.controller';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersModule } from '../users/users.module';
-import { BrokerEntity } from './entities/broker.entity';
-import { BrokersAdminController } from './brokers.admin.controller';
+import { BrokerCertificatesModule } from '../broker_certificates/broker_certificates.module';
 import { UserEntity } from '../users/entities/user.entity';
+import { UsersModule } from '../users/users.module';
+import { BrokersAdminController } from './brokers.admin.controller';
+import { BrokersController } from './brokers.controller';
+import { BrokersService } from './brokers.service';
+import { BrokerEntity } from './entities/broker.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([BrokerEntity, UserEntity]), UsersModule],
+  imports: [
+    TypeOrmModule.forFeature([BrokerEntity, UserEntity]),
+    forwardRef(() => UsersModule),
+    BrokerCertificatesModule,
+  ],
   controllers: [BrokersController, BrokersAdminController],
   providers: [BrokersService],
+  exports: [BrokersService],
 })
 export class BrokersModule {}

@@ -1,12 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
-import { BrokerCertificate } from './entities/broker_certificate.entity';
+import { BrokerDocumentType } from '@/shared/enums/broker-document-type';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { EntityManager, Repository } from 'typeorm';
+import { PaginationService } from '../shared/service/pagination.service';
 import { CreateBrokerCertificateDto } from './dto/request/create-broker_certificate.dto';
 import { UpdateBrokerCertificateDto } from './dto/request/update-broker_certificate.dto';
-import { PaginationService } from '../shared/service/pagination.service';
+import { BrokerCertificate } from './entities/broker_certificate.entity';
 
 @Injectable()
 export class BrokerCertificatesService {
@@ -28,6 +29,40 @@ export class BrokerCertificatesService {
     const broker = await this.ensureBrokerExist(brokerId);
     const cert = this.brokerCertificateRepository.create({ ...dto, broker });
     return this.brokerCertificateRepository.save(cert);
+  }
+
+  async createAfterUploadedFiles(
+    broker: BrokerEntity,
+    uploadedFiles: Array<string>,
+    certificatesMetadata: Array<string>,
+    entityManager?: EntityManager,
+  ) {
+    const certificateDto: CreateBrokerCertificateDto[] = uploadedFiles.map(
+      (file, index) => ({
+        certificateType: certificatesMetadata[index] as BrokerDocumentType,
+        url: file,
+      }),
+    );
+
+    return this.createMany(broker.id, certificateDto, entityManager);
+  }
+
+  async createMany(
+    brokerId: number,
+    dtos: CreateBrokerCertificateDto[],
+    entityManager?: EntityManager,
+  ) {
+    const certificates = dtos.map((dto) => ({
+      certificateType: dto.certificateType,
+      url: dto.url,
+      broker: { id: brokerId },
+    }));
+
+    if (entityManager) {
+      return entityManager.save(BrokerCertificate, certificates);
+    }
+
+    return this.brokerCertificateRepository.save(certificates);
   }
 
   async paginate(paginationQuery: PaginationQueryDto) {

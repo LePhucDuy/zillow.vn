@@ -1,54 +1,96 @@
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
+import { BrokerType } from '@/shared/enums/broker-type.enum';
+import { Status } from '@/shared/enums/status.enum';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { BrokerCertificateFilesService } from '../broker_certificates/broker-certificate-files.service';
+import { BrokerCertificatesService } from '../broker_certificates/broker_certificates.service';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { BaseService } from '../shared/service/base.service';
+import { PaginationService } from '../shared/service/pagination.service';
+import { UserEntity } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
 import { CreateBrokerDto } from './dto/request/create-broker.dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
-import { UsersService } from '../users/users.service';
-import { Repository } from 'typeorm';
 import { BrokerEntity } from './entities/broker.entity';
-import { BaseService } from '../shared/service/base.service';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
-import { PaginationService } from '../shared/service/pagination.service';
-import { InjectRepository } from '@nestjs/typeorm';
-import { BrokerType } from '@/shared/enums/broker-type.enum';
-import { UserEntity } from '../users/entities/user.entity';
-import { Status } from '@/shared/enums/status.enum';
-import { BrokerStatus } from '@/shared/enums/broker-status.enum';
+import { BrokerRegisteredEvent } from './events/broker-registered.event';
+import { BrokerRemovedEvent } from './events/broker-removed.event';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
   constructor(
+    private readonly dataSource: DataSource,
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
     private readonly userService: UsersService,
     @InjectRepository(BrokerEntity)
     private readonly brokerRepository: Repository<BrokerEntity>,
     private readonly paginationService: PaginationService,
+    private readonly brokerCertificatesService: BrokerCertificatesService,
+    private readonly brokerCertificateFilesService: BrokerCertificateFilesService,
+    private readonly eventEmitter: EventEmitter2,
   ) {
     super(brokerRepository);
   }
+
   async createIndividual(
     user: UserEntity,
     dto: CreateBrokerDto,
+    files: Array<Express.Multer.File>,
   ): Promise<BrokerEntity> {
-    dto.companyName = undefined;
-    dto.businessLicenseUrl = undefined;
-    dto.ekybStatus = undefined;
-    dto.brokerType = BrokerType.INDIVIDUAL;
-    dto.taxCode = undefined;
-    user.brokerStatus = BrokerStatus.PENDING;
-
-    await this.userRepository.save(user);
-    return await this.brokerRepository.save({ ...dto, user });
+    // INFO: Create broker with type INDIVIDUAL
+    return this.createBrokerWithType(user, dto, files);
   }
 
   async createEnterPrise(
     user: UserEntity,
     dto: CreateBrokerDto,
+    files: Array<Express.Multer.File>,
   ): Promise<BrokerEntity> {
-    dto.brokerType = BrokerType.ENTERPRISE;
-    user.brokerStatus = BrokerStatus.PENDING;
+    // INFO: Create broker with type ENTERPRISE
+    // may use different validation or processing
+    return this.createBrokerWithType(user, dto, files);
+  }
 
-    await this.userRepository.save(user);
-    return await this.brokerRepository.save({ ...dto, user });
+  private async createBrokerWithType(
+    user: UserEntity,
+    dto: CreateBrokerDto,
+    files: Array<Express.Multer.File>,
+    // brokerType: BrokerType,
+  ): Promise<BrokerEntity> {
+    return this.dataSource
+      .transaction(async (entityManager) => {
+        const brokerRepo = entityManager.getRepository(BrokerEntity);
+        const userRepo = entityManager.getRepository(UserEntity);
+        const { certificatesMetadata, ...restDto } = dto;
+
+        const broker = await brokerRepo.save({ ...restDto, userId: user.id });
+
+        user.brokerStatus = BrokerStatus.PENDING;
+        await userRepo.save(user);
+
+        const uploadedFiles =
+          await this.brokerCertificateFilesService.uploadFile(files, broker);
+
+        await this.brokerCertificatesService.createAfterUploadedFiles(
+          broker,
+          uploadedFiles,
+          certificatesMetadata,
+          entityManager,
+        );
+
+        return broker;
+      })
+      .then((broker) => {
+        // TODO: for notification system in future
+        this.eventEmitter.emit(
+          BrokerRegisteredEvent.name,
+          new BrokerRegisteredEvent(broker.id),
+        );
+        return broker;
+      });
   }
 
   async updateIndividualBroker(brokerId: number, dto: UpdateBrokerDto) {
@@ -61,10 +103,6 @@ export class BrokersService extends BaseService<BrokerEntity> {
     }
 
     const updatedBroker = this.brokerRepository.merge(broker, dto);
-
-    updatedBroker.companyName = null;
-    updatedBroker.businessLicenseUrl = null;
-    updatedBroker.ekybStatus = null;
 
     return await this.brokerRepository.save(updatedBroker);
   }
@@ -104,8 +142,9 @@ export class BrokersService extends BaseService<BrokerEntity> {
       broker.ekybStatus = Status.VERIFIED;
     }
 
-    broker.user.brokerStatus = BrokerStatus.APPROVED;
-    await this.userRepository.save(broker.user);
+    const { user } = broker;
+    user.brokerStatus = BrokerStatus.APPROVED;
+    await this.userRepository.save(user);
 
     return this.brokerRepository.save(broker);
   }
@@ -134,10 +173,27 @@ export class BrokersService extends BaseService<BrokerEntity> {
   }
 
   async remove(id: number): Promise<void> {
-    const result = await this.brokerRepository.delete(id);
+    return this.dataSource
+      .transaction(async (entityManager) => {
+        const brokerRepo = entityManager.getRepository(BrokerEntity);
+        const userRepo = entityManager.getRepository(UserEntity);
 
-    if (result.affected === 0) {
-      throw new NotFoundException(`Môi giới với id ${id} không tồn tại`);
-    }
+        const broker = await brokerRepo.findOne({ where: { id } });
+        const result = await brokerRepo.delete(id);
+        await userRepo.update(
+          { id: broker?.userId },
+          { brokerStatus: BrokerStatus.NOT_REGISTERED },
+        );
+
+        if (result.affected === 0) {
+          throw new NotFoundException(`Môi giới với id ${id} không tồn tại`);
+        }
+      })
+      .then(() => {
+        this.eventEmitter.emit(
+          BrokerRemovedEvent.name,
+          new BrokerRemovedEvent(id),
+        );
+      });
   }
 }

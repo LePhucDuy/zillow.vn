@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -12,12 +13,12 @@ import { GeographyModule } from './modules/geography/geography.module';
 import { MinioClientModule } from './modules/minio-client/minio-client.module';
 import { PostCategoriesModule } from './modules/post-categories/post-categories.module';
 import { PostsModule } from './modules/posts/posts.module';
+import { PropertiesModule } from './modules/properties/properties.module';
+import { PropertyOwnersModule } from './modules/property-owners/property-owners.module';
 import { PropertyTypeModule } from './modules/property-types/property-types.module';
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
-import { PropertiesModule } from './modules/properties/properties.module';
-import { PropertyOwnersModule } from './modules/property-owners/property-owners.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -30,6 +31,7 @@ import { PropertyOwnersModule } from './modules/property-owners/property-owners.
       useFactory: (configService: ConfigService) =>
         configService.get('typeorm')!,
     }),
+    EventEmitterModule.forRoot(),
     GeographyModule,
     PropertyTypeModule,
     UsersModule,
