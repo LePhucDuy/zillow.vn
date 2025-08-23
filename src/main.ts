@@ -1,8 +1,3 @@
-import { NestFactory, Reflector } from '@nestjs/core';
-import { AppModule } from './app.module';
-import cors from 'cors';
-import * as bodyParser from 'body-parser';
-import basicAuth from 'express-basic-auth';
 import {
   ClassSerializerInterceptor,
   INestApplication,
@@ -10,7 +5,12 @@ import {
   ValidationPipe,
   VersioningType,
 } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import bodyParser from 'body-parser';
+import cors from 'cors';
+import basicAuth from 'express-basic-auth';
+import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
