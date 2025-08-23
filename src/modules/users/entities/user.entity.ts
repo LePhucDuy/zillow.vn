@@ -92,7 +92,7 @@ export class UserEntity {
 
   @Column({
     name: 'broker_status',
-    default: Status.PENDING,
+    default: BrokerStatus.NOT_REGISTERED,
   })
   brokerStatus: BrokerStatus;
 
@@ -153,4 +153,8 @@ export class UserEntity {
 
   @OneToOne(() => BrokerEntity, (broker) => broker.user)
   broker?: BrokerEntity;
+
+  get isBroker() {
+    return this.brokerStatus === BrokerStatus.APPROVED;
+  }
 }

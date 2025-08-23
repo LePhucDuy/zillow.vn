@@ -1,33 +1,69 @@
+import { BrokerDocumentType } from '@/shared/enums/broker-document-type';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
-import { Status } from '@/shared/enums/status.enum';
+import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsEnum, IsNotEmpty, IsOptional, ValidateIf } from 'class-validator';
 
 export class CreateBrokerDto {
+  @ApiProperty({
+    enum: BrokerType,
+  })
   @IsEnum(BrokerType)
   brokerType: BrokerType;
 
-  @IsOptional()
-  rating?: number;
-
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    default: null,
+  })
   @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
   @IsNotEmpty({ message: 'Company name is required for Enterprise broker' })
   companyName?: string;
 
-  @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
-  @IsNotEmpty({ message: 'Business license is required for Enterprise broker' })
-  businessLicenseUrl?: string;
+  // @ApiProperty({
+  //   required: false,
+  //   nullable: true,
+  // })
+  // @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
+  // @IsNotEmpty({ message: 'Business license is required for Enterprise broker' })
+  // businessLicenseUrl?: string;
 
-  @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
-  @IsEnum(Status)
-  ekybStatus?: Status;
-
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    default: null,
+  })
   @ValidateIf((o) => o.brokerType === BrokerType.ENTERPRISE)
   @IsNotEmpty({ message: 'Tax code is required for Enterprise broker' })
   taxCode?: string;
 
-  @IsOptional()
-  rejectedReason?: string;
-
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    default: null,
+  })
   @IsOptional()
   address?: string;
+
+  @ApiProperty({
+    enum: BrokerDocumentType,
+    isArray: true,
+  })
+  @IsNotEmpty()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',').map((v) => v.trim()) : value,
+  )
+  certificatesMetadata: BrokerDocumentType[];
+}
+
+export class CreateBrokerWithFilesDto extends CreateBrokerDto {
+  @ApiProperty({
+    type: 'array',
+    items: {
+      type: 'string',
+      format: 'binary',
+    },
+  })
+  @IsNotEmpty({ message: 'At least one file is required' })
+  files: Array<Express.Multer.File>;
 }

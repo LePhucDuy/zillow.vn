@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
-import { BrokerCertificatesService } from './broker_certificates.service';
-import { BrokerCertificatesController } from './broker_certificates.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { BrokerCertificate } from './entities/broker_certificate.entity';
 import { BrokerEntity } from '../brokers/entities/broker.entity';
+import { BrokerCertificateFilesService } from './broker-certificate-files.service';
 import { BrokerCertificatesAdminController } from './broker_certificates.admin.controller';
+import { BrokerCertificatesController } from './broker_certificates.controller';
+import { BrokerCertificatesService } from './broker_certificates.service';
+import { BrokerCertificate } from './entities/broker_certificate.entity';
+import { BrokerRemovedListener } from './listeners/broker-removed.listener';
 
 @Module({
   imports: [TypeOrmModule.forFeature([BrokerCertificate, BrokerEntity])],
@@ -12,7 +14,11 @@ import { BrokerCertificatesAdminController } from './broker_certificates.admin.c
     BrokerCertificatesController,
     BrokerCertificatesAdminController,
   ],
-  providers: [BrokerCertificatesService],
-  exports: [BrokerCertificatesService],
+  providers: [
+    BrokerCertificatesService,
+    BrokerCertificateFilesService,
+    BrokerRemovedListener,
+  ],
+  exports: [BrokerCertificatesService, BrokerCertificateFilesService],
 })
 export class BrokerCertificatesModule {}
