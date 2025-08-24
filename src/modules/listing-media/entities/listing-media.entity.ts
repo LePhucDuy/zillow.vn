@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 
 @Entity('listing_media')
-export class ListingMedia {
+export class ListingMediaEntity {
   @PrimaryGeneratedColumn()
   id: number;
 

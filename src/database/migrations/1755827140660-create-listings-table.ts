@@ -29,7 +29,7 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
             unsigned: true,
           },
           {
-            name: 'broker_id',
+            name: 'user_id',
             type: 'int',
             unsigned: true,
             isNullable: true,
@@ -38,6 +38,7 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
             name: 'lister_type',
             type: 'varchar',
             length: '24',
+            comment: 'broker, owner',
           },
           {
             name: 'price',
@@ -47,6 +48,7 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
             name: 'price_unit',
             type: 'varchar',
             isNullable: true,
+            comment: '(m2, month, …)',
           },
           {
             name: 'description',
@@ -111,7 +113,7 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
     await queryRunner.createForeignKey(
       this.tableName,
       new TableForeignKey({
-        columnNames: ['broker_id'],
+        columnNames: ['user_id'],
         referencedColumnNames: ['id'],
         referencedTableName: this.tableUsers,
         onDelete: 'CASCADE',
