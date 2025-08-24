@@ -19,6 +19,7 @@ import { PropertyTypeModule } from './modules/property-types/property-types.modu
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
+import { ListingMediaModule } from './modules/listing-media/listing-media.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -44,6 +45,7 @@ import { UsersModule } from './modules/users/users.module';
     PropertiesModule,
     PropertyOwnersModule,
     MinioClientModule,
+    ListingMediaModule,
   ],
   controllers: [AppController],
   providers: [
