@@ -11,11 +11,12 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { BrokersService } from '../brokers/brokers.service';
 import { Public, Roles } from '../shared/constant/meta-data';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { BrokerRejectedDto } from './dto/request/broker-rejected.dto';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
@@ -87,15 +88,21 @@ export class UsersAdminController {
     return this.usersService.remove(+id);
   }
 
-  @Patch('approve/:brokerId')
+  @Patch('mark-broker-approved/:brokerId')
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
   approve(@Param('brokerId') brokerId: number) {
     return this.brokersService.approve(brokerId);
   }
 
-  @Patch('reject/:brokerId')
+  @Patch('mark-broker-rejected/:brokerId')
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
-  reject(@Param('brokerId') brokerId: number) {
-    return this.brokersService.reject(brokerId);
+  @ApiBody({
+    type: BrokerRejectedDto,
+  })
+  reject(
+    @Param('brokerId') brokerId: number,
+    @Body() input: BrokerRejectedDto,
+  ) {
+    return this.brokersService.reject(brokerId, input.rejectedReason);
   }
 }

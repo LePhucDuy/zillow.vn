@@ -146,22 +146,28 @@ export class BrokersService extends BaseService<BrokerEntity> {
     user.brokerStatus = BrokerStatus.APPROVED;
     await this.userRepository.save(user);
 
+    broker.rejectedReason = null;
     return this.brokerRepository.save(broker);
   }
 
-  async reject(brokerId: number) {
+  async reject(brokerId: number, rejectedReason?: string) {
     const broker = await this.brokerRepository.findOne({
       where: { id: brokerId },
       relations: ['user'],
     });
+
     if (!broker) throw new NotFoundException();
+
+    broker.rejectedReason = rejectedReason || null;
 
     if (broker.brokerType === BrokerType.ENTERPRISE) {
       broker.ekybStatus = Status.REJECTED;
     }
 
-    broker.user.brokerStatus = BrokerStatus.REJECTED;
-    await this.userRepository.save(broker.user);
+    const { user } = broker;
+    user.brokerStatus = BrokerStatus.REJECTED;
+    await this.userRepository.save(user);
+
     return this.brokerRepository.save(broker);
   }
 

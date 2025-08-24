@@ -64,6 +64,5 @@ export class CreateBrokerWithFilesDto extends CreateBrokerDto {
       format: 'binary',
     },
   })
-  @IsNotEmpty({ message: 'At least one file is required' })
-  files: Array<Express.Multer.File>;
+  files: any;
 }
