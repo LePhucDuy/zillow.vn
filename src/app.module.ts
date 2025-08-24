@@ -19,7 +19,8 @@ import { PropertyTypeModule } from './modules/property-types/property-types.modu
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
-import { ListingMediaModule } from './modules/listing-media/listing-media.module';
+import { ListingDocumentsModule } from './modules/listing-documents/listing-documents.module';
+import { UpdateListingHistoriesModule } from './modules/update-listing-histories/update-listing-histories.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -45,7 +46,8 @@ import { ListingMediaModule } from './modules/listing-media/listing-media.module
     PropertiesModule,
     PropertyOwnersModule,
     MinioClientModule,
-    ListingMediaModule,
+    ListingDocumentsModule,
+    UpdateListingHistoriesModule,
   ],
   controllers: [AppController],
   providers: [
