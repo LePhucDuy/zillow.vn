@@ -1,0 +1,264 @@
+import { CreateListingDto } from './dto/request/create-listing.dto';
+import { UpdateListingDto } from './dto/request/update-listing.dto';
+import {
+  Between,
+  DataSource,
+  EntityManager,
+  FindManyOptions,
+  FindOptionsWhere,
+  Not,
+  Raw,
+  Repository,
+} from 'typeorm';
+import { ListingEntity } from './entities/listing.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PropertiesService } from '../properties/properties.service';
+import { PropertyEntity } from '../properties/entities/property.entity';
+import { BaseService } from '../shared/service/base.service';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ListingsRegisteredEvent } from './events/listings-registered.event';
+import { ListingMediaFilesService } from '../listing-media/listing-media-files.service';
+import { ListingMediasService } from '../listing-media/listing-media.service';
+import { ListingsRemovedEvent } from './events/listings-removed.event';
+import { ListingPaginateDto } from './dto/request/listing-paginate.dto';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { PaginationService } from '../shared/service/pagination.service';
+import { UserEntity } from '../users/entities/user.entity';
+import { ProvinceEntity } from '../geography/entities/province.entity';
+import { WardEntity } from '../geography/entities/ward.entity';
+
+@Injectable()
+export class ListingsService extends BaseService<ListingEntity> {
+  constructor(
+    @InjectRepository(ListingEntity)
+    private readonly listingRepository: Repository<ListingEntity>,
+    private readonly propertiesService: PropertiesService,
+    private readonly listingMediaService: ListingMediasService,
+    private readonly listingMediaFilesService: ListingMediaFilesService,
+    private readonly dataSource: DataSource,
+    private readonly eventEmitter: EventEmitter2,
+    private readonly paginateService: PaginationService,
+  ) {
+    super(listingRepository);
+  }
+  async executeWithTransaction<T = any>(
+    callback: (manager: EntityManager) => Promise<T>,
+  ) {
+    return this.dataSource.transaction((manager) => callback(manager));
+  }
+
+  async ensurePropertyExist(identifier: {
+    id?: number;
+    uniqueIdentifier?: string;
+  }): Promise<PropertyEntity | null> {
+    const where: any = {};
+    if (identifier.id) where.id = identifier.id;
+    if (identifier.uniqueIdentifier)
+      where.uniqueIdentifier = identifier.uniqueIdentifier;
+
+    if (!where.id && !where.uniqueIdentifier) return null;
+
+    return this.propertiesService.findOne({ where });
+  }
+
+  async create(
+    createListingDto: CreateListingDto,
+    files: Array<Express.Multer.File>,
+    user: UserEntity,
+  ): Promise<ListingEntity> {
+    const property = await this.ensurePropertyExist({
+      uniqueIdentifier: createListingDto.uniqueIdentifier,
+    });
+    console.log('property id: ', property?.id);
+    if (!property)
+      throw new NotFoundException('Thông tin bất động sản không tồn tại');
+
+    return this.executeWithTransaction(async (manager: EntityManager) => {
+      const listingRepo = manager.getRepository(ListingEntity);
+
+      const listing = await listingRepo.save({
+        ...createListingDto,
+        propertyId: property.id,
+        userId: user.id,
+      });
+
+      console.log('listing: ', listing);
+
+      const uploadedFiles = await this.listingMediaFilesService.uploadFile(
+        files,
+        listing,
+      );
+
+      await this.listingMediaService.createAfterUploadedFiles(
+        listing,
+        uploadedFiles,
+        manager,
+      );
+
+      return listing;
+    }).then((listing) => {
+      // TODO: for notification system in future
+      this.eventEmitter.emit(
+        ListingsRegisteredEvent.name,
+        new ListingsRegisteredEvent(listing.id),
+      );
+      return listing;
+    });
+  }
+
+  private buildPaginationOptions(
+    filters?: ListingPaginateDto,
+  ): FindManyOptions<ListingEntity> {
+    const findOpts: FindManyOptions<ListingEntity> = {
+      relations: ['property', 'user', 'medias'],
+      order: { createdAt: 'DESC' },
+      where: {},
+    };
+
+    this.applyBaseFilters(findOpts, filters);
+
+    if (filters?.keyword) {
+      this.applySearchFilters(findOpts, filters.keyword);
+    }
+
+    return findOpts;
+  }
+
+  private applyBaseFilters(
+    findOpts: FindManyOptions<ListingEntity>,
+    filters?: ListingPaginateDto,
+  ) {
+    if (!filters) return;
+
+    findOpts.where = {
+      ...(filters.priceMin &&
+        filters.priceMax && {
+          price: Between(filters.priceMin, filters.priceMax),
+        }),
+      property: {
+        ...(filters.direction && { direction: filters.direction }),
+        ...(filters.areaMin &&
+          filters.areaMax && {
+            area: Between(filters.areaMin, filters.areaMax),
+          }),
+        ...(filters.provinceCode && {
+          province: {
+            code: filters.provinceCode,
+          } as FindOptionsWhere<ProvinceEntity>,
+        }),
+        ...(filters.wardCode && {
+          ward: {
+            code: filters.wardCode,
+          } as FindOptionsWhere<WardEntity>,
+        }),
+      } as FindOptionsWhere<PropertyEntity>,
+    } as FindOptionsWhere<ListingEntity>;
+  }
+
+  private applySearchFilters(
+    findOpts: FindManyOptions<ListingEntity>,
+    keyword: string,
+  ) {
+    const search = keyword.toLowerCase();
+
+    findOpts.where = [
+      {
+        ...findOpts.where,
+        description: Raw(
+          (alias) =>
+            `unaccent(LOWER(${alias})) LIKE unaccent(LOWER('%${search}%'))`,
+        ),
+      },
+      {
+        ...findOpts.where,
+        property: {
+          address: Raw(
+            (alias) =>
+              `unaccent(LOWER(${alias})) LIKE unaccent(LOWER('%${search}%'))`,
+          ),
+        },
+      },
+    ];
+  }
+
+  async paginate(
+    filters: ListingPaginateDto = new ListingPaginateDto(),
+  ): Promise<PaginationResult<ListingEntity>> {
+    const findOpts = this.buildPaginationOptions(filters);
+
+    return this.paginateService.paginate(
+      this.listingRepository,
+      filters,
+      findOpts,
+    );
+  }
+
+  async update(id: number, updateListingDto: UpdateListingDto) {
+    const listing = await this.findListingById(id);
+    return this.executeWithTransaction(async (manager) => {
+      return manager
+        .getRepository(ListingEntity)
+        .save({ id: listing?.id, ...updateListingDto });
+    });
+  }
+
+  async findListingById(id: number): Promise<ListingEntity | null> {
+    const listing = this.findOne({ where: { id } });
+    if (!listing)
+      throw new NotFoundException(`Không thấy tin tức với mã ${id}`);
+    return await listing;
+  }
+
+  async findListingsBySlug(slug: string): Promise<ListingEntity[]> {
+    const listings = await this.listingRepository.find({
+      relations: ['property', 'user', 'medias'],
+      where: { property: { slug } },
+    });
+
+    if (!listings.length) {
+      throw new NotFoundException(
+        `Không tìm thấy listing nào cho property slug "${slug}"`,
+      );
+    }
+
+    return listings;
+  }
+
+  async updateStatus(
+    id: number,
+    status: ListingStatus,
+    rejectedReason?: string,
+  ): Promise<ListingEntity> {
+    const existingListing = await this.findListingById(id);
+    if (
+      existingListing?.status !== undefined &&
+      [ListingStatus.APPROVED, ListingStatus.REJECTED].includes(
+        existingListing.status,
+      )
+    ) {
+      return existingListing;
+    }
+    return this.executeWithTransaction(async (manager) => {
+      return manager
+        .getRepository(ListingEntity)
+        .save({ id, status, rejectedReason });
+    });
+  }
+
+  async remove(id: number): Promise<void> {
+    return this.executeWithTransaction(async (manager) => {
+      await manager.getRepository(ListingEntity).delete(id);
+    }).then(() => {
+      this.eventEmitter.emit(
+        ListingsRemovedEvent.name,
+        new ListingsRemovedEvent(id),
+      );
+    });
+  }
+}

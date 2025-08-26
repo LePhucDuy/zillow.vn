@@ -3,6 +3,7 @@ import { ListingMediaEntity } from '@/modules/listing-media/entities/listing-med
 import { PropertyEntity } from '@/modules/properties/entities/property.entity';
 import { UpdateListingHistoryEntity } from '@/modules/update-listing-histories/entities/update-listing-history.entity';
 import { UserEntity } from '@/modules/users/entities/user.entity';
+import { ListerType } from '@/shared/enums/lister-type.enum';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListingType } from '@/shared/enums/listing-type.enum';
 import {
@@ -34,7 +35,7 @@ export class ListingEntity {
   userId: number | null;
 
   @Column({ name: 'lister_type' })
-  listerType: string;
+  listerType: ListerType;
 
   @Column({ type: 'decimal' })
   price: number;

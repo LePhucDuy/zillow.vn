@@ -98,4 +98,5 @@ export class PropertyEntity {
     cascade: true,
   })
   owners: PropertyOwnerEntity[];
+  
 }
