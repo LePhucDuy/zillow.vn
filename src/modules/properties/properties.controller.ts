@@ -10,11 +10,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { PropertiesService } from './properties.service';
-import { CreatePropertyDto } from './dto/create-property.dto';
-import { UpdatePropertyDto } from './dto/update-property.dto';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ApiTags } from '@nestjs/swagger';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { CreatePropertyDto } from './dto/request/create-property.dto';
+import { UpdatePropertyDto } from './dto/request/update-property.dto';
 
 @Controller({
   path: 'properties',

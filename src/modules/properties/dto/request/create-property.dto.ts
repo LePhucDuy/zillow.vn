@@ -85,13 +85,4 @@ export class CreatePropertyDto {
   @MaxLength(128)
   @IsNotEmpty()
   legalStatus: string;
-
-  @IsString()
-  @IsOptional()
-  @MaxLength(512)
-  qrLink?: string;
-
-  @IsOptional()
-  @IsEnum(PropertyStatus)
-  status?: PropertyStatus = PropertyStatus.PENDING;
 }
