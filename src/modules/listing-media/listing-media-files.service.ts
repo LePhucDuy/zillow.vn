@@ -24,8 +24,6 @@ export class ListingMediaFilesService {
         file.originalname,
         `listings/${listing.id}/${file.originalname}`,
       );
-      console.log('file originalname:', file.originalname);
-      console.log('file filename:', file.filename);
 
       uploadedFiles.push({
         url: uploadedFile.fileName,

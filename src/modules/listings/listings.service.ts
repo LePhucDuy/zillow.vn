@@ -75,20 +75,28 @@ export class ListingsService extends BaseService<ListingEntity> {
     const property = await this.ensurePropertyExist({
       uniqueIdentifier: createListingDto.uniqueIdentifier,
     });
-    console.log('property id: ', property?.id);
     if (!property)
       throw new NotFoundException('Thông tin bất động sản không tồn tại');
 
     return this.executeWithTransaction(async (manager: EntityManager) => {
       const listingRepo = manager.getRepository(ListingEntity);
 
+      const existingCount = await listingRepo.count({
+        where: { propertyId: property.id },
+      });
+
+      await listingRepo.update(
+        { propertyId: property.id, isFeatured: true },
+        { isFeatured: false },
+      );
+
       const listing = await listingRepo.save({
         ...createListingDto,
         propertyId: property.id,
         userId: user.id,
+        isFirstListing: existingCount === 0,
+        isFeatured: true,
       });
-
-      console.log('listing: ', listing);
 
       const uploadedFiles = await this.listingMediaFilesService.uploadFile(
         files,
@@ -251,6 +259,27 @@ export class ListingsService extends BaseService<ListingEntity> {
       return manager
         .getRepository(ListingEntity)
         .save({ id, status, rejectedReason: rejectedReason ?? null });
+    });
+  }
+
+  async markAsFeatured(id: number): Promise<ListingEntity> {
+    return this.executeWithTransaction(async (manager) => {
+      const repo = manager.getRepository(ListingEntity);
+
+      const listing = await repo.findOne({ where: { id } });
+      if (!listing) throw new NotFoundException('Không tìm thấy tin');
+
+      await repo.update(
+        { propertyId: listing.propertyId },
+        { isFeatured: false },
+      );
+
+      await repo.update(id, { isFeatured: true });
+
+      const updatedListing = await repo.findOne({ where: { id } });
+      if (!updatedListing)
+        throw new NotFoundException('Không tìm thấy tin sau khi cập nhật');
+      return updatedListing;
     });
   }
 

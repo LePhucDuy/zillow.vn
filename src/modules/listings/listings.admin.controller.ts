@@ -5,6 +5,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ListingsService } from './listings.service';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
@@ -14,6 +15,7 @@ import { Roles } from '../shared/constant/meta-data';
 import { UserRole } from '@/shared/enums/user.enum';
 import { ListingRejectedDto } from './dto/request/listing-rejected.dto';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { ListingEntity } from './entities/listing.entity';
 
 @Controller({
   path: 'admin/listings',
@@ -46,6 +48,13 @@ export class ListingsAdminController {
       ListingStatus.REJECTED,
       input.rejectedReason,
     );
+  }
+
+  @Patch(':id/featured')
+  async markAsFeatured(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ListingEntity> {
+    return this.listingsService.markAsFeatured(id);
   }
 
   @Delete(':id')
