@@ -19,7 +19,7 @@ import {
 } from '@nestjs/common';
 import { PropertiesService } from '../properties/properties.service';
 import { PropertyEntity } from '../properties/entities/property.entity';
-import { BaseService } from '../shared/service/base.service';
+import { BaseFindOptions, BaseService } from '../shared/service/base.service';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
@@ -207,9 +207,16 @@ export class ListingsService extends BaseService<ListingEntity> {
         .save({ id: listing?.id, ...updateListingDto });
     });
   }
+  async findOneById(id: number): Promise<ListingEntity | null> {
+    const entity = await this.findOne({
+      where: { id },
+      relations: ['user', 'property', 'medias'],
+    });
+    return entity;
+  }
 
   async findListingById(id: number): Promise<ListingEntity | null> {
-    const listing = this.findOne({ where: { id } });
+    const listing = this.findOneById(id);
     if (!listing)
       throw new NotFoundException(`Không thấy tin tức với mã ${id}`);
     return await listing;
@@ -235,19 +242,15 @@ export class ListingsService extends BaseService<ListingEntity> {
     status: ListingStatus,
     rejectedReason?: string,
   ): Promise<ListingEntity> {
-    const existingListing = await this.findListingById(id);
-    if (
-      existingListing?.status !== undefined &&
-      [ListingStatus.APPROVED, ListingStatus.REJECTED].includes(
-        existingListing.status,
-      )
-    ) {
-      return existingListing;
-    }
+    const listing = await this.listingRepository.findOne({
+      where: { id },
+    });
+    if (!listing) throw new NotFoundException();
+
     return this.executeWithTransaction(async (manager) => {
       return manager
         .getRepository(ListingEntity)
-        .save({ id, status, rejectedReason });
+        .save({ id, status, rejectedReason: rejectedReason ?? null });
     });
   }
 

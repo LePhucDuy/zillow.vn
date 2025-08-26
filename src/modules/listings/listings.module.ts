@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ListingEntity } from './entities/listing.entity';
 import { PropertiesModule } from '../properties/properties.module';
 import { ListingMediaModule } from '../listing-media/listing-media.module';
+import { ListingsAdminController } from './listings.admin.controller';
 
 @Module({
   imports: [
@@ -12,7 +13,7 @@ import { ListingMediaModule } from '../listing-media/listing-media.module';
     PropertiesModule,
     forwardRef(() => ListingMediaModule),
   ],
-  controllers: [ListingsController],
+  controllers: [ListingsController, ListingsAdminController],
   providers: [ListingsService],
   exports: [ListingsService],
 })

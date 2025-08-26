@@ -28,6 +28,7 @@ import {
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '@/core/decorator/user.decorator';
 import { UserEntity } from '../users/entities/user.entity';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
 
 @Controller({
   path: 'listings',
@@ -66,13 +67,7 @@ export class ListingsController {
 
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<ListingDetailResponseDto> {
-    const entity = await this.listingsService.findOne({
-      where: { id },
-      relations: ['user', 'property', 'medias'],
-    });
-    if (!entity) {
-      throw new Error('Không tìm thấy tin tức');
-    }
+    const entity = await this.listingsService.findListingById(id);
     return ListingDetailResponseDto.fromEntity(entity);
   }
 
@@ -87,6 +82,11 @@ export class ListingsController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateListingDto: UpdateListingDto) {
     return this.listingsService.update(+id, updateListingDto);
+  }
+
+  @Patch('mark-listing-finished/:id')
+  approve(@Param('id') id: number) {
+    return this.listingsService.updateStatus(id, ListingStatus.FINISHED);
   }
 
   @Delete(':id')
