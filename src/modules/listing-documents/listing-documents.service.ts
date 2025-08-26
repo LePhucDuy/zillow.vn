@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ListingDocumentEntity } from './entities/listing-document.entity';
-import { CreateListingDocumentDto } from './dto/create-listing-document.dto';
-import { UpdateListingDocumentDto } from './dto/update-listing-document.dto';
+import { CreateListingDocumentDto } from './dto/request/create-listing-document.dto';
+import { UpdateListingDocumentDto } from './dto/request/update-listing-document.dto';
 
 @Injectable()
 export class ListingDocumentsService {

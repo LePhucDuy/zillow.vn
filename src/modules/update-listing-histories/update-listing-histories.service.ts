@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UpdateListingHistoryEntity } from './entities/update-listing-history.entity';
-import { CreateUpdateListingHistoryDto } from './dto/create-update-listing-history.dto';
-import { UpdateUpdateListingHistoryDto } from './dto/update-update-listing-history.dto';
+import { CreateUpdateListingHistoryDto } from './dto/request/create-update-listing-history.dto';
+import { UpdateUpdateListingHistoryDto } from './dto/request/update-update-listing-history.dto';
 
 @Injectable()
 export class UpdateListingHistoriesService {

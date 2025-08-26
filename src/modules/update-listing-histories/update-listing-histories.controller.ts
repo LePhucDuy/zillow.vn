@@ -1,15 +1,27 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { UpdateListingHistoriesService } from './update-listing-histories.service';
-import { CreateUpdateListingHistoryDto } from './dto/create-update-listing-history.dto';
-import { UpdateUpdateListingHistoryDto } from './dto/update-update-listing-history.dto';
+import { CreateUpdateListingHistoryDto } from './dto/request/create-update-listing-history.dto';
+import { UpdateUpdateListingHistoryDto } from './dto/request/update-update-listing-history.dto';
 
 @Controller('update-listing-histories')
 export class UpdateListingHistoriesController {
-  constructor(private readonly updateListingHistoriesService: UpdateListingHistoriesService) {}
+  constructor(
+    private readonly updateListingHistoriesService: UpdateListingHistoriesService,
+  ) {}
 
   @Post()
   create(@Body() createUpdateListingHistoryDto: CreateUpdateListingHistoryDto) {
-    return this.updateListingHistoriesService.create(createUpdateListingHistoryDto);
+    return this.updateListingHistoriesService.create(
+      createUpdateListingHistoryDto,
+    );
   }
 
   @Get()
@@ -23,8 +35,14 @@ export class UpdateListingHistoriesController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUpdateListingHistoryDto: UpdateUpdateListingHistoryDto) {
-    return this.updateListingHistoriesService.update(+id, updateUpdateListingHistoryDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateUpdateListingHistoryDto: UpdateUpdateListingHistoryDto,
+  ) {
+    return this.updateListingHistoriesService.update(
+      +id,
+      updateUpdateListingHistoryDto,
+    );
   }
 
   @Delete(':id')

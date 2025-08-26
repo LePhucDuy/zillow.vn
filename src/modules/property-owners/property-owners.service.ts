@@ -3,8 +3,8 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
-import { CreatePropertyOwnerDto } from './dto/create-property-owner.dto';
-import { UpdatePropertyOwnerDto } from './dto/update-property-owner.dto';
+import { CreatePropertyOwnerDto } from './dto/request/create-property-owner.dto';
+import { UpdatePropertyOwnerDto } from './dto/request/update-property-owner.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PropertyOwnerEntity } from './entities/property-owner.entity';
 import { InjectRepository } from '@nestjs/typeorm';

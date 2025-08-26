@@ -1,7 +1,8 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { ListingDocumentsService } from './listing-documents.service';
-import { CreateListingDocumentDto } from './dto/create-listing-document.dto';
-import { UpdateListingDocumentDto } from './dto/update-listing-document.dto';
+import { CreateListingDocumentDto } from './dto/request/create-listing-document.dto';
+import { UpdateListingDocumentDto } from './dto/request/update-listing-document.dto';
+
 
 @Controller('listing-documents')
 export class ListingDocumentsController {
