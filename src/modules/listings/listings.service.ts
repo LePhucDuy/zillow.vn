@@ -32,6 +32,7 @@ import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
 import { ProvinceEntity } from '../geography/entities/province.entity';
 import { WardEntity } from '../geography/entities/ward.entity';
+import { UpdateListingHistoriesService } from '../update-listing-histories/update-listing-histories.service';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -44,6 +45,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
     private readonly paginateService: PaginationService,
+    private readonly updateListingHistoriesService: UpdateListingHistoriesService,
   ) {
     super(listingRepository);
   }
@@ -207,14 +209,55 @@ export class ListingsService extends BaseService<ListingEntity> {
     );
   }
 
-  async update(id: number, updateListingDto: UpdateListingDto) {
-    const listing = await this.findListingById(id);
+  async update(id: number, dto: UpdateListingDto, user: UserEntity) {
+    const current = await this.findListingById(id);
+    if (!current) throw new NotFoundException(`Listing #${id} không tồn tại`);
+
+    const changes = this.extractChanges(current, dto);
+    if (Object.keys(changes).length === 0) return current;
+
     return this.executeWithTransaction(async (manager) => {
-      return manager
-        .getRepository(ListingEntity)
-        .save({ id: listing?.id, ...updateListingDto });
+      const repo = manager.getRepository(ListingEntity);
+      const payload = this.pickDefined(dto);
+
+      await repo.update({ id }, payload);
+
+      const saved = await repo.findOne({
+        where: { id },
+        relations: ['user', 'property', 'medias'],
+      });
+
+      await this.updateListingHistoriesService.create({
+        listingId: id,
+        updatedById: user.id,
+        updatedData: changes,
+      });
+
+      return saved!;
     });
   }
+
+  private pickDefined<T extends Record<string, any>>(obj: T): Partial<T> {
+    return Object.fromEntries(
+      Object.entries(obj).filter(([, v]) => v !== undefined),
+    ) as Partial<T>;
+  }
+
+  private extractChanges(
+    listing: ListingEntity,
+    dto: UpdateListingDto,
+  ): Record<string, { old: any; new: any }> {
+    const changes: Record<string, { old: any; new: any }> = {};
+    for (const [key, newVal] of Object.entries(dto)) {
+      if (newVal === undefined) continue;
+      const oldVal = (listing as any)[key];
+      if (oldVal !== newVal) {
+        changes[key] = { old: oldVal, new: newVal };
+      }
+    }
+    return changes;
+  }
+
   async findOneById(id: number): Promise<ListingEntity | null> {
     const entity = await this.findOne({
       where: { id },

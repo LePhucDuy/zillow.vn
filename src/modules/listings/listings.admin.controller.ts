@@ -16,6 +16,8 @@ import { UserRole } from '@/shared/enums/user.enum';
 import { ListingRejectedDto } from './dto/request/listing-rejected.dto';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListingEntity } from './entities/listing.entity';
+import { CurrentUser } from '@/core/decorator/user.decorator';
+import { UserEntity } from '../users/entities/user.entity';
 
 @Controller({
   path: 'admin/listings',
@@ -29,8 +31,12 @@ export class ListingsAdminController {
   constructor(private readonly listingsService: ListingsService) {}
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateListingDto: UpdateListingDto) {
-    return this.listingsService.update(+id, updateListingDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateListingDto: UpdateListingDto,
+    @CurrentUser() user: UserEntity,
+  ) {
+    return this.listingsService.update(+id, updateListingDto, user);
   }
 
   @Patch('mark-listing-approved/:id')

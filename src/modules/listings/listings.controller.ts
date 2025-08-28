@@ -80,8 +80,12 @@ export class ListingsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateListingDto: UpdateListingDto) {
-    return this.listingsService.update(+id, updateListingDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateListingDto: UpdateListingDto,
+    @CurrentUser() user: UserEntity,
+  ) {
+    return this.listingsService.update(+id, updateListingDto, user);
   }
 
   @Patch('mark-listing-finished/:id')

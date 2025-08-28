@@ -39,15 +39,6 @@ export class UpdateListingHistoriesService {
     return history;
   }
 
-  async update(
-    id: number,
-    updateDto: UpdateUpdateListingHistoryDto,
-  ): Promise<UpdateListingHistoryEntity> {
-    const history = await this.findOne(id);
-    const updated = Object.assign(history, updateDto);
-    return this.updateListingHistoryRepository.save(updated);
-  }
-
   async remove(id: number): Promise<void> {
     const result = await this.updateListingHistoryRepository.delete(id);
     if (result.affected === 0) {

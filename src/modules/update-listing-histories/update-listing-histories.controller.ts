@@ -34,17 +34,6 @@ export class UpdateListingHistoriesController {
     return this.updateListingHistoriesService.findOne(+id);
   }
 
-  @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateUpdateListingHistoryDto: UpdateUpdateListingHistoryDto,
-  ) {
-    return this.updateListingHistoriesService.update(
-      +id,
-      updateUpdateListingHistoryDto,
-    );
-  }
-
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.updateListingHistoriesService.remove(+id);

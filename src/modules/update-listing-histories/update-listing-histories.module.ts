@@ -8,5 +8,6 @@ import { UpdateListingHistoryEntity } from './entities/update-listing-history.en
   imports: [TypeOrmModule.forFeature([UpdateListingHistoryEntity])],
   controllers: [UpdateListingHistoriesController],
   providers: [UpdateListingHistoriesService],
+  exports: [UpdateListingHistoriesService],
 })
 export class UpdateListingHistoriesModule {}
