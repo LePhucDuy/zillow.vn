@@ -1,0 +1,161 @@
+import { BaseResponseDto } from '@/core/interfaces/base.dto';
+import { Exclude, Expose, Type } from 'class-transformer';
+import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
+import { ListerType } from '@/shared/enums/lister-type.enum';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { ListingType } from '@/shared/enums/listing-type.enum';
+import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
+import {
+  UserBasicDetailResponseDto,
+  UserResponseDto,
+} from '@/modules/users/dto/response/user-response.dto';
+import type { IPropertyResponseDto } from '@/modules/properties/dto/response/properties-response.dto';
+import {
+  PropertyBasicDetailResponseDto,
+  PropertyDetailResponseDto,
+  PropertyResponseDto,
+} from '@/modules/properties/dto/response/properties-response.dto';
+import {
+  IListingMediaResponseDto,
+  ListingMediaResponseDto,
+} from '@/modules/listing-media/dto/response/listing-media-response.dto';
+import {
+  IListingDocumentResponseDto,
+  ListingDocumentResponseDto,
+} from '@/modules/listing-documents/dto/response/listing-documents-response.dto';
+import {
+  IUpdateListingHistoryResponseDto,
+  UpdateListingHistoryResponseDto,
+} from '@/modules/update-listing-histories/dto/response/update-listing-histories-response.dto';
+
+export interface IListingResponseDto {
+  id?: number;
+  propertyId?: number;
+  listerType?: ListerType;
+  price?: number;
+  priceUnit?: string;
+  description?: string;
+  listingType?: ListingType;
+  isFirstListing?: boolean;
+  isFeatured?: boolean;
+  status?: ListingStatus;
+  rejectedReason?: string;
+  expireAt?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+  user?: IUserResponseDto;
+  property?: IPropertyResponseDto;
+  medias?: IListingMediaResponseDto[];
+  documents?: IListingDocumentResponseDto[];
+  updateHistories?: IUpdateListingHistoryResponseDto[];
+}
+
+export class ListingResponseDto
+  extends BaseResponseDto
+  implements IListingResponseDto
+{
+  id?: number;
+  propertyId?: number;
+  listerType?: ListerType;
+  price?: number;
+  priceUnit?: string;
+  description?: string;
+  listingType?: ListingType;
+  isFirstListing?: boolean;
+  isFeatured?: boolean;
+  status?: ListingStatus;
+  rejectedReason?: string;
+  expireAt?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+
+  @Type(() => UserResponseDto)
+  user?: IUserResponseDto;
+
+  @Type(() => PropertyResponseDto)
+  property?: IPropertyResponseDto;
+
+  @Type(() => ListingMediaResponseDto)
+  medias?: IListingMediaResponseDto[];
+
+  @Type(() => ListingDocumentResponseDto)
+  documents?: IListingDocumentResponseDto[];
+
+  @Type(() => UpdateListingHistoryResponseDto)
+  updateHistories?: IUpdateListingHistoryResponseDto[];
+}
+
+@Exclude()
+export class ListingListResponseDto
+  extends BaseResponseDto
+  implements IListingResponseDto
+{
+  @Expose()
+  id?: number;
+
+  @Expose()
+  price?: number;
+
+  @Expose()
+  priceUnit?: string;
+
+  @Expose()
+  listingType?: ListingType;
+
+  @Expose()
+  isFeatured?: boolean;
+
+  @Expose()
+  createdAt?: Date;
+
+  @Expose()
+  @Type(() => UserBasicDetailResponseDto)
+  user?: IUserResponseDto;
+
+  @Expose()
+  @Type(() => PropertyBasicDetailResponseDto)
+  property?: IPropertyResponseDto;
+
+  @Expose()
+  @Type(() => ListingMediaResponseDto)
+  medias?: IListingMediaResponseDto[];
+}
+
+@Exclude()
+export class ListingDetailResponseDto
+  extends BaseResponseDto
+  implements IListingResponseDto
+{
+  @Expose()
+  id?: number;
+
+  @Expose()
+  price?: number;
+
+  @Expose()
+  priceUnit?: string;
+
+  @Expose()
+  listingType?: ListingType;
+
+  @Expose()
+  isFeatured?: boolean;
+
+  @Expose()
+  createdAt?: Date;
+
+  @Expose()
+  @Type(() => UserBasicDetailResponseDto)
+  user?: IUserResponseDto;
+
+  @Expose()
+  @Type(() => PropertyDetailResponseDto)
+  property?: IPropertyResponseDto;
+
+  @Expose()
+  @Type(() => ListingMediaResponseDto)
+  medias?: IListingMediaResponseDto[];
+}
+
+export class ListingPaginationResponseDto
+  implements Partial<PaginationResult<ListingListResponseDto>> {}

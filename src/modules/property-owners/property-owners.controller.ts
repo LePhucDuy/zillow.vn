@@ -8,8 +8,8 @@ import {
   Delete,
 } from '@nestjs/common';
 import { PropertyOwnersService } from './property-owners.service';
-import { CreatePropertyOwnerDto } from './dto/create-property-owner.dto';
-import { UpdatePropertyOwnerDto } from './dto/update-property-owner.dto';
+import { CreatePropertyOwnerDto } from './dto/request/create-property-owner.dto';
+import { UpdatePropertyOwnerDto } from './dto/request/update-property-owner.dto';
 
 @Controller('property-owners')
 export class PropertyOwnersController {

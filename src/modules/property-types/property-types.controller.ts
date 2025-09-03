@@ -8,8 +8,8 @@ import {
   Delete,
 } from '@nestjs/common';
 import { PropertyTypeService } from './property-types.service';
-import { CreatePropertyTypeDto } from './dto/create-property-type.dto';
-import { UpdatePropertyTypeDto } from './dto/update-property-type.dto';
+import { CreatePropertyTypeDto } from './dto/request/create-property-type.dto';
+import { UpdatePropertyTypeDto } from './dto/request/update-property-type.dto';
 import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../shared/constant/meta-data';
 

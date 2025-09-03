@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CreatePropertyTypeDto } from './dto/create-property-type.dto';
-import { UpdatePropertyTypeDto } from './dto/update-property-type.dto';
+import { CreatePropertyTypeDto } from './dto/request/create-property-type.dto';
+import { UpdatePropertyTypeDto } from './dto/request/update-property-type.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PropertyTypeEntity } from './entities/property-type.entity';
 import { FindOptionsWhere, Not, Repository } from 'typeorm';

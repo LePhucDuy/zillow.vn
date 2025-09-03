@@ -3,8 +3,8 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { isValidSlug } from '@/core/utils/slug.util';
 import { PropertyEntity } from '@/modules/properties/entities/property.entity';
-import { CreatePropertyDto } from '@/modules/properties/dto/create-property.dto';
-import { UpdatePropertyDto } from '@/modules/properties/dto/update-property.dto';
+import { CreatePropertyDto } from '@/modules/properties/dto/request/create-property.dto';
+import { UpdatePropertyDto } from '@/modules/properties/dto/request/update-property.dto';
 
 @Injectable()
 export class PropertyValidator {

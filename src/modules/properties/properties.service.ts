@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreatePropertyDto } from './dto/create-property.dto';
-import { UpdatePropertyDto } from './dto/update-property.dto';
+
 import { PropertyEntity } from './entities/property.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
@@ -10,6 +9,8 @@ import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PropertyValidator } from '@/core/helpers/property.validator';
 import { PropertyTitleBuilder } from '@/core/helpers/property-title.builder';
+import { CreatePropertyDto } from './dto/request/create-property.dto';
+import { UpdatePropertyDto } from './dto/request/update-property.dto';
 
 @Injectable()
 export class PropertiesService extends BaseService<PropertyEntity> {

@@ -5,6 +5,7 @@ import { IWardResponseDto } from '@/modules/geography/dto/ward-response.dto';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
+import { Exclude, Expose } from 'class-transformer';
 
 export interface IUserResponseDto {
   id?: number;
@@ -30,3 +31,20 @@ export interface IUserResponseDto {
 export class UserResponseDto
   extends BaseResponseDto
   implements IUserResponseDto {}
+
+@Exclude()
+export class UserBasicDetailResponseDto
+  extends BaseResponseDto
+  implements IUserResponseDto
+{
+  @Expose()
+  id?: number;
+  @Expose()
+  fullName?: string;
+  @Expose()
+  email?: string;
+  @Expose()
+  phone?: string;
+  @Expose()
+  address?: string;
+}
