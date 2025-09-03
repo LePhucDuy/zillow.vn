@@ -44,6 +44,7 @@ export class UsersService extends BaseService<UserEntity> {
       this.userRepository,
       paginationQuery,
       {
+        relations: ['broker'],
         order: { createdAt: 'DESC' },
       },
     );
@@ -82,7 +83,8 @@ export class UsersService extends BaseService<UserEntity> {
         await this.minioClientService.deleteFile(user.avatar);
         const uploadedFile = await this.minioClientService.upload(
           avatar,
-          `avatars/${id}/${avatar.originalname}`,
+          avatar.originalname,
+          `avatars/${id}`,
         );
         updatedUser.avatar = uploadedFile.fileName;
       }

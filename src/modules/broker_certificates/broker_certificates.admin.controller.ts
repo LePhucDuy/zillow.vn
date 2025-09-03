@@ -1,17 +1,17 @@
 import {
   Controller,
+  Delete,
   Get,
   Param,
-  Delete,
-  Query,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
-import { BrokerCertificatesService } from './broker_certificates.service';
-import { Roles } from '../shared/constant/meta-data';
 import { UserRole } from '@/shared/enums/user.enum';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../shared/constant/meta-data';
+import { BrokerCertificatesService } from './broker_certificates.service';
 
 @Controller({
   path: 'admin/brokers-certificates',

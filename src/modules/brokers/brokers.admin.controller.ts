@@ -1,3 +1,4 @@
+import { BrokerType } from '@/shared/enums/broker-type.enum';
 import { UserRole } from '@/shared/enums/user.enum';
 import {
   Body,
@@ -9,11 +10,11 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { BrokerCertificatesService } from '../broker_certificates/broker_certificates.service';
 import { Roles } from '../shared/constant/meta-data';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BrokersService } from './brokers.service';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
-import { BrokerType } from '@/shared/enums/broker-type.enum';
 
 @Controller({
   path: 'admin/brokers',
@@ -23,7 +24,10 @@ import { BrokerType } from '@/shared/enums/broker-type.enum';
 @ApiTags('[ADMIN] Brokers')
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class BrokersAdminController {
-  constructor(private readonly brokersService: BrokersService) {}
+  constructor(
+    private readonly brokersService: BrokersService,
+    private readonly brokerCertificatesService: BrokerCertificatesService,
+  ) {}
 
   @Get()
   async paginate(@Query() paginationQuery: PaginationQueryDto) {
@@ -50,5 +54,15 @@ export class BrokersAdminController {
   @Delete(':id')
   async remove(@Param('id') id: number) {
     return await this.brokersService.remove(id);
+  }
+
+  @Get(':id/certificates')
+  async findCertificates(@Param('id') id: number) {
+    const result = await this.brokerCertificatesService.findByBrokerId(id);
+
+    return result.map((item) => ({
+      ...item,
+      url: `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${item.url}`,
+    }));
   }
 }

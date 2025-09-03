@@ -19,7 +19,7 @@ export class MinioClientService {
   async upload(file: Express.Multer.File, fileName: string, path = '') {
     await this.createBucketIfNotExists();
 
-    const fullPath = `${path}${fileName}`;
+    const fullPath = `${path}/${fileName}`;
     const fileBuffer = file.buffer;
 
     await this.minioClient.putObject(this.bucketName, fullPath, fileBuffer);

@@ -4,6 +4,7 @@ import { UserRole } from '@/shared/enums/user.enum';
 import {
   Body,
   Controller,
+  Get,
   Patch,
   Post,
   SerializeOptions,
@@ -94,5 +95,12 @@ export class AuthController {
   ): Promise<boolean> {
     const response = await this.authService.changePassword(user.id, input);
     return !!response;
+  }
+
+  @Get('me')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  getProfile(@CurrentUser() user: AuthEntity): UserResponseDto {
+    return user;
   }
 }

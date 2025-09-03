@@ -88,21 +88,20 @@ export class UsersAdminController {
     return this.usersService.remove(+id);
   }
 
-  @Patch('mark-broker-approved/:brokerId')
+  @Patch(':id/mark-broker-approved')
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
-  approve(@Param('brokerId') brokerId: number) {
-    return this.brokersService.approve(brokerId);
+  async approve(@Param('id') id: number) {
+    const broker = await this.brokersService.findOneByUserId(id);
+    return this.brokersService.approve(broker.id);
   }
 
-  @Patch('mark-broker-rejected/:brokerId')
+  @Patch(':id/mark-broker-rejected')
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
   @ApiBody({
     type: BrokerRejectedDto,
   })
-  reject(
-    @Param('brokerId') brokerId: number,
-    @Body() input: BrokerRejectedDto,
-  ) {
-    return this.brokersService.reject(brokerId, input.rejectedReason);
+  async reject(@Param('id') id: number, @Body() input: BrokerRejectedDto) {
+    const broker = await this.brokersService.findOneByUserId(id);
+    return this.brokersService.reject(broker.id, input.rejectedReason || '');
   }
 }
