@@ -14,7 +14,6 @@ export interface IListingMediaResponseDto {
   originalName?: string;
   mimeType?: string;
   size?: number;
-  listing?: IListingResponseDto;
 }
 
 export class ListingMediaResponseDto
@@ -28,9 +27,6 @@ export class ListingMediaResponseDto
   originalName?: string;
   mimeType?: string;
   size?: number;
-
-  @Type(() => ListingResponseDto)
-  listing?: ListingResponseDto;
 }
 
 @Exclude()
@@ -42,9 +38,6 @@ export class ListingMediaListResponseDto
   id?: number;
 
   @Expose()
-  type?: string;
-
-  @Expose()
   url?: string;
 
   @Expose()
@@ -52,13 +45,6 @@ export class ListingMediaListResponseDto
 
   @Expose()
   mimeType?: string;
-
-  @Expose()
-  size?: number;
-
-  @Expose()
-  @Type(() => ListingResponseDto)
-  listing?: ListingResponseDto;
 }
 
 export class ListingMediaPaginationResponseDto

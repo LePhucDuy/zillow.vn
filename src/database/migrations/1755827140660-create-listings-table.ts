@@ -56,6 +56,12 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
             isNullable: true,
           },
           {
+            name: 'tags',
+            type: 'varchar',
+            isArray: true,
+            isNullable: true,
+          },
+          {
             name: 'listing_type',
             type: 'varchar',
             length: '24',

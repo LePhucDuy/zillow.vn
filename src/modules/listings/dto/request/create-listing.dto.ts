@@ -1,16 +1,16 @@
 import { ListerType } from '@/shared/enums/lister-type.enum';
 import { ListingType } from '@/shared/enums/listing-type.enum';
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsOptional,
   IsString,
   IsNumber,
   IsDateString,
   IsEnum,
-  ValidateNested,
   MaxLength,
   IsNotEmpty,
+  IsArray,
 } from 'class-validator';
 
 export class CreateListingDto {
@@ -34,6 +34,21 @@ export class CreateListingDto {
   @IsString()
   @ApiProperty()
   description?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @ApiProperty({
+    type: [String],
+    example: ['Bất động sản cao cấp', 'Nhà đẹp'],
+  })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map((v) => v.trim());
+    }
+    return value;
+  })
+  tags?: string[];
 
   @IsEnum(ListingType)
   @ApiProperty({ enum: ListingType })
