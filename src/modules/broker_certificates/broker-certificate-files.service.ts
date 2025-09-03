@@ -15,7 +15,7 @@ export class BrokerCertificateFilesService {
       const uploadedFile = await this.minioClientService.upload(
         file,
         file.originalname,
-        `brokers/${broker.id}/${file.originalname}`,
+        `brokers/${broker.id}`,
       );
       uploadedFiles.push(uploadedFile.fileName);
     }

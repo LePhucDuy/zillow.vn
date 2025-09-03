@@ -91,4 +91,10 @@ export class BrokerCertificatesService {
     await this.brokerCertificateRepository.remove(cert);
     return { success: true };
   }
+
+  async findByBrokerId(brokerId: number) {
+    return this.brokerCertificateRepository.find({
+      where: { broker: { id: brokerId } },
+    });
+  }
 }

@@ -1,11 +1,12 @@
 import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
-  ManyToOne,
   CreateDateColumn,
+  Entity,
   JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  RelationId,
 } from 'typeorm';
 
 @Entity('broker_certificates')
@@ -16,6 +17,11 @@ export class BrokerCertificate {
   @ManyToOne(() => BrokerEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'broker_id' })
   broker: BrokerEntity;
+
+  @RelationId(
+    (brokerCertificate: BrokerCertificate) => brokerCertificate.broker,
+  )
+  brokerId: number;
 
   @Column()
   url: string;

@@ -35,6 +35,20 @@ export class BrokersService extends BaseService<BrokerEntity> {
     super(brokerRepository);
   }
 
+  async findOneByUserId(userId: number): Promise<BrokerEntity> {
+    const broker = await this.brokerRepository.findOne({
+      where: { userId },
+    });
+
+    if (!broker) {
+      throw new NotFoundException(
+        `Môi giới với userId ${userId} không tồn tại`,
+      );
+    }
+
+    return broker;
+  }
+
   async createIndividual(
     user: UserEntity,
     dto: CreateBrokerDto,

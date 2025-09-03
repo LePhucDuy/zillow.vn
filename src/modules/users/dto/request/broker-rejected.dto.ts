@@ -5,6 +5,7 @@ export class BrokerRejectedDto {
   @ApiProperty({
     type: 'string',
     nullable: true,
+    required: false,
     default: 'Chưa đủ thông tin',
   })
   @IsOptional()
