@@ -1,5 +1,5 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
-import { Exclude, Expose, Type } from 'class-transformer';
+import { Exclude, Expose, Transform, Type } from 'class-transformer';
 import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
 import { PropertyDirection } from '@/shared/enums/property-direction.enum';
 import { PropertyStatus } from '@/shared/enums/property-status.enum';
@@ -13,6 +13,7 @@ import {
 } from '@/modules/property-owners/dto/response/property-owner-response.dto';
 import type { IPropertyTypeResponseDto } from '@/modules/property-types/dto/response/property-types-response.dto';
 import { PropertyTypeResponseDto } from '@/modules/property-types/dto/response/property-types-response.dto';
+import { LocationResponseDto } from './location-response.dto';
 
 export interface IPropertyResponseDto {
   id?: number;
@@ -26,7 +27,7 @@ export interface IPropertyResponseDto {
   address?: string;
   province?: IProvinceResponseDto;
   ward?: IWardResponseDto;
-  location?: { type: 'Point'; coordinates: number[] };
+  location?: LocationResponseDto;
   direction?: PropertyDirection;
   numberOfFloors?: number;
   numberOfBedrooms?: number;
@@ -39,102 +40,167 @@ export interface IPropertyResponseDto {
   owners?: IPropertyOwnerResponseDto[];
 }
 
+/**
+ * Full property response
+ */
+@Exclude()
 export class PropertyResponseDto
   extends BaseResponseDto
   implements IPropertyResponseDto
 {
-  id?: number;
-  propertyTypeId?: number;
-  uniqueIdentifier?: string;
-  title?: string;
-  slug?: string;
-  description?: string;
-  area?: number;
-  address?: string;
-  location?: { type: 'Point'; coordinates: number[] };
-  direction?: PropertyDirection;
-  numberOfFloors?: number;
-  numberOfBedrooms?: number;
-  numberOfBathrooms?: number;
-  legalStatus?: string;
-  qrLink?: string;
-  status?: PropertyStatus;
-  createdAt?: Date;
-  updatedAt?: Date;
+  @Expose() id?: number;
+  @Expose() propertyTypeId?: number;
+  @Expose() uniqueIdentifier?: string;
+  @Expose() title?: string;
+  @Expose() slug?: string;
+  @Expose() description?: string;
+  @Expose() area?: number;
+  @Expose() address?: string;
+  @Expose() direction?: PropertyDirection;
+  @Expose() numberOfFloors?: number;
+  @Expose() numberOfBedrooms?: number;
+  @Expose() numberOfBathrooms?: number;
+  @Expose() legalStatus?: string;
+  @Expose() qrLink?: string;
+  @Expose() status?: PropertyStatus;
+  @Expose() createdAt?: Date;
+  @Expose() updatedAt?: Date;
 
+  @Expose()
+  @Transform(
+    ({ value }) =>
+      value?.coordinates
+        ? { lat: value.coordinates[1], lng: value.coordinates[0] }
+        : null,
+    { toClassOnly: true },
+  )
+  location?: LocationResponseDto;
+
+  @Expose()
   @Type(() => PropertyTypeResponseDto)
   propertyType?: IPropertyTypeResponseDto;
 
+  @Expose()
   @Type(() => ProvinceResponseDto)
-  province?: IProvinceResponseDto;
+  province?: ProvinceResponseDto;
 
+  @Expose()
   @Type(() => WardResponseDto)
-  ward?: IWardResponseDto;
+  ward?: WardResponseDto;
 
+  @Expose()
   @Type(() => PropertyOwnerResponseDto)
-  owners?: IPropertyOwnerResponseDto[];
+  owners?: PropertyOwnerResponseDto[];
 }
 
+/**
+ * For list with minimal info
+ */
 @Exclude()
 export class PropertyBasicDetailResponseDto
   extends BaseResponseDto
   implements IPropertyResponseDto
 {
   @Expose()
-  propertyTypeId?: number;
+  id?: number;
+
+  @Expose({ toClassOnly: true })
+  @Type(() => PropertyTypeResponseDto)
+  propertyType?: IPropertyTypeResponseDto;
+
   @Expose()
-  uniqueIdentifier?: string;
+  @Transform(({ obj }) => obj.propertyType?.name)
+  propertyTypeName?: string;
+
   @Expose()
   title?: string;
+
   @Expose()
   slug?: string;
+
   @Expose()
   area?: number;
-  @Expose()
-  address?: string;
+
   @Expose()
   direction?: PropertyDirection;
-  @Expose()
-  province?: IProvinceResponseDto;
-  @Expose()
-  ward?: IWardResponseDto;
 }
 
+/**
+ * For detail page
+ */
 @Exclude()
 export class PropertyDetailResponseDto
   extends BaseResponseDto
   implements IPropertyResponseDto
 {
   @Expose()
+  id?: number;
+
+  @Expose()
   propertyTypeId?: number;
+
   @Expose()
   uniqueIdentifier?: string;
+
   @Expose()
   title?: string;
+
   @Expose()
   slug?: string;
+
+  @Expose()
+  description?: string;
+
   @Expose()
   area?: number;
+
   @Expose()
   address?: string;
+
   @Expose()
-  location?: { type: 'Point'; coordinates: number[] };
+  @Transform(
+    ({ value }) =>
+      value?.coordinates
+        ? { lat: value.coordinates[1], lng: value.coordinates[0] }
+        : null,
+    { toClassOnly: true },
+  )
+  location?: LocationResponseDto;
+
   @Expose()
   direction?: PropertyDirection;
-  @Expose()
-  province?: IProvinceResponseDto;
-  @Expose()
-  ward?: IWardResponseDto;
+
   @Expose()
   numberOfFloors?: number;
+
   @Expose()
   numberOfBedrooms?: number;
+
   @Expose()
   numberOfBathrooms?: number;
+
   @Expose()
+  legalStatus?: string;
+
+  @Expose()
+  status?: PropertyStatus;
+
+  @Expose()
+  @Type(() => ProvinceResponseDto)
+  province?: IProvinceResponseDto;
+
+  @Expose()
+  @Type(() => WardResponseDto)
+  ward?: IWardResponseDto;
+
+  @Expose()
+  @Type(() => PropertyOwnerResponseDto)
   owners?: IPropertyOwnerResponseDto[];
 }
 
+/**
+ * For pagination result
+ */
 export class PropertyListResponseDto
   extends BaseResponseDto
   implements IPropertyResponseDto {}

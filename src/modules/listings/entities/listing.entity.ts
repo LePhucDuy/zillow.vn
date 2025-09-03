@@ -46,6 +46,9 @@ export class ListingEntity {
   @Column({ nullable: true })
   description: string;
 
+  @Column('text', { array: true, nullable: true })
+  tags: string[];
+
   @Column({ name: 'listing_type' })
   listingType: ListingType;
 

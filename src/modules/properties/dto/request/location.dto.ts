@@ -1,4 +1,5 @@
-import { IsArray, IsEnum, ArrayMinSize, ArrayMaxSize } from 'class-validator';
+import { IsArray, IsEnum, ArrayMinSize, ArrayMaxSize, IsNumber } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class LocationDto {
   @IsEnum(['Point'])
@@ -8,4 +9,9 @@ export class LocationDto {
   @ArrayMinSize(2)
   @ArrayMaxSize(2)
   coordinates: [number, number];
+
+  constructor(lat: number, lng: number) {
+    this.type = 'Point';
+    this.coordinates = [lng, lat];
+  }
 }

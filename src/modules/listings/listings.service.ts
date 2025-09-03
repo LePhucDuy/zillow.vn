@@ -126,7 +126,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     filters?: ListingPaginateDto,
   ): FindManyOptions<ListingEntity> {
     const findOpts: FindManyOptions<ListingEntity> = {
-      relations: ['property', 'user', 'medias'],
+      relations: ['property', 'user', 'medias', 'property.propertyType'],
       order: { createdAt: 'DESC' },
       where: {},
     };
@@ -135,6 +135,12 @@ export class ListingsService extends BaseService<ListingEntity> {
 
     if (filters?.keyword) {
       this.applySearchFilters(findOpts, filters.keyword);
+    }
+
+    if (filters?.sortBy) {
+      findOpts.order = {
+        [filters.sortBy]: filters.sortOrder ?? 'DESC',
+      };
     }
 
     return findOpts;
@@ -261,7 +267,7 @@ export class ListingsService extends BaseService<ListingEntity> {
   async findOneById(id: number): Promise<ListingEntity | null> {
     const entity = await this.findOne({
       where: { id },
-      relations: ['user', 'property', 'medias'],
+      relations: ['user', 'property', 'medias', 'property.owners'],
     });
     return entity;
   }

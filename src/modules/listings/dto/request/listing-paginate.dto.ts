@@ -1,13 +1,23 @@
 import { Type } from 'class-transformer';
-import { IsOptional, IsString, IsNumber } from 'class-validator';
+import { IsOptional, IsString, IsNumber, IsEnum } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
+
+export enum ListingSortBy {
+  CREATED_AT = 'createdAt',
+  PRICE = 'price',
+}
+
+export enum SortOrder {
+  ASC = 'ASC',
+  DESC = 'DESC',
+}
 
 export class ListingPaginateDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsNumber()
-  @Type(() => Number) // Chuyển string sang number tự động
+  @Type(() => Number)
   priceMin?: number;
 
   @ApiPropertyOptional()
@@ -57,4 +67,14 @@ export class ListingPaginateDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   keyword?: string;
+
+  @ApiPropertyOptional({ enum: ListingSortBy })
+  @IsOptional()
+  @IsEnum(ListingSortBy)
+  sortBy?: ListingSortBy;
+
+  @ApiPropertyOptional({ enum: SortOrder })
+  @IsOptional()
+  @IsEnum(SortOrder)
+  sortOrder?: SortOrder;
 }

@@ -17,6 +17,7 @@ import {
 } from '@/modules/properties/dto/response/properties-response.dto';
 import {
   IListingMediaResponseDto,
+  ListingMediaListResponseDto,
   ListingMediaResponseDto,
 } from '@/modules/listing-media/dto/response/listing-media-response.dto';
 import {
@@ -35,6 +36,7 @@ export interface IListingResponseDto {
   price?: number;
   priceUnit?: string;
   description?: string;
+  tags?: string[];
   listingType?: ListingType;
   isFirstListing?: boolean;
   isFeatured?: boolean;
@@ -60,6 +62,7 @@ export class ListingResponseDto
   price?: number;
   priceUnit?: string;
   description?: string;
+  tags?: string[];
   listingType?: ListingType;
   isFirstListing?: boolean;
   isFeatured?: boolean;
@@ -109,15 +112,11 @@ export class ListingListResponseDto
   createdAt?: Date;
 
   @Expose()
-  @Type(() => UserBasicDetailResponseDto)
-  user?: IUserResponseDto;
-
-  @Expose()
   @Type(() => PropertyBasicDetailResponseDto)
   property?: IPropertyResponseDto;
 
   @Expose()
-  @Type(() => ListingMediaResponseDto)
+  @Type(() => ListingMediaListResponseDto)
   medias?: IListingMediaResponseDto[];
 }
 
@@ -153,7 +152,7 @@ export class ListingDetailResponseDto
   property?: IPropertyResponseDto;
 
   @Expose()
-  @Type(() => ListingMediaResponseDto)
+  @Type(() => ListingMediaListResponseDto)
   medias?: IListingMediaResponseDto[];
 }
 
