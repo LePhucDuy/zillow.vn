@@ -40,7 +40,6 @@ export class CreateListingDto {
   @IsString({ each: true })
   @ApiProperty({
     type: [String],
-    example: ['Bất động sản cao cấp', 'Nhà đẹp'],
   })
   @Transform(({ value }) => {
     if (typeof value === 'string') {

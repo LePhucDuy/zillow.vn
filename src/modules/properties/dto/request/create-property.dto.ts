@@ -9,7 +9,7 @@ import {
   ValidateNested,
   IsEnum,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { PropertyDirection } from '@/shared/enums/property-direction.enum';
 import { LocationDto } from './location.dto';
 import { ApiProperty } from '@nestjs/swagger';
@@ -67,7 +67,15 @@ export class CreatePropertyDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => LocationDto)
-  @ApiProperty()
+  @ApiProperty({
+    example: { lat: 10.762622, lng: 106.660172 },
+  })
+  @Transform(({ value }) => {
+    if (value?.lat && value?.lng) {
+      return new LocationDto(value.lat, value.lng);
+    }
+    return value;
+  })
   location?: LocationDto;
 
   @IsOptional()
