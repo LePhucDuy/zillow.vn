@@ -7,8 +7,8 @@ import { PropertyTypeEntity } from '../property-types/entities/property-type.ent
 import { PaginationService } from '../shared/service/pagination.service';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
-import { PropertyValidator } from '@/core/helpers/property.validator';
-import { PropertyTitleBuilder } from '@/core/helpers/property-title.builder';
+import { PropertyValidator } from '@/modules/properties/helpers/property.validator';
+import { PropertyTitleBuilder } from '@/modules/properties/helpers/property-title.builder';
 import { CreatePropertyDto } from './dto/request/create-property.dto';
 import { UpdatePropertyDto } from './dto/request/update-property.dto';
 

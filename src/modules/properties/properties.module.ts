@@ -4,8 +4,8 @@ import { PropertiesController } from './properties.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PropertyEntity } from './entities/property.entity';
 import { PropertyTypeEntity } from '../property-types/entities/property-type.entity';
-import { PropertyValidator } from '@/core/helpers/property.validator';
-import { PropertyTitleBuilder } from '@/core/helpers/property-title.builder';
+import { PropertyValidator } from '@/modules/properties/helpers/property.validator';
+import { PropertyTitleBuilder } from '@/modules/properties/helpers/property-title.builder';
 
 @Module({
   imports: [TypeOrmModule.forFeature([PropertyEntity, PropertyTypeEntity])],
