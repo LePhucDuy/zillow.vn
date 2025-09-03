@@ -27,12 +27,6 @@ export class CreatePropertyDto {
   uniqueIdentifier: string;
 
   @IsString()
-  @IsOptional()
-  @MaxLength(256)
-  @ApiProperty()
-  title?: string;
-
-  @IsString()
   @IsNotEmpty()
   @ApiProperty()
   slug: string;

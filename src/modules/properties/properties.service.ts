@@ -11,6 +11,8 @@ import { PropertyValidator } from '@/modules/properties/helpers/property.validat
 import { PropertyTitleBuilder } from '@/modules/properties/helpers/property-title.builder';
 import { CreatePropertyDto } from './dto/request/create-property.dto';
 import { UpdatePropertyDto } from './dto/request/update-property.dto';
+import { ProvinceEntity } from '../geography/entities/province.entity';
+import { WardEntity } from '../geography/entities/ward.entity';
 
 @Injectable()
 export class PropertiesService extends BaseService<PropertyEntity> {
@@ -31,12 +33,30 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     await this.validator.validateCreate(createPropertyDto);
 
     return this.executeInTransaction(async (manager: EntityManager) => {
-      let property = manager.create(PropertyEntity, createPropertyDto);
+      let property = manager.create(PropertyEntity, {
+        ...createPropertyDto,
+        title: createPropertyDto.address,
+      });
 
-      property.title = await this.titleBuilder.buildTitle(
-        createPropertyDto.propertyTypeId,
-        createPropertyDto.uniqueIdentifier,
-      );
+      if (createPropertyDto.provinceCode) {
+        const province = await manager.findOne(ProvinceEntity, {
+          where: { code: createPropertyDto.provinceCode },
+        });
+        if (!province) {
+          throw new NotFoundException('Tỉnh thành không tồn tại');
+        }
+        property.province = province;
+      }
+
+      if (createPropertyDto.wardCode) {
+        const ward = await manager.findOne(WardEntity, {
+          where: { code: createPropertyDto.wardCode },
+        });
+        if (!ward) {
+          throw new NotFoundException('Phường xã không tồn tại');
+        }
+        property.ward = ward;
+      }
 
       return manager.save(PropertyEntity, property);
     });

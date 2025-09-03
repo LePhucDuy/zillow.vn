@@ -112,10 +112,6 @@ export class ListingListResponseDto
   createdAt?: Date;
 
   @Expose()
-  @Type(() => UserBasicDetailResponseDto)
-  user?: IUserResponseDto;
-
-  @Expose()
   @Type(() => PropertyBasicDetailResponseDto)
   property?: IPropertyResponseDto;
 

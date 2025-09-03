@@ -78,7 +78,7 @@ export class PropertyResponseDto
 
   @Expose()
   @Type(() => PropertyTypeResponseDto)
-  propertyType?: PropertyTypeResponseDto;
+  propertyType?: IPropertyTypeResponseDto;
 
   @Expose()
   @Type(() => ProvinceResponseDto)
@@ -104,11 +104,13 @@ export class PropertyBasicDetailResponseDto
   @Expose()
   id?: number;
 
-  @Expose()
-  propertyTypeId?: number;
+  @Expose({ toClassOnly: true })
+  @Type(() => PropertyTypeResponseDto)
+  propertyType?: IPropertyTypeResponseDto;
 
   @Expose()
-  uniqueIdentifier?: string;
+  @Transform(({ obj }) => obj.propertyType?.name)
+  propertyTypeName?: string;
 
   @Expose()
   title?: string;
@@ -120,18 +122,7 @@ export class PropertyBasicDetailResponseDto
   area?: number;
 
   @Expose()
-  address?: string;
-
-  @Expose()
   direction?: PropertyDirection;
-
-  @Expose()
-  @Type(() => ProvinceResponseDto)
-  province?: IProvinceResponseDto;
-
-  @Expose()
-  @Type(() => WardResponseDto)
-  ward?: IWardResponseDto;
 }
 
 /**
