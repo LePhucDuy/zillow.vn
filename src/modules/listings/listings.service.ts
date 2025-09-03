@@ -267,7 +267,7 @@ export class ListingsService extends BaseService<ListingEntity> {
   async findOneById(id: number): Promise<ListingEntity | null> {
     const entity = await this.findOne({
       where: { id },
-      relations: ['user', 'property', 'medias'],
+      relations: ['user', 'property', 'medias', 'property.owners'],
     });
     return entity;
   }

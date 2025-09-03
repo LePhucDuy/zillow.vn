@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { MinioClientService } from '../minio-client/minio-client.service';
 import { ListingEntity } from '../listings/entities/listing.entity';
 import { ListingMediaType } from '@/shared/enums/listing-media-type.enum';
+import * as path from 'path';
 
 @Injectable()
 export class ListingMediaFilesService {
@@ -19,15 +20,22 @@ export class ListingMediaFilesService {
     }[] = [];
 
     for (const file of files) {
+      const timestamp = Date.now();
+
+      const ext = path.extname(file.originalname);
+      const baseName = path.basename(file.originalname, ext);
+
+      const newFileName = `${baseName}_${timestamp}${ext}`;
+
       const uploadedFile = await this.minioClientService.upload(
         file,
-        file.originalname,
-        `listings/${listing.id}/${file.originalname}`,
+        newFileName,
+        `listings/${listing.id}`,
       );
 
       uploadedFiles.push({
         url: uploadedFile.fileName,
-        originalName: file.originalname,
+        originalName: newFileName,
         mimeType: file.mimetype,
         size: file.size,
         type: ListingMediaType.IMAGE,
