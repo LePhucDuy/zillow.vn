@@ -1,7 +1,11 @@
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import { Status } from '@/shared/enums/status.enum';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
@@ -215,5 +219,15 @@ export class BrokersService extends BaseService<BrokerEntity> {
           new BrokerRemovedEvent(id),
         );
       });
+  }
+
+  async validateTaxIdNumber(taxCode: string): Promise<void> {
+    const exists = await this.findOne({
+      where: { taxCode },
+    });
+
+    if (exists) {
+      throw new ConflictException('Mã số thuế đã tồn tại');
+    }
   }
 }
