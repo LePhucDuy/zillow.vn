@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { BrokerCertificatesService } from '../broker_certificates/broker_certificates.service';
+import { MinioClientService } from '../minio-client/minio-client.service';
 import { Roles } from '../shared/constant/meta-data';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BrokersService } from './brokers.service';
@@ -27,6 +28,7 @@ export class BrokersAdminController {
   constructor(
     private readonly brokersService: BrokersService,
     private readonly brokerCertificatesService: BrokerCertificatesService,
+    private readonly minioClientService: MinioClientService,
   ) {}
 
   @Get()
@@ -59,10 +61,18 @@ export class BrokersAdminController {
   @Get(':id/certificates')
   async findCertificates(@Param('id') id: number) {
     const result = await this.brokerCertificatesService.findByBrokerId(id);
+    const transformedResult = await Promise.all(
+      result.map(async (cert) => {
+        const presignedUrl = await this.minioClientService.getPresignedUrl(
+          cert.url,
+        );
+        return {
+          ...cert,
+          url: presignedUrl,
+        };
+      }),
+    );
 
-    return result.map((item) => ({
-      ...item,
-      url: `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${item.url}`,
-    }));
+    return transformedResult;
   }
 }

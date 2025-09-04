@@ -47,10 +47,10 @@ export class MinioClientService {
     await this.minioClient.removeObject(this.bucketName, fileName);
   }
 
-  async getPresignedUrl(bucket: string, key: string, expiresSeconds = 3600) {
+  async getPresignedUrl(key: string, expiresSeconds = 3600) {
     const presignedUrl = await this.minioClient.presignedUrl(
       'GET',
-      bucket,
+      this.bucketName,
       key,
       expiresSeconds,
     );
