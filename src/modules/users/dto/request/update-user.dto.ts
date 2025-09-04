@@ -1,5 +1,6 @@
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
+import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsEnum, IsOptional } from 'class-validator';
@@ -68,4 +69,8 @@ export class UpdateUserDto {
   })
   @IsOptional()
   avatar?: Express.Multer.File;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  ekycStatus?: Status;
 }
