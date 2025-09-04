@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, FindOptionsWhere, Not, Repository } from 'typeorm';
 import { MinioClientService } from '../minio-client/minio-client.service';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
@@ -13,6 +13,7 @@ import { PaginationService } from '../shared/service/pagination.service';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserEntity } from './entities/user.entity';
+import { Status } from '@/shared/enums/status.enum';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
@@ -100,5 +101,35 @@ export class UsersService extends BaseService<UserEntity> {
     if (result.affected === 0) {
       throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
     }
+  }
+
+  async ensureCitizenIdIsUnique(citizenId: string, id?: number) {
+    const where: FindOptionsWhere<UserEntity> = {};
+
+    if (id) {
+      where.id = Not(id);
+    }
+    where.citizenId = citizenId;
+
+    const existsUser = await this.findOne({
+      where,
+    });
+
+    return !!existsUser;
+  }
+  private async findUserById(id: number): Promise<UserEntity> {
+    const user = await this.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+    return user;
+  }
+
+  async markStatusAsVerifiedFailed(userId: number): Promise<UserEntity> {
+    return this.dataSource.transaction(async (manager) => {
+      const user = await this.findUserById(userId);
+      user.ekycStatus = Status.VERIFIED_FAILED;
+      return manager.save(user);
+    });
   }
 }

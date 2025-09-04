@@ -23,12 +23,14 @@ import { ListingDocumentsModule } from './modules/listing-documents/listing-docu
 import { UpdateListingHistoriesModule } from './modules/update-listing-histories/update-listing-histories.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { ListingMediaModule } from './modules/listing-media/listing-media.module';
+import { VerificationModule } from './modules/verification/verification.module';
+import escoApiConfig from './config/esco-api.config';
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
-      load: [typeormConfig, minioConfig],
+      load: [typeormConfig, minioConfig, escoApiConfig],
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -52,6 +54,7 @@ import { ListingMediaModule } from './modules/listing-media/listing-media.module
     UpdateListingHistoriesModule,
     ListingsModule,
     ListingMediaModule,
+    VerificationModule,
   ],
   controllers: [AppController],
   providers: [
