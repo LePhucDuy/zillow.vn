@@ -10,6 +10,7 @@ import {
   UseInterceptors,
   Query,
   UseGuards,
+  BadRequestException,
 } from '@nestjs/common';
 import { ListingsService } from './listings.service';
 import {
@@ -29,6 +30,8 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '@/core/decorator/user.decorator';
 import { UserEntity } from '../users/entities/user.entity';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { ListerType } from '@/shared/enums/lister-type.enum';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 
 @Controller({
   path: 'listings',
@@ -51,6 +54,13 @@ export class ListingsController {
     @Body() createListingDto: CreateListingDto,
     @UploadedFiles() files: Array<Express.Multer.File>,
   ) {
+    if (createListingDto.listerType === ListerType.BROKER) {
+      if (!user.brokerStatus || user.brokerStatus !== BrokerStatus.APPROVED) {
+        throw new BadRequestException(
+          'Chỉ nhà môi giới đã được phê duyệt mới có thể tạo listing',
+        );
+      }
+    }
     return this.listingsService.create(createListingDto, files, user);
   }
 

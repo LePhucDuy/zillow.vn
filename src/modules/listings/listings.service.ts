@@ -173,7 +173,15 @@ export class ListingsService extends BaseService<ListingEntity> {
             code: filters.wardCode,
           } as FindOptionsWhere<WardEntity>,
         }),
+        ...(filters.propertyType && {
+          propertyType: {
+            slug: filters.propertyType,
+          } as FindOptionsWhere<PropertyEntity>,
+        }),
       } as FindOptionsWhere<PropertyEntity>,
+      user: filters.userId
+        ? ({ id: filters.userId } as FindOptionsWhere<UserEntity>)
+        : undefined,
     } as FindOptionsWhere<ListingEntity>;
   }
 
@@ -194,7 +202,7 @@ export class ListingsService extends BaseService<ListingEntity> {
       {
         ...findOpts.where,
         property: {
-          address: Raw(
+          title: Raw(
             (alias) =>
               `unaccent(LOWER(${alias})) LIKE unaccent(LOWER('%${search}%'))`,
           ),
