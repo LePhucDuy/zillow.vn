@@ -4,7 +4,6 @@ import {
   Body,
   Controller,
   Post,
-  Req,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
@@ -18,6 +17,7 @@ import { UserEntity } from '../users/entities/user.entity';
 import { CurrentUser } from '@/core/decorator/user.decorator';
 import { BrokersService } from '../brokers/brokers.service';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
+import { Status } from '@/shared/enums/status.enum';
 
 @Controller({
   path: 'verification',
@@ -43,15 +43,18 @@ export class VerificationController {
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: EkycFilesRequestDto })
   async eKycVerify(
-    @Req() req: any,
+    @CurrentUser() user: UserEntity,
     @UploadedFiles()
     files: EkycFilesRequestDto,
   ) {
+    if (!user.ekycStatus || user.ekycStatus === Status.VERIFIED) {
+      throw new BadRequestException('Người dùng đã được xác thực');
+    }
+
     if (!files.citizenIdFront || !files.citizenIdBack || !files.selfie) {
       throw new BadRequestException('Thiếu các file cần thiết');
     }
 
-    const user: UserEntity = req.user;
     return this.escoVerificationService.ekycVerify(
       user,
       files.citizenIdFront[0],
@@ -75,10 +78,6 @@ export class VerificationController {
     files: EkybFilesRequestDto,
     @Body() body: { brokerId?: number },
   ) {
-    if (!files.citizenIdFront || !files.citizenIdBack || !files.license) {
-      throw new BadRequestException('Thiếu các file cần thiết');
-    }
-
     const broker = await this.brokersService.findOne({
       where: { id: body.brokerId },
     });
@@ -87,6 +86,14 @@ export class VerificationController {
       throw new BadRequestException(
         'Chỉ nhà môi giới doanh nghiệp mới xác thực EKYB',
       );
+    }
+
+    if (broker.ekybStatus === Status.VERIFIED) {
+      throw new BadRequestException('Nhà môi giới đã được xác thực EKYB');
+    }
+
+    if (!files.citizenIdFront || !files.citizenIdBack || !files.license) {
+      throw new BadRequestException('Thiếu các file cần thiết');
     }
 
     const ekybResult = await this.escoVerificationService.ekybVerify(

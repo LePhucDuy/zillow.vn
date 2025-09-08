@@ -16,6 +16,7 @@ import { UpdateUserDto } from '../users/dto/request/update-user.dto';
 import { BrokerEntity } from '../brokers/entities/broker.entity';
 import { UpdateBrokerDto } from '../brokers/dto/request/update-broker.dto';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
+import { Gender } from '@/shared/enums/gender.enum';
 
 @Injectable()
 export class EscoVerificationService {
@@ -205,11 +206,28 @@ export class EscoVerificationService {
     const success = faceMatchingResult;
 
     if (success) {
+      let gender: Gender;
+
+      if (
+        ocrData.gender?.toLowerCase() === 'nam' ||
+        ocrData.gender?.toLowerCase() === 'male'
+      ) {
+        gender = Gender.MALE;
+      } else if (
+        ocrData.gender?.toLowerCase() === 'nữ' ||
+        ocrData.gender?.toLowerCase() === 'female'
+      ) {
+        gender = Gender.FEMALE;
+      } else {
+        gender = Gender.OTHER;
+      }
+
       await this.usersService.update(user.id, {
         ekycStatus: Status.VERIFIED,
         fullName: ocrData.full_name,
         citizenId: ocrData.person_number,
         dateOfBirth: parse(ocrData.date_of_birth, 'dd/MM/yyyy', new Date()),
+        gender,
         citizenIdIssueDate: parse(
           ocrData.date_of_issue,
           'dd/MM/yyyy',

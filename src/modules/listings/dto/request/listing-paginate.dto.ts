@@ -18,6 +18,12 @@ export class ListingPaginateDto extends PaginationQueryDto {
   @IsOptional()
   @IsNumber()
   @Type(() => Number)
+  userId?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
   priceMin?: number;
 
   @ApiPropertyOptional()
@@ -46,12 +52,12 @@ export class ListingPaginateDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  districtCode?: string;
+  wardCode?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  wardCode?: string;
+  propertyType?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
