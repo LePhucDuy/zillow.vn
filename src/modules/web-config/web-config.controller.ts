@@ -12,7 +12,7 @@ import { UserRole } from '@/shared/enums/user.enum';
   version: '1',
 })
 @ApiBearerAuth()
-@ApiTags('Web Config')
+@ApiTags('[ADMIN] Web Config')
 @UseGuards(JwtAuthGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class WebConfigController {
