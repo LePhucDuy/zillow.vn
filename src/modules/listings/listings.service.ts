@@ -6,27 +6,25 @@ import {
   EntityManager,
   FindManyOptions,
   FindOptionsWhere,
-  Not,
   Raw,
   Repository,
 } from 'typeorm';
 import { ListingEntity } from './entities/listing.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PropertiesService } from '../properties/properties.service';
 import { PropertyEntity } from '../properties/entities/property.entity';
-import { BaseFindOptions, BaseService } from '../shared/service/base.service';
+import { BaseService } from '../shared/service/base.service';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
 import { ListingMediaFilesService } from '../listing-media/listing-media-files.service';
 import { ListingMediasService } from '../listing-media/listing-media.service';
 import { ListingsRemovedEvent } from './events/listings-removed.event';
-import { ListingPaginateDto } from './dto/request/listing-paginate.dto';
+import {
+  ListingPaginateAdminDto,
+  ListingPaginateUserDto,
+} from './dto/request/listing-paginate.dto';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
@@ -123,7 +121,7 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   private buildPaginationOptions(
-    filters?: ListingPaginateDto,
+    filters?: ListingPaginateUserDto,
   ): FindManyOptions<ListingEntity> {
     const findOpts: FindManyOptions<ListingEntity> = {
       relations: ['property', 'user', 'medias', 'property.propertyType'],
@@ -148,7 +146,7 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   private applyBaseFilters(
     findOpts: FindManyOptions<ListingEntity>,
-    filters?: ListingPaginateDto,
+    filters?: ListingPaginateAdminDto,
   ) {
     if (!filters) return;
 
@@ -212,8 +210,12 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   async paginate(
-    filters: ListingPaginateDto = new ListingPaginateDto(),
+    filters: ListingPaginateAdminDto,
+    user?: UserEntity,
   ): Promise<PaginationResult<ListingEntity>> {
+    if (user) {
+      filters.userId = user.id;
+    }
     const findOpts = this.buildPaginationOptions(filters);
 
     return this.paginateService.paginate(
