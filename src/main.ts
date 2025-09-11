@@ -52,6 +52,8 @@ function setupSwagger(app: INestApplication<any>) {
     .setVersion('0.0.1')
     .addBearerAuth()
     .addServer('http://localhost:3000', 'localhost')
+    .addServer('https://api-staging.zillow.vn', 'staging')
+    .addServer('https://api.zillow.vn', 'production')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api-docs', app, documentFactory, {

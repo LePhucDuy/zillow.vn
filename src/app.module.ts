@@ -24,6 +24,8 @@ import { UpdateListingHistoriesModule } from './modules/update-listing-histories
 import { ListingsModule } from './modules/listings/listings.module';
 import { ListingMediaModule } from './modules/listing-media/listing-media.module';
 import { VerificationModule } from './modules/verification/verification.module';
+import { WebConfigModule } from './modules/web-config/web-config.module';
+import { FavoritesModule } from './modules/favorites/favorites.module';
 import escoApiConfig from './config/esco-api.config';
 @Module({
   imports: [
@@ -55,6 +57,8 @@ import escoApiConfig from './config/esco-api.config';
     ListingsModule,
     ListingMediaModule,
     VerificationModule,
+    WebConfigModule,
+    FavoritesModule,
   ],
   controllers: [AppController],
   providers: [
