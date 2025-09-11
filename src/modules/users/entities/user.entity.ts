@@ -1,4 +1,5 @@
 import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
+import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
@@ -11,6 +12,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -153,6 +155,9 @@ export class UserEntity {
 
   @OneToOne(() => BrokerEntity, (broker) => broker.user)
   broker?: BrokerEntity;
+
+  @OneToMany(() => FavoriteEntity, (fav) => fav.user)
+  favorites: FavoriteEntity[];
 
   get isBroker() {
     return this.brokerStatus === BrokerStatus.APPROVED;
