@@ -13,13 +13,7 @@ export enum SortOrder {
   DESC = 'DESC',
 }
 
-export class ListingPaginateDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Type(() => Number)
-  userId?: number;
-
+export class ListingPaginateUserDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsNumber()
@@ -83,4 +77,12 @@ export class ListingPaginateDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(SortOrder)
   sortOrder?: SortOrder;
+}
+
+export class ListingPaginateAdminDto extends ListingPaginateUserDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  userId?: number;
 }
