@@ -20,7 +20,6 @@ import {
 import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ApiConsumes, ApiBody, ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
-import { ListingPaginateDto } from './dto/request/listing-paginate.dto';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import {
   ListingDetailResponseDto,
@@ -32,6 +31,7 @@ import { UserEntity } from '../users/entities/user.entity';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListerType } from '@/shared/enums/lister-type.enum';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
+import { ListingPaginateUserDto } from './dto/request/listing-paginate.dto';
 
 @Controller({
   path: 'listings',
@@ -66,9 +66,21 @@ export class ListingsController {
 
   @Get()
   async paginate(
-    @Query() filters: ListingPaginateDto,
+    @Query() filters: ListingPaginateUserDto,
   ): Promise<PaginationResult<ListingListResponseDto>> {
     const { meta, result } = await this.listingsService.paginate(filters);
+    return {
+      result: ListingListResponseDto.fromEntities(result),
+      meta,
+    };
+  }
+
+  @Get('my-listings')
+  async getMyListings(
+    @CurrentUser() user: UserEntity,
+    @Query() filters: ListingPaginateUserDto,
+  ): Promise<PaginationResult<ListingListResponseDto>> {
+    const { meta, result } = await this.listingsService.paginate(filters, user);
     return {
       result: ListingListResponseDto.fromEntities(result),
       meta,

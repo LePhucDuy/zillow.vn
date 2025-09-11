@@ -19,8 +19,6 @@ export class PropertiesService extends BaseService<PropertyEntity> {
   constructor(
     @InjectRepository(PropertyEntity)
     private readonly propertyRepository: Repository<PropertyEntity>,
-    @InjectRepository(PropertyTypeEntity)
-    private readonly propertyTypeRepository: Repository<PropertyTypeEntity>,
     private readonly dataSource: DataSource,
     private readonly paginationService: PaginationService,
     private readonly validator: PropertyValidator,

@@ -6,6 +6,8 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  Get,
+  Query,
 } from '@nestjs/common';
 import { ListingsService } from './listings.service';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
@@ -18,6 +20,9 @@ import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListingEntity } from './entities/listing.entity';
 import { CurrentUser } from '@/core/decorator/user.decorator';
 import { UserEntity } from '../users/entities/user.entity';
+import { ListingPaginateAdminDto } from './dto/request/listing-paginate.dto';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { ListingListResponseDto } from './dto/response/listing-response.dto';
 
 @Controller({
   path: 'admin/listings',
@@ -29,6 +34,17 @@ import { UserEntity } from '../users/entities/user.entity';
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class ListingsAdminController {
   constructor(private readonly listingsService: ListingsService) {}
+
+  @Get()
+  async paginate(
+    @Query() filters: ListingPaginateAdminDto,
+  ): Promise<PaginationResult<ListingListResponseDto>> {
+    const { meta, result } = await this.listingsService.paginate(filters);
+    return {
+      result: ListingListResponseDto.fromEntities(result),
+      meta,
+    };
+  }
 
   @Patch(':id')
   update(
