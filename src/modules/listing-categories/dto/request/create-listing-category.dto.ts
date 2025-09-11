@@ -1,8 +1,8 @@
 import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
 
-export class CreatePropertyTypeDto {
+export class CreateListingCategoryDto {
   @ApiProperty({
     default: 'Căn Hộ Chung Cư Cao Cấp',
     description: 'Tên loại bất động sản',
@@ -22,6 +22,7 @@ export class CreatePropertyTypeDto {
     description: 'Mô tả loại bất động sản',
     required: false,
   })
+  @IsOptional()
   description?: string;
 
   @ApiProperty({

@@ -15,11 +15,6 @@ import { LocationDto } from './location.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreatePropertyDto {
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty()
-  propertyTypeId: number;
-
   @IsString()
   @MaxLength(128)
   @IsNotEmpty()

@@ -9,6 +9,7 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
   private readonly tableName = 'listings';
   private readonly tableProperties = 'properties';
   private readonly tableUsers = 'users';
+  private readonly tableListingCategories = 'listing_categories';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
@@ -39,6 +40,11 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
             type: 'varchar',
             length: '24',
             comment: 'broker, owner',
+          },
+          {
+            name: 'listing_category_id',
+            type: 'int',
+            isNullable: true,
           },
           {
             name: 'price',
@@ -123,6 +129,16 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
         referencedColumnNames: ['id'],
         referencedTableName: this.tableUsers,
         onDelete: 'CASCADE',
+      }),
+    );
+
+    await queryRunner.createForeignKey(
+      this.tableName,
+      new TableForeignKey({
+        columnNames: ['listing_category_id'],
+        referencedColumnNames: ['id'],
+        referencedTableName: this.tableListingCategories,
+        onDelete: 'SET NULL',
       }),
     );
   }

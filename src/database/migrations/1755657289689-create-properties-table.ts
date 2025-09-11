@@ -8,7 +8,6 @@ import {
 
 export class CreatePropertiesTable1755657289689 implements MigrationInterface {
   private readonly tableName = 'properties';
-  private readonly tablePropertyType = 'property_type';
   private readonly tableProvinces = 'provinces';
   private readonly tableWards = 'wards';
   private readonly indexUniqueIdentifier = 'IDX_PROPERTIES_UNIQUE_IDENTIFIER';
@@ -25,11 +24,6 @@ export class CreatePropertiesTable1755657289689 implements MigrationInterface {
             isGenerated: true,
             generationStrategy: 'increment',
             unsigned: true,
-          },
-          {
-            name: 'property_type',
-            type: 'int',
-            isNullable: false,
           },
           {
             name: 'unique_identifier',
@@ -143,16 +137,6 @@ export class CreatePropertiesTable1755657289689 implements MigrationInterface {
     await queryRunner.createForeignKey(
       this.tableName,
       new TableForeignKey({
-        columnNames: ['property_type'],
-        referencedColumnNames: ['id'],
-        referencedTableName: this.tablePropertyType,
-        onDelete: 'CASCADE',
-      }),
-    );
-
-    await queryRunner.createForeignKey(
-      this.tableName,
-      new TableForeignKey({
         columnNames: ['province_code'],
         referencedColumnNames: ['code'],
         referencedTableName: this.tableProvinces,
@@ -181,7 +165,6 @@ export class CreatePropertiesTable1755657289689 implements MigrationInterface {
     if (!table) return;
     const fks = table.foreignKeys.filter(
       (fk) =>
-        fk.columnNames.includes('property_type') ||
         fk.columnNames.includes('province_code') ||
         fk.columnNames.includes('ward_code'),
     );

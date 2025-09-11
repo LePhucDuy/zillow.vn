@@ -3,7 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PropertyEntity } from './entities/property.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { PropertyTypeEntity } from '../property-types/entities/property-type.entity';
+import { ListingCategoryEntity } from '../listing-categories/entities/listing-category.entity';
 import { PaginationService } from '../shared/service/pagination.service';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
@@ -77,23 +77,7 @@ export class PropertiesService extends BaseService<PropertyEntity> {
 
       property = manager.merge(PropertyEntity, property, updatePropertyDto);
 
-      if (updatePropertyDto.propertyTypeId) {
-        property.propertyType = await manager.findOneOrFail(
-          PropertyTypeEntity,
-          { where: { id: updatePropertyDto.propertyTypeId } },
-        );
-      }
-
-      if (
-        updatePropertyDto.propertyTypeId ||
-        updatePropertyDto.uniqueIdentifier
-      ) {
-        property.title = await this.titleBuilder.buildTitle(
-          updatePropertyDto.propertyTypeId ?? property.propertyType.id,
-          updatePropertyDto.uniqueIdentifier ?? property.uniqueIdentifier,
-        );
-      }
-
+      property.title = property.address;
       return manager.save(PropertyEntity, property);
     });
   }

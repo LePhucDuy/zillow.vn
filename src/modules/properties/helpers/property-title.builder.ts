@@ -1,4 +1,4 @@
-import { PropertyTypeEntity } from '@/modules/property-types/entities/property-type.entity';
+import { ListingCategoryEntity } from '@/modules/listing-categories/entities/listing-category.entity';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -6,8 +6,8 @@ import { Repository } from 'typeorm';
 @Injectable()
 export class PropertyTitleBuilder {
   constructor(
-    @InjectRepository(PropertyTypeEntity)
-    private readonly propertyTypeRepository: Repository<PropertyTypeEntity>,
+    @InjectRepository(ListingCategoryEntity)
+    private readonly propertyTypeRepository: Repository<ListingCategoryEntity>,
   ) {}
 
   async buildTitle(

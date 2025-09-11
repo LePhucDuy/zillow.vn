@@ -3,7 +3,7 @@ import { Exclude, Expose } from 'class-transformer';
 import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
 import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
 
-export interface IPropertyTypeResponseDto {
+export interface IListingCategoryResponseDto {
   id?: number;
   name?: string;
   slug?: string;
@@ -11,9 +11,9 @@ export interface IPropertyTypeResponseDto {
   type?: LandTransactionType;
 }
 
-export class PropertyTypeResponseDto
+export class ListingCategoryResponseDto
   extends BaseResponseDto
-  implements IPropertyTypeResponseDto
+  implements IListingCategoryResponseDto
 {
   id?: number;
   name?: string;
@@ -23,9 +23,9 @@ export class PropertyTypeResponseDto
 }
 
 @Exclude()
-export class PropertyTypeListResponseDto
+export class ListingCategoryListResponseDto
   extends BaseResponseDto
-  implements IPropertyTypeResponseDto
+  implements IListingCategoryResponseDto
 {
   @Expose()
   id?: number;
@@ -40,5 +40,5 @@ export class PropertyTypeListResponseDto
   type?: LandTransactionType;
 }
 
-export class PropertyTypePaginationResponseDto
-  implements Partial<PaginationResult<PropertyTypeListResponseDto>> {}
+export class ListingCategoryPaginationResponseDto
+  implements Partial<PaginationResult<ListingCategoryListResponseDto>> {}

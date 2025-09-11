@@ -1,8 +1,8 @@
 import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
-@Entity({ name: 'property_type' })
-export class PropertyTypeEntity {
+@Entity({ name: 'listing_categories' })
+export class ListingCategoryEntity {
   @PrimaryGeneratedColumn()
   id: number;
 

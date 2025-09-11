@@ -2,7 +2,6 @@ import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
 import { ProvinceEntity } from '@/modules/geography/entities/province.entity';
 import { WardEntity } from '@/modules/geography/entities/ward.entity';
 import { PropertyOwnerEntity } from '@/modules/property-owners/entities/property-owner.entity';
-import { PropertyTypeEntity } from '@/modules/property-types/entities/property-type.entity';
 import { PropertyDirection } from '@/shared/enums/property-direction.enum';
 import { PropertyStatus } from '@/shared/enums/property-status.enum';
 import { IsOptional } from 'class-validator';
@@ -21,13 +20,6 @@ import {
 export class PropertyEntity {
   @PrimaryGeneratedColumn()
   id: number;
-
-  @Column({ name: 'property_type', type: 'int', unsigned: true })
-  propertyTypeId: number;
-
-  @ManyToOne(() => PropertyTypeEntity, { eager: true, onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'property_type' })
-  propertyType: PropertyTypeEntity;
 
   @Column({ name: 'unique_identifier' })
   uniqueIdentifier: string;

@@ -14,6 +14,12 @@ import {
 } from 'class-validator';
 
 export class CreateListingDto {
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty()
+  @Type(() => Number)
+  propertyTypeId: number;
+
   @IsEnum(ListerType)
   @ApiProperty({
     enum: ListerType,

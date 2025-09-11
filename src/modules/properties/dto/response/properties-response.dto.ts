@@ -11,14 +11,14 @@ import {
   PropertyOwnerResponseDto,
   type IPropertyOwnerResponseDto,
 } from '@/modules/property-owners/dto/response/property-owner-response.dto';
-import type { IPropertyTypeResponseDto } from '@/modules/property-types/dto/response/property-types-response.dto';
-import { PropertyTypeResponseDto } from '@/modules/property-types/dto/response/property-types-response.dto';
 import { LocationResponseDto } from './location-response.dto';
+import type { IListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
+import { ListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
 
 export interface IPropertyResponseDto {
   id?: number;
   propertyTypeId?: number;
-  propertyType?: IPropertyTypeResponseDto;
+  propertyType?: IListingCategoryResponseDto;
   uniqueIdentifier?: string;
   title?: string;
   slug?: string;
@@ -77,8 +77,8 @@ export class PropertyResponseDto
   location?: LocationResponseDto;
 
   @Expose()
-  @Type(() => PropertyTypeResponseDto)
-  propertyType?: IPropertyTypeResponseDto;
+  @Type(() => ListingCategoryResponseDto)
+  propertyType?: IListingCategoryResponseDto;
 
   @Expose()
   @Type(() => ProvinceResponseDto)
@@ -105,8 +105,8 @@ export class PropertyBasicDetailResponseDto
   id?: number;
 
   @Expose({ toClassOnly: true })
-  @Type(() => PropertyTypeResponseDto)
-  propertyType?: IPropertyTypeResponseDto;
+  @Type(() => ListingCategoryResponseDto)
+  propertyType?: IListingCategoryResponseDto;
 
   @Expose()
   @Transform(({ obj }) => obj.propertyType?.name)

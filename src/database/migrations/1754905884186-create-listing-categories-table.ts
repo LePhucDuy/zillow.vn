@@ -1,9 +1,9 @@
 import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
-export class CreatePropertyTypeTable1754905884186
+export class CreateListingCategoriesTable1754905884186
   implements MigrationInterface
 {
-  private readonly tableName = 'property_type';
+  private readonly tableName = 'listing_categories';
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
       new Table({
@@ -42,7 +42,7 @@ export class CreatePropertyTypeTable1754905884186
       }),
     );
     await queryRunner.query(`
-      INSERT INTO property_type (id, name, slug, type) VALUES
+      INSERT INTO listing_categories (id, name, slug, type) VALUES
           -- Bất Động Sản Mua Bán
           (1, 'Mua bán Căn Hộ Chung Cư', 'mua-ban-can-ho-chung-cu', 'for_sale'),
           (2, 'Mua bán Nhà Trong Ngõ', 'mua-ban-nha-trong-ngo', 'for_sale'),
@@ -65,7 +65,7 @@ export class CreatePropertyTypeTable1754905884186
       `);
 
     await queryRunner.query(`
-      ALTER SEQUENCE property_type_id_seq RESTART WITH 18;
+      ALTER SEQUENCE listing_categories_id_seq RESTART WITH 18;
     `);
   }
 
