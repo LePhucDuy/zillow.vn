@@ -44,9 +44,9 @@ export class CreateWebConfigTable1757557358751 implements MigrationInterface {
           "company": {
             "name": "Công Ty Trách Nhiệm Hữu Hạn Dữ Liệu Khoa Học VDT",
             "tax_code": "0317765230",
-            "issue_date": "2023-04-03",
+            "issue_date": "03/04/2023",
             "issue_place": "Sở Kế Hoạch và Đầu Tư TP.HCM",
-            "address": "241 Chu Văn An, Phường 12, Bình Thạnh, TP. Hồ Chí Minh",
+            "address": "241 Chu Văn An, Phường Bình Thạnh, TP. Hồ Chí Minh",
             "website": "https://zilow.vn"
           }
         }',
