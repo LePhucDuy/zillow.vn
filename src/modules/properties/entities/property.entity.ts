@@ -1,3 +1,4 @@
+import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
 import { ProvinceEntity } from '@/modules/geography/entities/province.entity';
 import { WardEntity } from '@/modules/geography/entities/ward.entity';
 import { PropertyOwnerEntity } from '@/modules/property-owners/entities/property-owner.entity';
@@ -98,5 +99,7 @@ export class PropertyEntity {
     cascade: true,
   })
   owners: PropertyOwnerEntity[];
-  
+
+  @OneToMany(() => FavoriteEntity, (fav) => fav.property)
+  favorites: FavoriteEntity[];
 }
