@@ -5,21 +5,18 @@ import {
   DataSource,
   EntityManager,
   FindManyOptions,
-  FindOptionsWhere,
-  Not,
-  Raw,
-  Repository,
+  FindOptionsWhere, Raw,
+  Repository
 } from 'typeorm';
 import { ListingEntity } from './entities/listing.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
-  BadRequestException,
   Injectable,
-  NotFoundException,
+  NotFoundException
 } from '@nestjs/common';
 import { PropertiesService } from '../properties/properties.service';
 import { PropertyEntity } from '../properties/entities/property.entity';
-import { BaseFindOptions, BaseService } from '../shared/service/base.service';
+import { BaseService } from '../shared/service/base.service';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
