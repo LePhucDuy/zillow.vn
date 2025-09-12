@@ -1,3 +1,4 @@
+import { ListingCategoryEntity } from '@/modules/listing-categories/entities/listing-category.entity';
 import { ListingDocumentEntity } from '@/modules/listing-documents/entities/listing-document.entity';
 import { ListingMediaEntity } from '@/modules/listing-media/entities/listing-media.entity';
 import { PropertyEntity } from '@/modules/properties/entities/property.entity';
@@ -30,6 +31,15 @@ export class ListingEntity {
   })
   @JoinColumn({ name: 'property_id' })
   property: PropertyEntity;
+
+  @Column({ name: 'listing_category_id' })
+  listingCategoryId: number;
+
+  @ManyToOne(() => ListingCategoryEntity, {
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'listing_category_id' })
+  listingCategory: ListingCategoryEntity;
 
   @Column({ name: 'user_id', nullable: true })
   userId: number | null;

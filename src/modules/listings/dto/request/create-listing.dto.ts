@@ -1,6 +1,8 @@
+import { CreatePropertyDto } from '@/modules/properties/dto/request/create-property.dto';
+import { CreatePropertyOwnerDto } from '@/modules/property-owners/dto/request/create-property-owner.dto';
 import { ListerType } from '@/shared/enums/lister-type.enum';
 import { ListingType } from '@/shared/enums/listing-type.enum';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsOptional,
@@ -8,7 +10,6 @@ import {
   IsNumber,
   IsDateString,
   IsEnum,
-  MaxLength,
   IsNotEmpty,
   IsArray,
 } from 'class-validator';
@@ -18,7 +19,7 @@ export class CreateListingDto {
   @IsNotEmpty()
   @ApiProperty()
   @Type(() => Number)
-  propertyTypeId: number;
+  listingCategory: number;
 
   @IsEnum(ListerType)
   @ApiProperty({
@@ -64,11 +65,36 @@ export class CreateListingDto {
   @ApiProperty()
   expireAt?: Date;
 
-  @IsString()
-  @MaxLength(128)
-  @IsNotEmpty()
-  @ApiProperty()
-  uniqueIdentifier: string;
+  @IsOptional()
+  @Type(() => CreatePropertyDto)
+  @ApiProperty({ type: () => CreatePropertyDto })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  })
+  property?: CreatePropertyDto;
+
+  @IsOptional()
+  @Type(() => CreatePropertyOwnerDto)
+  @ApiPropertyOptional({ type: () => CreatePropertyOwnerDto })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+
+    return value;
+  })
+  propertyOwner?: CreatePropertyOwnerDto;
 }
 export class CreateListingWithFilesDto extends CreateListingDto {
   @ApiProperty({

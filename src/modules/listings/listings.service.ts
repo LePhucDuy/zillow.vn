@@ -57,12 +57,12 @@ export class ListingsService extends BaseService<ListingEntity> {
     id?: number;
     uniqueIdentifier?: string;
   }): Promise<PropertyEntity | null> {
-    const where: any = {};
-    if (identifier.id) where.id = identifier.id;
-    if (identifier.uniqueIdentifier)
-      where.uniqueIdentifier = identifier.uniqueIdentifier;
+    if (!identifier.id && !identifier.uniqueIdentifier) return null;
 
-    if (!where.id && !where.uniqueIdentifier) return null;
+    const where: any[] = [];
+    if (identifier.id) where.push({ id: identifier.id });
+    if (identifier.uniqueIdentifier)
+      where.push({ uniqueIdentifier: identifier.uniqueIdentifier });
 
     return this.propertiesService.findOne({ where });
   }
@@ -73,8 +73,9 @@ export class ListingsService extends BaseService<ListingEntity> {
     user: UserEntity,
   ): Promise<ListingEntity> {
     const property = await this.ensurePropertyExist({
-      uniqueIdentifier: createListingDto.uniqueIdentifier,
+      uniqueIdentifier: createListingDto.property?.uniqueIdentifier,
     });
+
     if (!property)
       throw new NotFoundException('Thông tin bất động sản không tồn tại');
 
@@ -92,7 +93,8 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       const listing = await listingRepo.save({
         ...createListingDto,
-        propertyId: property.id,
+        property,
+        listingCategory: { id: createListingDto.listingCategory },
         userId: user.id,
         isFirstListing: existingCount === 0,
         isFeatured: true,
@@ -234,7 +236,14 @@ export class ListingsService extends BaseService<ListingEntity> {
 
     return this.executeWithTransaction(async (manager) => {
       const repo = manager.getRepository(ListingEntity);
-      const payload = this.pickDefined(dto);
+      const payload: any = this.pickDefined(dto);
+
+      if (dto.listingCategoryId) {
+        payload.listingCategory = { id: dto.listingCategoryId };
+      }
+      if (dto.propertyId) {
+        payload.property = { id: dto.propertyId };
+      }
 
       await repo.update({ id }, payload);
 
