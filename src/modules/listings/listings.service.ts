@@ -158,6 +158,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         filters.priceMax && {
           price: Between(filters.priceMin, filters.priceMax),
         }),
+      ...(filters.type && { listingType: filters.type }),
       property: {
         ...(filters.direction && { direction: filters.direction }),
         ...(filters.areaMin &&
@@ -175,9 +176,9 @@ export class ListingsService extends BaseService<ListingEntity> {
           } as FindOptionsWhere<WardEntity>,
         }),
       } as FindOptionsWhere<PropertyEntity>,
-      ...(filters.listingCategorySlug && {
+      ...(filters.listingCategoryType && {
         listingCategory: {
-          slug: filters.listingCategorySlug,
+          type: filters.listingCategoryType,
         } as FindOptionsWhere<ListingCategoryEntity>,
       }),
       user: filters.userId

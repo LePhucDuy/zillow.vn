@@ -32,6 +32,7 @@ import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListerType } from '@/shared/enums/lister-type.enum';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { ListingPaginateUserDto } from './dto/request/listing-paginate.dto';
+import { Public } from '../shared/constant/meta-data';
 
 @Controller({
   path: 'listings',
@@ -65,6 +66,7 @@ export class ListingsController {
   }
 
   @Get()
+  @Public()
   async paginate(
     @Query() filters: ListingPaginateUserDto,
   ): Promise<PaginationResult<ListingListResponseDto>> {

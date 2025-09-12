@@ -1,4 +1,4 @@
-import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
+import { ListingCategoryType } from '@/shared/enums/listing-category-type';
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'listing_categories' })
@@ -16,5 +16,5 @@ export class ListingCategoryEntity {
   description?: string;
 
   @Column()
-  type: LandTransactionType;
+  type: ListingCategoryType;
 }

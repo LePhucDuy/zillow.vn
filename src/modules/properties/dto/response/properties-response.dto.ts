@@ -107,6 +107,19 @@ export class PropertyBasicDetailResponseDto
   area?: number;
 
   @Expose()
+  address?: string;
+
+  @Expose()
+  @Transform(
+    ({ value }) =>
+      value?.coordinates
+        ? { lat: value.coordinates[1], lng: value.coordinates[0] }
+        : null,
+    { toClassOnly: true },
+  )
+  location?: LocationResponseDto;
+
+  @Expose()
   direction?: PropertyDirection;
 }
 

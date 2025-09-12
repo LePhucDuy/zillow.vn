@@ -1,4 +1,4 @@
-import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
+import { ListingCategoryType } from '@/shared/enums/listing-category-type';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
 
@@ -29,6 +29,6 @@ export class CreateListingCategoryDto {
     required: true,
   })
   @IsNotEmpty()
-  @IsEnum(LandTransactionType)
-  type: LandTransactionType;
+  @IsEnum(ListingCategoryType)
+  type: ListingCategoryType;
 }

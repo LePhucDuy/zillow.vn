@@ -1,14 +1,14 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
 import { Exclude, Expose } from 'class-transformer';
 import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
-import { LandTransactionType } from '@/shared/enums/land-transaction-type.enum';
+import { ListingCategoryType } from '@/shared/enums/listing-category-type';
 
 export interface IListingCategoryResponseDto {
   id?: number;
   name?: string;
   slug?: string;
   description?: string;
-  type?: LandTransactionType;
+  type?: ListingCategoryType;
 }
 
 export class ListingCategoryResponseDto
@@ -19,7 +19,7 @@ export class ListingCategoryResponseDto
   name?: string;
   slug?: string;
   description?: string;
-  type?: LandTransactionType;
+  type?: ListingCategoryType;
 }
 
 @Exclude()
@@ -37,7 +37,7 @@ export class ListingCategoryListResponseDto
   slug?: string;
 
   @Expose()
-  type?: LandTransactionType;
+  type?: ListingCategoryType;
 }
 
 export class ListingCategoryPaginationResponseDto
