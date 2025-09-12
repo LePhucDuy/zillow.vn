@@ -28,6 +28,11 @@ import {
   IUpdateListingHistoryResponseDto,
   UpdateListingHistoryResponseDto,
 } from '@/modules/update-listing-histories/dto/response/update-listing-histories-response.dto';
+import type { IListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
+import {
+  ListingCategoryListResponseDto,
+  ListingCategoryResponseDto,
+} from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
 
 export interface IListingResponseDto {
   id?: number;
@@ -38,6 +43,7 @@ export interface IListingResponseDto {
   description?: string;
   tags?: string[];
   listingType?: ListingType;
+  listingCategory?: IListingCategoryResponseDto;
   isFirstListing?: boolean;
   isFeatured?: boolean;
   status?: ListingStatus;
@@ -71,6 +77,9 @@ export class ListingResponseDto
   expireAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+
+  @Type(() => ListingCategoryResponseDto)
+  listingCategory?: IListingCategoryResponseDto;
 
   @Type(() => UserResponseDto)
   user?: IUserResponseDto;
@@ -106,6 +115,10 @@ export class ListingListResponseDto
   listingType?: ListingType;
 
   @Expose()
+  @Type(() => ListingCategoryListResponseDto)
+  listingCategory?: IListingCategoryResponseDto;
+
+  @Expose()
   isFeatured?: boolean;
 
   @Expose()
@@ -136,6 +149,10 @@ export class ListingDetailResponseDto
 
   @Expose()
   listingType?: ListingType;
+
+  @Expose()
+  @Type(() => ListingCategoryResponseDto)
+  listingCategory?: IListingCategoryResponseDto;
 
   @Expose()
   isFeatured?: boolean;

@@ -51,7 +51,7 @@ export class ListingPaginateUserDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
-  propertyType?: string;
+  listingCategorySlug?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

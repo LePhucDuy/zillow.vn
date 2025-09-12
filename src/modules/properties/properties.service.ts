@@ -3,12 +3,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PropertyEntity } from './entities/property.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { ListingCategoryEntity } from '../listing-categories/entities/listing-category.entity';
 import { PaginationService } from '../shared/service/pagination.service';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PropertyValidator } from '@/modules/properties/helpers/property.validator';
-import { PropertyTitleBuilder } from '@/modules/properties/helpers/property-title.builder';
 import { CreatePropertyDto } from './dto/request/create-property.dto';
 import { UpdatePropertyDto } from './dto/request/update-property.dto';
 import { ProvinceEntity } from '../geography/entities/province.entity';
@@ -22,7 +20,6 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     private readonly dataSource: DataSource,
     private readonly paginationService: PaginationService,
     private readonly validator: PropertyValidator,
-    private readonly titleBuilder: PropertyTitleBuilder,
   ) {
     super(propertyRepository);
   }
@@ -69,7 +66,6 @@ export class PropertiesService extends BaseService<PropertyEntity> {
 
       let property = await manager.findOne(PropertyEntity, {
         where: { id },
-        relations: ['propertyType'],
       });
       if (!property) {
         throw new NotFoundException(`Property with id ${id} not found`);

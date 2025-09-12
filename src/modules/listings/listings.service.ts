@@ -31,6 +31,7 @@ import { UserEntity } from '../users/entities/user.entity';
 import { ProvinceEntity } from '../geography/entities/province.entity';
 import { WardEntity } from '../geography/entities/ward.entity';
 import { UpdateListingHistoriesService } from '../update-listing-histories/update-listing-histories.service';
+import { ListingCategoryEntity } from '../listing-categories/entities/listing-category.entity';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -126,7 +127,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     filters?: ListingPaginateUserDto,
   ): FindManyOptions<ListingEntity> {
     const findOpts: FindManyOptions<ListingEntity> = {
-      relations: ['property', 'user', 'medias', 'property.propertyType'],
+      relations: ['property', 'user', 'medias', 'listingCategory'],
       order: { createdAt: 'DESC' },
       where: {},
     };
@@ -173,12 +174,12 @@ export class ListingsService extends BaseService<ListingEntity> {
             code: filters.wardCode,
           } as FindOptionsWhere<WardEntity>,
         }),
-        ...(filters.propertyType && {
-          propertyType: {
-            slug: filters.propertyType,
-          } as FindOptionsWhere<PropertyEntity>,
-        }),
       } as FindOptionsWhere<PropertyEntity>,
+      ...(filters.listingCategorySlug && {
+        listingCategory: {
+          slug: filters.listingCategorySlug,
+        } as FindOptionsWhere<ListingCategoryEntity>,
+      }),
       user: filters.userId
         ? ({ id: filters.userId } as FindOptionsWhere<UserEntity>)
         : undefined,

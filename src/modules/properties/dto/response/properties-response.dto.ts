@@ -17,8 +17,6 @@ import { ListingCategoryResponseDto } from '@/modules/listing-categories/dto/res
 
 export interface IPropertyResponseDto {
   id?: number;
-  propertyTypeId?: number;
-  propertyType?: IListingCategoryResponseDto;
   uniqueIdentifier?: string;
   title?: string;
   slug?: string;
@@ -49,7 +47,6 @@ export class PropertyResponseDto
   implements IPropertyResponseDto
 {
   @Expose() id?: number;
-  @Expose() propertyTypeId?: number;
   @Expose() uniqueIdentifier?: string;
   @Expose() title?: string;
   @Expose() slug?: string;
@@ -77,10 +74,6 @@ export class PropertyResponseDto
   location?: LocationResponseDto;
 
   @Expose()
-  @Type(() => ListingCategoryResponseDto)
-  propertyType?: IListingCategoryResponseDto;
-
-  @Expose()
   @Type(() => ProvinceResponseDto)
   province?: ProvinceResponseDto;
 
@@ -103,14 +96,6 @@ export class PropertyBasicDetailResponseDto
 {
   @Expose()
   id?: number;
-
-  @Expose({ toClassOnly: true })
-  @Type(() => ListingCategoryResponseDto)
-  propertyType?: IListingCategoryResponseDto;
-
-  @Expose()
-  @Transform(({ obj }) => obj.propertyType?.name)
-  propertyTypeName?: string;
 
   @Expose()
   title?: string;
@@ -135,9 +120,6 @@ export class PropertyDetailResponseDto
 {
   @Expose()
   id?: number;
-
-  @Expose()
-  propertyTypeId?: number;
 
   @Expose()
   uniqueIdentifier?: string;
