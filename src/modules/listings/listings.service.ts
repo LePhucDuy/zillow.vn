@@ -342,7 +342,13 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async findListingsBySlug(slug: string): Promise<ListingEntity[]> {
     const listings = await this.listingRepository.find({
-      relations: ['property', 'user', 'medias'],
+      relations: [
+        'property',
+        'user',
+        'medias',
+        'listingCategory',
+        'property.owners',
+      ],
       where: { property: { slug } },
     });
 

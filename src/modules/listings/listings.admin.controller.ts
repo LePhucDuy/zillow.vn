@@ -23,6 +23,7 @@ import { UserEntity } from '../users/entities/user.entity';
 import { ListingPaginateWithUserId } from './dto/request/listing-paginate.dto';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { ListingListResponseDto } from './dto/response/listing-response.dto';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Controller({
   path: 'admin/listings',
@@ -30,7 +31,7 @@ import { ListingListResponseDto } from './dto/response/listing-response.dto';
 })
 @ApiBearerAuth()
 @ApiTags('[ADMIN] Listings')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class ListingsAdminController {
   constructor(private readonly listingsService: ListingsService) {}

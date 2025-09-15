@@ -21,6 +21,7 @@ import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
 import { PostCollectionResponseDto } from './dto/response/post-collection-response.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostsService } from './posts.service';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Controller({
   version: '1',
@@ -28,7 +29,7 @@ import { PostsService } from './posts.service';
 })
 @ApiTags('[ADMIN] Posts')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MODERATOR)
 export class AdminPostsController {
   constructor(private readonly postsService: PostsService) {}

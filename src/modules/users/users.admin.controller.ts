@@ -21,6 +21,7 @@ import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { UsersService } from './users.service';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Controller({
   path: 'admin/users',
@@ -28,7 +29,7 @@ import { UsersService } from './users.service';
 })
 @ApiTags('[ADMIN] Users')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class UsersAdminController {
   constructor(
     private readonly usersService: UsersService,
