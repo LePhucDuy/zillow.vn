@@ -75,7 +75,7 @@ export class ListingEntity {
   @Column({ name: 'is_featured', type: 'boolean', default: false })
   isFeatured: boolean;
 
-  @Column({ default: 'Pending' })
+  @Column({ default: 'pending' })
   status: ListingStatus = ListingStatus.PENDING;
 
   @Column({ name: 'rejected_reason', nullable: true, type: 'varchar' })

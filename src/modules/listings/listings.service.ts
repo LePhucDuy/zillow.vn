@@ -180,6 +180,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     if (!filters) return;
 
     findOpts.where = {
+      status: ListingStatus.APPROVED,
       ...(filters.priceMin &&
         filters.priceMax && {
           price: Between(filters.priceMin, filters.priceMax),
