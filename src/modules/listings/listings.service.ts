@@ -30,8 +30,8 @@ import { UpdateListingHistoriesService } from '../update-listing-histories/updat
 import { UserEntity } from '../users/entities/user.entity';
 import { CreateListingDto } from './dto/request/create-listing.dto';
 import {
-  ListingPaginateWithUserId,
   ListingPaginateUserDto,
+  ListingPaginateWithUserId,
 } from './dto/request/listing-paginate.dto';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ListingEntity } from './entities/listing.entity';

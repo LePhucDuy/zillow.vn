@@ -1,28 +1,28 @@
+import { CurrentUser } from '@/core/decorator/user.decorator';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { UserRole } from '@/shared/enums/user.enum';
 import {
-  Controller,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  UseGuards,
-  ParseIntPipe,
   Get,
+  Param,
+  ParseIntPipe,
+  Patch,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ListingsService } from './listings.service';
-import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Roles } from '../shared/constant/meta-data';
-import { UserRole } from '@/shared/enums/user.enum';
-import { ListingRejectedDto } from './dto/request/listing-rejected.dto';
-import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { ListingEntity } from './entities/listing.entity';
-import { CurrentUser } from '@/core/decorator/user.decorator';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { UserEntity } from '../users/entities/user.entity';
 import { ListingPaginateWithUserId } from './dto/request/listing-paginate.dto';
-import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { ListingRejectedDto } from './dto/request/listing-rejected.dto';
+import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ListingListResponseDto } from './dto/response/listing-response.dto';
+import { ListingEntity } from './entities/listing.entity';
+import { ListingsService } from './listings.service';
 
 @Controller({
   path: 'admin/listings',
@@ -55,12 +55,12 @@ export class ListingsAdminController {
     return this.listingsService.update(+id, updateListingDto, user);
   }
 
-  @Patch('mark-listing-approved/:id')
+  @Patch(':id/mark-approved')
   approve(@Param('id') id: number) {
     return this.listingsService.updateStatus(id, ListingStatus.APPROVED);
   }
 
-  @Patch('mark-listing-rejected/:id')
+  @Patch(':id/mark-rejected')
   @ApiBody({
     type: ListingRejectedDto,
   })
