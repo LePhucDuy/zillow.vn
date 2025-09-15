@@ -38,7 +38,8 @@ export class PropertiesService extends BaseService<PropertyEntity> {
 
       const property = manager.create(PropertyEntity, {
         ...createPropertyDto,
-        // title: createPropertyDto.address,
+        province: { code: province!.code },
+        ward: { code: ward!.code },
       });
 
       property.title = `${property.address}, ${ward?.name || ''}, ${
@@ -58,7 +59,7 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     updatePropertyDto: UpdatePropertyDto,
   ): Promise<PropertyEntity> {
     return this.executeInTransaction(async (manager) => {
-      await this.validator.validateUpdate(updatePropertyDto);
+      await this.validator.validateUpdate(updatePropertyDto, id);
 
       let property = await manager.findOne(PropertyEntity, {
         where: { id },

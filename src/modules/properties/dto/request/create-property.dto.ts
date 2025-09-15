@@ -65,6 +65,8 @@ export class CreatePropertyDto {
   @Transform(({ value }) => {
     if (value?.lat && value?.lng) {
       return new LocationDto(value.lat, value.lng);
+    } else if (value?.latitude && value?.longitude) {
+      return new LocationDto(value.latitude, value.longitude);
     }
     return value;
   })

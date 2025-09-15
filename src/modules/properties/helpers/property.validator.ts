@@ -1,10 +1,10 @@
-import { ConflictException, Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
 import { isValidSlug } from '@/core/utils/slug.util';
-import { PropertyEntity } from '@/modules/properties/entities/property.entity';
 import { CreatePropertyDto } from '@/modules/properties/dto/request/create-property.dto';
 import { UpdatePropertyDto } from '@/modules/properties/dto/request/update-property.dto';
+import { PropertyEntity } from '@/modules/properties/entities/property.entity';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Not, Repository } from 'typeorm';
 
 @Injectable()
 export class PropertyValidator {
@@ -17,17 +17,18 @@ export class PropertyValidator {
     await this.ensureUnique(
       'uniqueIdentifier',
       dto.uniqueIdentifier,
-      'unique identifier đã tồn tại',
+      'Số tờ/Thửa đã tồn tại',
     );
     await this.validateSlug(dto.slug);
   }
 
-  async validateUpdate(dto: UpdatePropertyDto) {
+  async validateUpdate(dto: UpdatePropertyDto, id: number) {
     if (dto.uniqueIdentifier) {
       await this.ensureUnique(
         'uniqueIdentifier',
         dto.uniqueIdentifier,
-        'unique identifier đã tồn tại',
+        'Số tờ/Thửa đã tồn tại',
+        id,
       );
     }
     if (dto.slug) {
@@ -39,10 +40,11 @@ export class PropertyValidator {
     field: keyof PropertyEntity,
     value: any,
     errorMessage: string,
+    id?: number,
   ) {
     if (!value) return;
     const exists = await this.propertyRepository.findOne({
-      where: { [field]: value },
+      where: { [field]: value, ...(id ? { id: Not(id) } : {}) },
     });
     if (exists) throw new ConflictException(errorMessage);
   }

@@ -5,17 +5,12 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import {
-  Between,
   DataSource,
   EntityManager,
   FindManyOptions,
-  FindOptionsWhere,
   Raw,
   Repository,
 } from 'typeorm';
-import { ProvinceEntity } from '../geography/entities/province.entity';
-import { WardEntity } from '../geography/entities/ward.entity';
-import { ListingCategoryEntity } from '../listing-categories/entities/listing-category.entity';
 import { ListingDocumentFileService } from '../listing-documents/listing-document-file.service';
 import { ListingDocumentsService } from '../listing-documents/listing-documents.service';
 import { ListingMediaFilesService } from '../listing-media/listing-media-files.service';
@@ -82,6 +77,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     files: Array<Express.Multer.File>,
     authorizationDocument?: Express.Multer.File,
     legalDocument?: Express.Multer.File,
+    rawPropertyData?: any,
   ): Promise<ListingEntity> {
     return this.executeWithTransaction(async (manager: EntityManager) => {
       const listingRepo = manager.getRepository(ListingEntity);
@@ -91,7 +87,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         user: { id: user.id },
         listingCategory: { id: createListingDto.listingCategory },
         status: ListingStatus.PENDING,
-        propertyData: property,
+        propertyData: rawPropertyData || property,
       });
 
       const listing = await listingRepo.save(listingInstance);
@@ -379,6 +375,13 @@ export class ListingsService extends BaseService<ListingEntity> {
     });
   }
 
+  async isFirstListingForProperty(propertyId: number): Promise<boolean> {
+    const count = await this.listingRepository.count({
+      where: { propertyId, status: ListingStatus.APPROVED },
+    });
+    return count === 0;
+  }
+
   async markAsApproved(
     manager: EntityManager,
     listing: ListingEntity,
@@ -388,13 +391,38 @@ export class ListingsService extends BaseService<ListingEntity> {
       CreatePropertyDto,
       listing?.propertyData as any,
     );
-    const property = await this.propertiesService.create(propertyDto);
+
+    let property = await this.ensurePropertyExist({
+      uniqueIdentifier: propertyDto.uniqueIdentifier,
+    });
+
+    if (!property) {
+      property = await this.propertiesService.create({
+        ...propertyDto,
+      });
+    } else {
+      property = await this.propertiesService.update(property.id, {
+        ...propertyDto,
+      });
+    }
+
+    const isFirstListing = await this.isFirstListingForProperty(property.id);
+    await this.disabledListingFeaturedByPropertyId(property.id);
 
     return repo.save({
       id: listing.id,
       status: ListingStatus.APPROVED,
       property: { id: property.id },
+      isFeatured: true,
+      isFirstListing,
     });
+  }
+
+  async disabledListingFeaturedByPropertyId(propertyId: number) {
+    await this.listingRepository.update(
+      { propertyId, isFeatured: true },
+      { isFeatured: false },
+    );
   }
 
   async markAsRejected(

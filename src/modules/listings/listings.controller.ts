@@ -12,12 +12,14 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Public } from '../shared/constant/meta-data';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
@@ -56,6 +58,7 @@ export class ListingsController {
   async create(
     @CurrentUser() user: UserEntity,
     @Body() createListingDto: CreateListingDto,
+    @Req() req: Request,
     @UploadedFiles() files: Array<Express.Multer.File>,
   ) {
     // Extract specific files by fieldname
@@ -83,6 +86,7 @@ export class ListingsController {
       otherFiles,
       authorizationDocument,
       legalDocument,
+      req.body.property,
     );
   }
 
