@@ -15,6 +15,7 @@ import { Roles } from '../shared/constant/meta-data';
 import { CreatePostCategoryDto } from './dto/create-post-category.dto';
 import { UpdatePostCategoryDto } from './dto/update-post-category.dto';
 import { PostCategoriesService } from './post-categories.service';
+import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Controller({
   version: '1',
@@ -22,7 +23,7 @@ import { PostCategoriesService } from './post-categories.service';
 })
 @ApiTags('[ADMIN] Post categories')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MODERATOR)
 export class AdminPostCategoriesController {
   constructor(private readonly postCategoriesService: PostCategoriesService) {}

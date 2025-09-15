@@ -119,11 +119,12 @@ export class ListingsController {
   }
 
   @Get('by-property/:slug')
+  @Public()
   async getListingsByPropertySlug(
     @Param('slug') slug: string,
-  ): Promise<ListingListResponseDto[]> {
+  ): Promise<ListingDetailResponseDto[]> {
     const result = await this.listingsService.findListingsBySlug(slug);
-    return ListingListResponseDto.fromEntities(result);
+    return ListingDetailResponseDto.fromEntities(result);
   }
 
   @Patch(':id')

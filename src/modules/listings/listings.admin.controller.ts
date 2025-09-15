@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../shared/constant/meta-data';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { UserEntity } from '../users/entities/user.entity';
@@ -30,7 +31,7 @@ import { ListingsService } from './listings.service';
 })
 @ApiBearerAuth()
 @ApiTags('[ADMIN] Listings')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class ListingsAdminController {
   constructor(private readonly listingsService: ListingsService) {}

@@ -121,6 +121,10 @@ export class PropertyBasicDetailResponseDto
 
   @Expose()
   direction?: PropertyDirection;
+
+  @Expose()
+  @Type(() => PropertyOwnerResponseDto)
+  owners?: PropertyOwnerResponseDto[];
 }
 
 /**
