@@ -55,6 +55,12 @@ export class ListingPaginateUserDto extends PaginationQueryDto {
   @IsEnum(ListingCategoryType)
   listingCategoryType?: ListingCategoryType;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  listingCategoryId?: Number;
+
   @ApiPropertyOptional({ enum: ListingType })
   @IsOptional()
   @IsEnum(ListingType)

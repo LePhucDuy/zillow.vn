@@ -176,9 +176,12 @@ export class ListingsService extends BaseService<ListingEntity> {
           } as FindOptionsWhere<WardEntity>,
         }),
       } as FindOptionsWhere<PropertyEntity>,
-      ...(filters.listingCategoryType && {
+      ...((filters.listingCategoryId || filters.listingCategoryType) && {
         listingCategory: {
-          type: filters.listingCategoryType,
+          ...(filters.listingCategoryId && { id: filters.listingCategoryId }),
+          ...(filters.listingCategoryType && {
+            type: filters.listingCategoryType,
+          }),
         } as FindOptionsWhere<ListingCategoryEntity>,
       }),
       user: filters.userId
