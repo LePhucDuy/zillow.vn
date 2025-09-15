@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
-import { ListingDocumentEntity } from './entities/listing-document.entity';
 import { CreateListingDocumentDto } from './dto/request/create-listing-document.dto';
+import { ListingDocumentFiltersDto } from './dto/request/listing-document-filters.dto';
 import { UpdateListingDocumentDto } from './dto/request/update-listing-document.dto';
+import { ListingDocumentEntity } from './entities/listing-document.entity';
 
 @Injectable()
 export class ListingDocumentsService {
@@ -22,10 +23,16 @@ export class ListingDocumentsService {
       : this.listingDocumentRepository.save(document);
   }
 
-  async findAll(): Promise<ListingDocumentEntity[]> {
+  async findAll(
+    filters?: ListingDocumentFiltersDto,
+  ): Promise<ListingDocumentEntity[]> {
     return this.listingDocumentRepository.find({
-      relations: ['listing'],
+      // relations: ['listing'],
       order: { createdAt: 'DESC' },
+      where: {
+        listing: filters?.listingId ? { id: filters.listingId } : undefined,
+        fileType: filters?.documentType,
+      },
     });
   }
 

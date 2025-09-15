@@ -6,8 +6,14 @@ import {
   Param,
   Patch,
   Post,
+  Query,
+  UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { MinioClientService } from '../minio-client/minio-client.service';
 import { CreateListingDocumentDto } from './dto/request/create-listing-document.dto';
+import { ListingDocumentFiltersDto } from './dto/request/listing-document-filters.dto';
 import { UpdateListingDocumentDto } from './dto/request/update-listing-document.dto';
 import { ListingDocumentsService } from './listing-documents.service';
 
@@ -15,6 +21,7 @@ import { ListingDocumentsService } from './listing-documents.service';
 export class ListingDocumentsController {
   constructor(
     private readonly listingDocumentsService: ListingDocumentsService,
+    private readonly minioClientService: MinioClientService,
   ) {}
 
   @Post()
@@ -23,8 +30,18 @@ export class ListingDocumentsController {
   }
 
   @Get()
-  findAll() {
-    return this.listingDocumentsService.findAll();
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async findAll(@Query() query: ListingDocumentFiltersDto) {
+    const documents = await this.listingDocumentsService.findAll(query);
+    const transformedDocuments = documents.map(async (doc) => {
+      return {
+        ...doc,
+        fileUrl: await this.minioClientService.getPresignedUrl(doc.fileName),
+      };
+    });
+
+    return Promise.all(transformedDocuments);
   }
 
   @Get(':id')

@@ -1,12 +1,13 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  CreateDateColumn,
-} from 'typeorm';
 import { ListingEntity } from '@/modules/listings/entities/listing.entity';
+import { Expose } from 'class-transformer';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity('listing_documents')
 export class ListingDocumentEntity {
@@ -30,4 +31,7 @@ export class ListingDocumentEntity {
   })
   @JoinColumn({ name: 'listing_id' })
   listing: ListingEntity;
+
+  @Expose()
+  fileUrl?: string;
 }
