@@ -1,16 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import { PropertyEntity } from './entities/property.entity';
+import { PropertyValidator } from '@/modules/properties/helpers/property.validator';
+import { StringUtil } from '@/shared/utils/string.util';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
-import { PaginationService } from '../shared/service/pagination.service';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
-import { BaseService } from '../shared/service/base.service';
-import { PropertyValidator } from '@/modules/properties/helpers/property.validator';
-import { CreatePropertyDto } from './dto/request/create-property.dto';
-import { UpdatePropertyDto } from './dto/request/update-property.dto';
 import { ProvinceEntity } from '../geography/entities/province.entity';
 import { WardEntity } from '../geography/entities/ward.entity';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { BaseService } from '../shared/service/base.service';
+import { PaginationService } from '../shared/service/pagination.service';
+import { CreatePropertyDto } from './dto/request/create-property.dto';
+import { UpdatePropertyDto } from './dto/request/update-property.dto';
+import { PropertyEntity } from './entities/property.entity';
 
 @Injectable()
 export class PropertiesService extends BaseService<PropertyEntity> {
@@ -28,30 +29,25 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     await this.validator.validateCreate(createPropertyDto);
 
     return this.executeInTransaction(async (manager: EntityManager) => {
-      let property = manager.create(PropertyEntity, {
-        ...createPropertyDto,
-        title: createPropertyDto.address,
+      const province = await manager.findOne(ProvinceEntity, {
+        where: { code: createPropertyDto.provinceCode },
+      });
+      const ward = await manager.findOne(WardEntity, {
+        where: { code: createPropertyDto.wardCode },
       });
 
-      if (createPropertyDto.provinceCode) {
-        const province = await manager.findOne(ProvinceEntity, {
-          where: { code: createPropertyDto.provinceCode },
-        });
-        if (!province) {
-          throw new NotFoundException('Tỉnh thành không tồn tại');
-        }
-        property.province = province;
-      }
+      const property = manager.create(PropertyEntity, {
+        ...createPropertyDto,
+        // title: createPropertyDto.address,
+      });
 
-      if (createPropertyDto.wardCode) {
-        const ward = await manager.findOne(WardEntity, {
-          where: { code: createPropertyDto.wardCode },
-        });
-        if (!ward) {
-          throw new NotFoundException('Phường xã không tồn tại');
-        }
-        property.ward = ward;
-      }
+      property.title = `${property.address}, ${ward?.name || ''}, ${
+        province?.name || ''
+      }`;
+      property.slug =
+        StringUtil.generateSlug(property.title) +
+        '-' +
+        property.uniqueIdentifier;
 
       return manager.save(PropertyEntity, property);
     });

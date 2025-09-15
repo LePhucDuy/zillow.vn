@@ -1,38 +1,38 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
-import { Exclude, Expose, Type } from 'class-transformer';
-import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
-import { ListerType } from '@/shared/enums/lister-type.enum';
-import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { ListingType } from '@/shared/enums/listing-type.enum';
-import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
+import type { IListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
 import {
-  UserBasicDetailResponseDto,
-  UserResponseDto,
-} from '@/modules/users/dto/response/user-response.dto';
+  ListingCategoryListResponseDto,
+  ListingCategoryResponseDto,
+} from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
+import {
+  IListingDocumentResponseDto,
+  ListingDocumentResponseDto,
+} from '@/modules/listing-documents/dto/response/listing-documents-response.dto';
+import {
+  IListingMediaResponseDto,
+  ListingMediaListResponseDto,
+  ListingMediaResponseDto,
+} from '@/modules/listing-media/dto/response/listing-media-response.dto';
 import type { IPropertyResponseDto } from '@/modules/properties/dto/response/properties-response.dto';
 import {
   PropertyBasicDetailResponseDto,
   PropertyDetailResponseDto,
   PropertyResponseDto,
 } from '@/modules/properties/dto/response/properties-response.dto';
-import {
-  IListingMediaResponseDto,
-  ListingMediaListResponseDto,
-  ListingMediaResponseDto,
-} from '@/modules/listing-media/dto/response/listing-media-response.dto';
-import {
-  IListingDocumentResponseDto,
-  ListingDocumentResponseDto,
-} from '@/modules/listing-documents/dto/response/listing-documents-response.dto';
+import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
 import {
   IUpdateListingHistoryResponseDto,
   UpdateListingHistoryResponseDto,
 } from '@/modules/update-listing-histories/dto/response/update-listing-histories-response.dto';
-import type { IListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
+import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
 import {
-  ListingCategoryListResponseDto,
-  ListingCategoryResponseDto,
-} from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
+  UserBasicDetailResponseDto,
+  UserResponseDto,
+} from '@/modules/users/dto/response/user-response.dto';
+import { ListerType } from '@/shared/enums/lister-type.enum';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { ListingType } from '@/shared/enums/listing-type.enum';
+import { Exclude, Expose, Type } from 'class-transformer';
 
 export interface IListingResponseDto {
   id?: number;
@@ -115,6 +115,9 @@ export class ListingListResponseDto
   listingType?: ListingType;
 
   @Expose()
+  listerType?: ListerType | undefined;
+
+  @Expose()
   @Type(() => ListingCategoryListResponseDto)
   listingCategory?: IListingCategoryResponseDto;
 
@@ -134,6 +137,16 @@ export class ListingListResponseDto
 
   @Expose()
   propertyData?: Record<string, any> | null;
+
+  @Expose()
+  @Type(() => UserBasicDetailResponseDto)
+  user?: IUserResponseDto;
+
+  @Expose()
+  status?: ListingStatus;
+
+  @Expose()
+  rejectedReason?: string;
 }
 
 @Exclude()

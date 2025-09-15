@@ -1,25 +1,24 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  Query,
+  Get,
   NotFoundException,
+  Param,
+  Patch,
+  Post,
+  Query,
 } from '@nestjs/common';
-import { PropertiesService } from './properties.service';
 import { ApiTags } from '@nestjs/swagger';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { CreatePropertyDto } from './dto/request/create-property.dto';
 import { UpdatePropertyDto } from './dto/request/update-property.dto';
 import {
   PropertyDetailResponseDto,
-  PropertyListResponseDto,
   PropertyPaginationResponseDto,
   PropertyResponseDto,
 } from './dto/response/properties-response.dto';
+import { PropertiesService } from './properties.service';
 
 @Controller({
   path: 'properties',
