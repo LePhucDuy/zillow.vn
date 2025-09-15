@@ -1,5 +1,9 @@
-import { CreateListingDto } from './dto/request/create-listing.dto';
-import { UpdateListingDto } from './dto/request/update-listing.dto';
+import { ListingDocumentType } from '@/shared/enums/listing-document-type';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { InjectRepository } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
 import {
   Between,
   DataSource,
@@ -9,29 +13,30 @@ import {
   Raw,
   Repository,
 } from 'typeorm';
-import { ListingEntity } from './entities/listing.entity';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PropertiesService } from '../properties/properties.service';
-import { PropertyEntity } from '../properties/entities/property.entity';
-import { BaseService } from '../shared/service/base.service';
-import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { ListingsRegisteredEvent } from './events/listings-registered.event';
+import { ProvinceEntity } from '../geography/entities/province.entity';
+import { WardEntity } from '../geography/entities/ward.entity';
+import { ListingCategoryEntity } from '../listing-categories/entities/listing-category.entity';
+import { ListingDocumentFileService } from '../listing-documents/listing-document-file.service';
+import { ListingDocumentsService } from '../listing-documents/listing-documents.service';
 import { ListingMediaFilesService } from '../listing-media/listing-media-files.service';
 import { ListingMediasService } from '../listing-media/listing-media.service';
-import { ListingsRemovedEvent } from './events/listings-removed.event';
+import { CreatePropertyDto } from '../properties/dto/request/create-property.dto';
+import { PropertyEntity } from '../properties/entities/property.entity';
+import { PropertiesService } from '../properties/properties.service';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { BaseService } from '../shared/service/base.service';
+import { PaginationService } from '../shared/service/pagination.service';
+import { UpdateListingHistoriesService } from '../update-listing-histories/update-listing-histories.service';
+import { UserEntity } from '../users/entities/user.entity';
+import { CreateListingDto } from './dto/request/create-listing.dto';
 import {
   ListingPaginateAdminDto,
   ListingPaginateUserDto,
 } from './dto/request/listing-paginate.dto';
-import { PaginationResult } from '../shared/interface/pagination-result.interface';
-import { PaginationService } from '../shared/service/pagination.service';
-import { UserEntity } from '../users/entities/user.entity';
-import { ProvinceEntity } from '../geography/entities/province.entity';
-import { WardEntity } from '../geography/entities/ward.entity';
-import { UpdateListingHistoriesService } from '../update-listing-histories/update-listing-histories.service';
-import { ListingCategoryEntity } from '../listing-categories/entities/listing-category.entity';
+import { UpdateListingDto } from './dto/request/update-listing.dto';
+import { ListingEntity } from './entities/listing.entity';
+import { ListingsRegisteredEvent } from './events/listings-registered.event';
+import { ListingsRemovedEvent } from './events/listings-removed.event';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -41,6 +46,8 @@ export class ListingsService extends BaseService<ListingEntity> {
     private readonly propertiesService: PropertiesService,
     private readonly listingMediaService: ListingMediasService,
     private readonly listingMediaFilesService: ListingMediaFilesService,
+    private readonly listingDocumentsService: ListingDocumentsService,
+    private readonly listingDocumentFilesService: ListingDocumentFileService,
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
     private readonly paginateService: PaginationService,
@@ -69,48 +76,67 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   async create(
+    user: UserEntity,
     createListingDto: CreateListingDto,
     files: Array<Express.Multer.File>,
-    user: UserEntity,
+    authorizationDocument?: Express.Multer.File,
+    legalDocument?: Express.Multer.File,
   ): Promise<ListingEntity> {
-    const property = await this.ensurePropertyExist({
-      uniqueIdentifier: createListingDto.property?.uniqueIdentifier,
-    });
-
-    if (!property)
-      throw new NotFoundException('Thông tin bất động sản không tồn tại');
-
     return this.executeWithTransaction(async (manager: EntityManager) => {
       const listingRepo = manager.getRepository(ListingEntity);
-
-      const existingCount = await listingRepo.count({
-        where: { propertyId: property.id },
-      });
-
-      await listingRepo.update(
-        { propertyId: property.id, isFeatured: true },
-        { isFeatured: false },
-      );
-
-      const listing = await listingRepo.save({
-        ...createListingDto,
-        property,
+      const { property, ...listingData } = createListingDto;
+      const listingInstance = listingRepo.create({
+        ...listingData,
+        user: { id: user.id },
         listingCategory: { id: createListingDto.listingCategory },
-        userId: user.id,
-        isFirstListing: existingCount === 0,
-        isFeatured: true,
+        status: ListingStatus.PENDING,
+        propertyData: property,
       });
 
+      const listing = await listingRepo.save(listingInstance);
       const uploadedFiles = await this.listingMediaFilesService.uploadFile(
         files,
         listing,
       );
-
       await this.listingMediaService.createAfterUploadedFiles(
         listing,
         uploadedFiles,
         manager,
       );
+
+      if (authorizationDocument) {
+        const docFile =
+          await this.listingDocumentFilesService.uploadDocumentFile(
+            authorizationDocument,
+            listing.id,
+            ListingDocumentType.AUTHORIZATION,
+          );
+        await this.listingDocumentsService.create(
+          {
+            listingId: listing.id,
+            fileType: ListingDocumentType.AUTHORIZATION,
+            fileName: docFile.fileName,
+          },
+          manager,
+        );
+      }
+
+      if (legalDocument) {
+        const docFile =
+          await this.listingDocumentFilesService.uploadDocumentFile(
+            legalDocument,
+            listing.id,
+            ListingDocumentType.LEGAL,
+          );
+        await this.listingDocumentsService.create(
+          {
+            listingId: listing.id,
+            fileType: ListingDocumentType.LEGAL,
+            fileName: docFile.fileName,
+          },
+          manager,
+        );
+      }
 
       return listing;
     }).then((listing) => {
@@ -297,10 +323,10 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   async findListingById(id: number): Promise<ListingEntity | null> {
-    const listing = this.findOneById(id);
+    const listing = await this.findOneById(id);
     if (!listing)
       throw new NotFoundException(`Không thấy tin tức với mã ${id}`);
-    return await listing;
+    return listing;
   }
 
   async findListingsBySlug(slug: string): Promise<ListingEntity[]> {
@@ -329,9 +355,45 @@ export class ListingsService extends BaseService<ListingEntity> {
     if (!listing) throw new NotFoundException();
 
     return this.executeWithTransaction(async (manager) => {
-      return manager
-        .getRepository(ListingEntity)
-        .save({ id, status, rejectedReason: rejectedReason ?? null });
+      if (status === ListingStatus.APPROVED) {
+        return this.markAsApproved(manager, listing);
+      } else if (status === ListingStatus.REJECTED) {
+        return this.markAsRejected(manager, listing, rejectedReason || '');
+      } else {
+        listing.status = status;
+        return manager.getRepository(ListingEntity).save(listing);
+      }
+    });
+  }
+
+  async markAsApproved(
+    manager: EntityManager,
+    listing: ListingEntity,
+  ): Promise<ListingEntity> {
+    const repo = manager.getRepository(ListingEntity);
+    const propertyDto = plainToInstance(
+      CreatePropertyDto,
+      listing?.propertyData as any,
+    );
+    const property = await this.propertiesService.create(propertyDto);
+
+    return repo.save({
+      id: listing.id,
+      status: ListingStatus.APPROVED,
+      property: { id: property.id },
+    });
+  }
+
+  async markAsRejected(
+    manager: EntityManager,
+    listing: ListingEntity,
+    reason: string,
+  ): Promise<ListingEntity> {
+    const repo = manager.getRepository(ListingEntity);
+    return repo.save({
+      id: listing.id,
+      status: ListingStatus.REJECTED,
+      rejectedReason: reason,
     });
   }
 

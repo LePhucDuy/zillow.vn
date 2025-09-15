@@ -1,11 +1,11 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { ListingMediasService } from './listing-media.service';
-import { ListingMediaController } from './listing-media.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ListingMediaEntity } from './entities/listing-media.entity';
-import { ListingMediaFilesService } from './listing-media-files.service';
 import { ListingsModule } from '../listings/listings.module';
+import { ListingMediaEntity } from './entities/listing-media.entity';
 import { ListingRemovedListener } from './listeners/listing-removed.listener';
+import { ListingMediaFilesService } from './listing-media-files.service';
+import { ListingMediaController } from './listing-media.controller';
+import { ListingMediasService } from './listing-media.service';
 
 @Module({
   imports: [

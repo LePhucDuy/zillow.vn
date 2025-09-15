@@ -1,3 +1,4 @@
+import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { IsInt, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateListingDocumentDto {
@@ -10,5 +11,5 @@ export class CreateListingDocumentDto {
 
   @IsString()
   @IsNotEmpty()
-  fileType: string;
+  fileType: ListingDocumentType;
 }

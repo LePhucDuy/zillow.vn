@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { ListingDocumentEntity } from './entities/listing-document.entity';
 import { CreateListingDocumentDto } from './dto/request/create-listing-document.dto';
 import { UpdateListingDocumentDto } from './dto/request/update-listing-document.dto';
@@ -14,9 +14,12 @@ export class ListingDocumentsService {
 
   async create(
     createDto: CreateListingDocumentDto,
+    manager?: EntityManager,
   ): Promise<ListingDocumentEntity> {
     const document = this.listingDocumentRepository.create(createDto);
-    return this.listingDocumentRepository.save(document);
+    return manager
+      ? manager.save(document)
+      : this.listingDocumentRepository.save(document);
   }
 
   async findAll(): Promise<ListingDocumentEntity[]> {

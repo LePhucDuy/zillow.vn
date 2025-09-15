@@ -1,39 +1,38 @@
-import {
-  IsString,
-  IsOptional,
-  IsNumber,
-  IsNotEmpty,
-  IsPositive,
-  Min,
-  MaxLength,
-  ValidateNested,
-  IsEnum,
-} from 'class-validator';
-import { Transform, Type } from 'class-transformer';
 import { PropertyDirection } from '@/shared/enums/property-direction.enum';
-import { LocationDto } from './location.dto';
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { LocationDto } from './location.dto';
 
 export class CreatePropertyDto {
   @IsString()
   @MaxLength(128)
   @IsNotEmpty()
-  @ApiProperty()
+  @ApiProperty({
+    description: 'Số tờ/thửa đất',
+  })
   uniqueIdentifier: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty()
   slug: string;
 
   @IsString()
   @IsOptional()
-  @ApiProperty()
+  @ApiProperty({
+    required: false,
+  })
   description?: string;
 
   @IsNumber()
-  @IsOptional()
-  @IsPositive()
+  @IsNotEmpty()
   @ApiProperty()
   area?: number;
 
@@ -43,17 +42,21 @@ export class CreatePropertyDto {
   @ApiProperty()
   address: string;
 
-  @IsString()
-  @IsOptional()
-  @ApiProperty()
+  @ApiProperty({
+    default: '79',
+    description: 'Hồ Chí Minh',
+  })
+  @IsNotEmpty()
   provinceCode?: string;
 
-  @IsString()
-  @IsOptional()
-  @ApiProperty()
+  @ApiProperty({
+    default: '26890',
+    description: 'Phường Hạnh Thông',
+  })
+  @IsNotEmpty()
   wardCode?: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @ValidateNested()
   @Type(() => LocationDto)
   @ApiProperty({
@@ -67,26 +70,28 @@ export class CreatePropertyDto {
   })
   location?: LocationDto;
 
-  @IsOptional()
   @IsEnum(PropertyDirection)
-  @ApiProperty()
+  @IsNotEmpty()
+  @ApiProperty({
+    enum: PropertyDirection,
+  })
   direction?: PropertyDirection;
 
   @IsNumber()
-  @IsOptional()
   @Min(1)
+  @IsNotEmpty()
   @ApiProperty()
   numberOfFloors?: number;
 
   @IsNumber()
-  @IsOptional()
-  @Min(1)
+  @Min(0)
+  @IsNotEmpty()
   @ApiProperty()
   numberOfBedrooms?: number;
 
   @IsNumber()
-  @IsOptional()
-  @Min(1)
+  @Min(0)
+  @IsNotEmpty()
   @ApiProperty()
   numberOfBathrooms?: number;
 

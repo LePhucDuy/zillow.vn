@@ -1,12 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { ListingDocumentsService } from './listing-documents.service';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CreateListingDocumentDto } from './dto/request/create-listing-document.dto';
 import { UpdateListingDocumentDto } from './dto/request/update-listing-document.dto';
-
+import { ListingDocumentsService } from './listing-documents.service';
 
 @Controller('listing-documents')
 export class ListingDocumentsController {
-  constructor(private readonly listingDocumentsService: ListingDocumentsService) {}
+  constructor(
+    private readonly listingDocumentsService: ListingDocumentsService,
+  ) {}
 
   @Post()
   create(@Body() createListingDocumentDto: CreateListingDocumentDto) {
@@ -24,7 +33,10 @@ export class ListingDocumentsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateListingDocumentDto: UpdateListingDocumentDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateListingDocumentDto: UpdateListingDocumentDto,
+  ) {
     return this.listingDocumentsService.update(+id, updateListingDocumentDto);
   }
 

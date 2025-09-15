@@ -8,14 +8,14 @@ import { ListerType } from '@/shared/enums/lister-type.enum';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListingType } from '@/shared/enums/listing-type.enum';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
   Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
-  CreateDateColumn,
+  PrimaryGeneratedColumn,
   UpdateDateColumn,
-  JoinColumn,
 } from 'typeorm';
 
 @Entity('listings')
@@ -31,6 +31,13 @@ export class ListingEntity {
   })
   @JoinColumn({ name: 'property_id' })
   property: PropertyEntity;
+
+  @Column({
+    name: 'property_data',
+    type: 'jsonb',
+    nullable: true,
+  })
+  propertyData?: Record<string, any> | null = {};
 
   @Column({ name: 'listing_category_id' })
   listingCategoryId: number;

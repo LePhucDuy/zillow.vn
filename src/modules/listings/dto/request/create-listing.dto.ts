@@ -2,22 +2,24 @@ import { CreatePropertyDto } from '@/modules/properties/dto/request/create-prope
 import { CreatePropertyOwnerDto } from '@/modules/property-owners/dto/request/create-property-owner.dto';
 import { ListerType } from '@/shared/enums/lister-type.enum';
 import { ListingType } from '@/shared/enums/listing-type.enum';
+import { PriceUnit } from '@/shared/enums/price-unit.enun';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
-  IsOptional,
-  IsString,
-  IsNumber,
+  IsArray,
   IsDateString,
   IsEnum,
   IsNotEmpty,
-  IsArray,
+  IsNumber,
+  IsOptional,
 } from 'class-validator';
 
 export class CreateListingDto {
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty()
+  @ApiProperty({
+    default: 1,
+  })
   @Type(() => Number)
   listingCategory: number;
 
@@ -29,24 +31,30 @@ export class CreateListingDto {
 
   @IsNumber()
   @Type(() => Number)
-  @ApiProperty()
+  @ApiProperty({
+    default: 1,
+  })
   price: number;
 
   @IsOptional()
-  @IsString()
-  @ApiProperty()
-  priceUnit?: string;
+  @IsEnum(PriceUnit)
+  @ApiProperty({
+    enum: PriceUnit,
+    default: PriceUnit.BILLION,
+  })
+  priceUnit?: PriceUnit;
 
   @IsOptional()
-  @IsString()
-  @ApiProperty()
+  @ApiProperty({
+    required: false,
+  })
   description?: string;
 
   @IsOptional()
   @IsArray()
-  @IsString({ each: true })
   @ApiProperty({
     type: [String],
+    required: false,
   })
   @Transform(({ value }) => {
     if (typeof value === 'string') {
@@ -62,7 +70,9 @@ export class CreateListingDto {
 
   @IsOptional()
   @IsDateString()
-  @ApiProperty()
+  @ApiProperty({
+    required: false,
+  })
   expireAt?: Date;
 
   @IsOptional()
@@ -95,14 +105,36 @@ export class CreateListingDto {
     return value;
   })
   propertyOwner?: CreatePropertyOwnerDto;
+
+  @IsOptional()
+  propertyData?: Record<string, any> | null = {};
 }
 export class CreateListingWithFilesDto extends CreateListingDto {
   @ApiProperty({
     type: 'array',
+    name: 'files',
     items: {
       type: 'string',
       format: 'binary',
     },
   })
   files: any;
+
+  @ApiProperty({
+    required: false,
+    type: 'string',
+    format: 'binary',
+    description: 'Authorization document file',
+  })
+  @IsOptional()
+  authorizationDocument?: any;
+
+  @ApiProperty({
+    required: false,
+    type: 'string',
+    format: 'binary',
+    description: 'Authorization document file',
+  })
+  @IsOptional()
+  legalDocument?: any;
 }

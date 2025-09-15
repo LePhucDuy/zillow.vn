@@ -1,5 +1,4 @@
-import { IsArray, IsEnum, ArrayMinSize, ArrayMaxSize, IsNumber } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsEnum } from 'class-validator';
 
 export class LocationDto {
   @IsEnum(['Point'])

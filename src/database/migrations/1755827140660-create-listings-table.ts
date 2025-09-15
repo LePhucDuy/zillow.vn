@@ -28,6 +28,12 @@ export class CreateListingsTable1755827140660 implements MigrationInterface {
             name: 'property_id',
             type: 'int',
             unsigned: true,
+            isNullable: true,
+          },
+          {
+            name: 'property_data',
+            type: 'jsonb',
+            isNullable: true,
           },
           {
             name: 'user_id',

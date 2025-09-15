@@ -1,38 +1,38 @@
+import { CurrentUser } from '@/core/decorator/user.decorator';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
+import { ListerType } from '@/shared/enums/lister-type.enum';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  UploadedFiles,
-  UseInterceptors,
-  Query,
-  UseGuards,
   BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFiles,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ListingsService } from './listings.service';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Public } from '../shared/constant/meta-data';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { UserEntity } from '../users/entities/user.entity';
 import {
   CreateListingDto,
   CreateListingWithFilesDto,
 } from './dto/request/create-listing.dto';
+import { ListingPaginateUserDto } from './dto/request/listing-paginate.dto';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
-import { ApiConsumes, ApiBody, ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AnyFilesInterceptor } from '@nestjs/platform-express';
-import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import {
   ListingDetailResponseDto,
   ListingListResponseDto,
 } from './dto/response/listing-response.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser } from '@/core/decorator/user.decorator';
-import { UserEntity } from '../users/entities/user.entity';
-import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { ListerType } from '@/shared/enums/lister-type.enum';
-import { BrokerStatus } from '@/shared/enums/broker-status.enum';
-import { ListingPaginateUserDto } from './dto/request/listing-paginate.dto';
-import { Public } from '../shared/constant/meta-data';
+import { ListingsService } from './listings.service';
 
 @Controller({
   path: 'listings',
@@ -55,6 +55,17 @@ export class ListingsController {
     @Body() createListingDto: CreateListingDto,
     @UploadedFiles() files: Array<Express.Multer.File>,
   ) {
+    // Extract specific files by fieldname
+    const authorizationDocument = files?.find(
+      (f) => f.fieldname === 'authorizationDocument',
+    );
+    const legalDocument = files?.find((f) => f.fieldname === 'legalDocument');
+    const otherFiles = files?.filter(
+      (f) =>
+        f.fieldname !== 'authorizationDocument' &&
+        f.fieldname !== 'legalDocument',
+    );
+
     if (createListingDto.listerType === ListerType.BROKER) {
       if (!user.brokerStatus || user.brokerStatus !== BrokerStatus.APPROVED) {
         throw new BadRequestException(
@@ -62,7 +73,14 @@ export class ListingsController {
         );
       }
     }
-    return this.listingsService.create(createListingDto, files, user);
+
+    return this.listingsService.create(
+      user,
+      createListingDto,
+      otherFiles,
+      authorizationDocument,
+      legalDocument,
+    );
   }
 
   @Get()
