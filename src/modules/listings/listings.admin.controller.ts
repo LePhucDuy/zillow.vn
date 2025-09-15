@@ -20,7 +20,7 @@ import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListingEntity } from './entities/listing.entity';
 import { CurrentUser } from '@/core/decorator/user.decorator';
 import { UserEntity } from '../users/entities/user.entity';
-import { ListingPaginateAdminDto } from './dto/request/listing-paginate.dto';
+import { ListingPaginateWithUserId } from './dto/request/listing-paginate.dto';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { ListingListResponseDto } from './dto/response/listing-response.dto';
 
@@ -37,7 +37,7 @@ export class ListingsAdminController {
 
   @Get()
   async paginate(
-    @Query() filters: ListingPaginateAdminDto,
+    @Query() filters: ListingPaginateWithUserId,
   ): Promise<PaginationResult<ListingListResponseDto>> {
     const { meta, result } = await this.listingsService.paginate(filters);
     return {

@@ -1,9 +1,9 @@
-import { Type } from 'class-transformer';
-import { IsOptional, IsString, IsNumber, IsEnum } from 'class-validator';
-import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
-import { ListingType } from '@/shared/enums/listing-type.enum';
 import { ListingCategoryType } from '@/shared/enums/listing-category-type';
+import { ListingType } from '@/shared/enums/listing-type.enum';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export enum ListingSortBy {
   CREATED_AT = 'createdAt',
@@ -59,7 +59,7 @@ export class ListingPaginateUserDto extends PaginationQueryDto {
   @IsOptional()
   @IsNumber()
   @Type(() => Number)
-  listingCategoryId?: Number;
+  listingCategoryId?: number;
 
   @ApiPropertyOptional({ enum: ListingType })
   @IsOptional()
@@ -87,10 +87,7 @@ export class ListingPaginateUserDto extends PaginationQueryDto {
   sortOrder?: SortOrder;
 }
 
-export class ListingPaginateAdminDto extends ListingPaginateUserDto {
-  @ApiPropertyOptional()
+export class ListingPaginateWithUserId extends ListingPaginateUserDto {
   @IsOptional()
-  @IsNumber()
-  @Type(() => Number)
   userId?: number;
 }

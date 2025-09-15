@@ -26,7 +26,10 @@ import {
   CreateListingDto,
   CreateListingWithFilesDto,
 } from './dto/request/create-listing.dto';
-import { ListingPaginateUserDto } from './dto/request/listing-paginate.dto';
+import {
+  ListingPaginateUserDto,
+  ListingPaginateWithUserId,
+} from './dto/request/listing-paginate.dto';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
 import {
   ListingDetailResponseDto,
@@ -88,7 +91,8 @@ export class ListingsController {
   async paginate(
     @Query() filters: ListingPaginateUserDto,
   ): Promise<PaginationResult<ListingListResponseDto>> {
-    const { meta, result } = await this.listingsService.paginate(filters);
+    const { meta, result } =
+      await this.listingsService.paginatePublicListing(filters);
     return {
       result: ListingListResponseDto.fromEntities(result),
       meta,
@@ -98,9 +102,10 @@ export class ListingsController {
   @Get('my-listings')
   async getMyListings(
     @CurrentUser() user: UserEntity,
-    @Query() filters: ListingPaginateUserDto,
+    @Query() filters: ListingPaginateWithUserId,
   ): Promise<PaginationResult<ListingListResponseDto>> {
-    const { meta, result } = await this.listingsService.paginate(filters, user);
+    filters.userId = user.id;
+    const { meta, result } = await this.listingsService.paginate(filters);
     return {
       result: ListingListResponseDto.fromEntities(result),
       meta,

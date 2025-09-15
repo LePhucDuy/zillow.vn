@@ -131,6 +131,9 @@ export class ListingListResponseDto
   @Expose()
   @Type(() => ListingMediaListResponseDto)
   medias?: IListingMediaResponseDto[];
+
+  @Expose()
+  propertyData?: Record<string, any> | null;
 }
 
 @Exclude()

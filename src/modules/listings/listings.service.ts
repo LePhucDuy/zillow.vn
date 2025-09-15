@@ -30,7 +30,7 @@ import { UpdateListingHistoriesService } from '../update-listing-histories/updat
 import { UserEntity } from '../users/entities/user.entity';
 import { CreateListingDto } from './dto/request/create-listing.dto';
 import {
-  ListingPaginateAdminDto,
+  ListingPaginateWithUserId,
   ListingPaginateUserDto,
 } from './dto/request/listing-paginate.dto';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
@@ -175,12 +175,11 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   private applyBaseFilters(
     findOpts: FindManyOptions<ListingEntity>,
-    filters?: ListingPaginateAdminDto,
+    filters?: ListingPaginateWithUserId,
   ) {
     if (!filters) return;
 
     findOpts.where = {
-      status: ListingStatus.APPROVED,
       ...(filters.priceMin &&
         filters.priceMax && {
           price: Between(filters.priceMin, filters.priceMax),
@@ -243,15 +242,26 @@ export class ListingsService extends BaseService<ListingEntity> {
     ];
   }
 
-  async paginate(
-    filters: ListingPaginateAdminDto,
-    user?: UserEntity,
+  async paginatePublicListing(
+    filters: ListingPaginateWithUserId,
   ): Promise<PaginationResult<ListingEntity>> {
-    if (user) {
-      filters.userId = user.id;
-    }
     const findOpts = this.buildPaginationOptions(filters);
+    findOpts.where = {
+      ...findOpts.where,
+      status: ListingStatus.APPROVED,
+    };
 
+    return this.paginateService.paginate(
+      this.listingRepository,
+      filters,
+      findOpts,
+    );
+  }
+
+  async paginate(
+    filters: ListingPaginateWithUserId,
+  ): Promise<PaginationResult<ListingEntity>> {
+    const findOpts = this.buildPaginationOptions(filters);
     return this.paginateService.paginate(
       this.listingRepository,
       filters,
