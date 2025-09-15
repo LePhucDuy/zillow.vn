@@ -37,6 +37,7 @@ import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ListingEntity } from './entities/listing.entity';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
 import { ListingsRemovedEvent } from './events/listings-removed.event';
+import { buildRangeCondition } from './helpers/split-string.helper';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -180,40 +181,35 @@ export class ListingsService extends BaseService<ListingEntity> {
     if (!filters) return;
 
     findOpts.where = {
-      ...(filters.priceMin &&
-        filters.priceMax && {
-          price: Between(filters.priceMin, filters.priceMax),
-        }),
+      ...(filters.priceRange && {
+        price: buildRangeCondition(filters.priceRange),
+      }),
+      ...(filters.priceUnit && {
+        priceUnit: filters.priceUnit,
+      }),
       ...(filters.type && { listingType: filters.type }),
       property: {
         ...(filters.direction && { direction: filters.direction }),
-        ...(filters.areaMin &&
-          filters.areaMax && {
-            area: Between(filters.areaMin, filters.areaMax),
-          }),
+        ...(filters.areaRange && {
+          area: buildRangeCondition(filters.areaRange),
+        }),
         ...(filters.provinceCode && {
-          province: {
-            code: filters.provinceCode,
-          } as FindOptionsWhere<ProvinceEntity>,
+          province: { code: filters.provinceCode },
         }),
         ...(filters.wardCode && {
-          ward: {
-            code: filters.wardCode,
-          } as FindOptionsWhere<WardEntity>,
+          ward: { code: filters.wardCode },
         }),
-      } as FindOptionsWhere<PropertyEntity>,
+      },
       ...((filters.listingCategoryId || filters.listingCategoryType) && {
         listingCategory: {
           ...(filters.listingCategoryId && { id: filters.listingCategoryId }),
           ...(filters.listingCategoryType && {
             type: filters.listingCategoryType,
           }),
-        } as FindOptionsWhere<ListingCategoryEntity>,
+        },
       }),
-      user: filters.userId
-        ? ({ id: filters.userId } as FindOptionsWhere<UserEntity>)
-        : undefined,
-    } as FindOptionsWhere<ListingEntity>;
+      ...(filters.userId && { user: { id: filters.userId } }),
+    };
   }
 
   private applySearchFilters(

@@ -1,44 +1,30 @@
 import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
+import { AreaRange } from '@/shared/enums/area-range.enum';
 import { ListingCategoryType } from '@/shared/enums/listing-category-type';
 import { ListingType } from '@/shared/enums/listing-type.enum';
+import { PriceRange } from '@/shared/enums/price-range.enum';
+import { PriceUnit } from '@/shared/enums/price-unit.enun';
+import { PropertyDirection } from '@/shared/enums/property-direction.enum';
+import { ListingSortBy, SortOrder } from '@/shared/enums/sort.enum';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 
-export enum ListingSortBy {
-  CREATED_AT = 'createdAt',
-  PRICE = 'price',
-}
-
-export enum SortOrder {
-  ASC = 'ASC',
-  DESC = 'DESC',
-}
-
 export class ListingPaginateUserDto extends PaginationQueryDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: PriceRange })
   @IsOptional()
-  @IsNumber()
-  @Type(() => Number)
-  priceMin?: number;
+  @IsEnum(PriceRange)
+  priceRange?: PriceRange;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: PriceUnit })
   @IsOptional()
-  @IsNumber()
-  @Type(() => Number)
-  priceMax?: number;
+  @IsEnum(PriceUnit)
+  priceUnit?: PriceUnit;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: AreaRange })
   @IsOptional()
-  @IsNumber()
-  @Type(() => Number)
-  areaMin?: number;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Type(() => Number)
-  areaMax?: number;
+  @IsEnum(AreaRange)
+  areaRange?: AreaRange;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -66,10 +52,10 @@ export class ListingPaginateUserDto extends PaginationQueryDto {
   @IsEnum(ListingType)
   type?: ListingType;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: PropertyDirection })
   @IsOptional()
-  @IsString()
-  direction?: string;
+  @IsEnum(PropertyDirection)
+  direction?: PropertyDirection;
 
   @ApiPropertyOptional()
   @IsOptional()
