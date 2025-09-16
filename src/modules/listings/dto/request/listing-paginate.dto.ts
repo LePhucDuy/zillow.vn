@@ -8,7 +8,13 @@ import { PropertyDirection } from '@/shared/enums/property-direction.enum';
 import { ListingSortBy, SortOrder } from '@/shared/enums/sort.enum';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class ListingPaginateUserDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: PriceRange })
@@ -71,6 +77,10 @@ export class ListingPaginateUserDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(SortOrder)
   sortOrder?: SortOrder;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  isFeature?: boolean;
 }
 
 export class ListingPaginateWithUserId extends ListingPaginateUserDto {

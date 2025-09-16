@@ -205,6 +205,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         },
       }),
       ...(filters.userId && { user: { id: filters.userId } }),
+      ...(filters.isFeature && { isFeatured: filters.isFeature }),
     };
   }
 
