@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsNumber, IsObject } from 'class-validator';
 
-export class CreateUpdateListingHistoryDto {
+export class CreateListingSnapshotDto {
   @ApiProperty()
   @IsNotEmpty()
   @IsNumber()

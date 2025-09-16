@@ -6,7 +6,7 @@ import { UserResponseDto } from '@/modules/users/dto/response/user-response.dto'
 import type { IListingResponseDto } from '@/modules/listings/dto/response/listing-response.dto';
 import { ListingResponseDto } from '@/modules/listings/dto/response/listing-response.dto';
 
-export interface IUpdateListingHistoryResponseDto {
+export interface IListingSnapshotResponseDto {
   id?: number;
   listingId?: number;
   updatedById?: number;
@@ -16,9 +16,9 @@ export interface IUpdateListingHistoryResponseDto {
   updatedBy?: IUserResponseDto;
 }
 
-export class UpdateListingHistoryResponseDto
+export class ListingSnapshotResponseDto
   extends BaseResponseDto
-  implements IUpdateListingHistoryResponseDto
+  implements IListingSnapshotResponseDto
 {
   id?: number;
   listingId?: number;
@@ -33,9 +33,9 @@ export class UpdateListingHistoryResponseDto
 }
 
 @Exclude()
-export class UpdateListingHistoryListResponseDto
+export class ListingSnapshotListResponseDto
   extends BaseResponseDto
-  implements IUpdateListingHistoryResponseDto
+  implements IListingSnapshotResponseDto
 {
   @Expose()
   id?: number;
@@ -55,5 +55,5 @@ export class UpdateListingHistoryListResponseDto
   updatedBy?: IUserResponseDto;
 }
 
-export class UpdateListingHistoryPaginationResponseDto
-  implements Partial<PaginationResult<UpdateListingHistoryListResponseDto>> {}
+export class ListingSnapshotPaginationResponseDto
+  implements Partial<PaginationResult<ListingSnapshotListResponseDto>> {}

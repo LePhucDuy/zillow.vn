@@ -19,7 +19,6 @@ import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.inte
 import { SharedModule } from './modules/shared/shared.module';
 import { UsersModule } from './modules/users/users.module';
 import { ListingDocumentsModule } from './modules/listing-documents/listing-documents.module';
-import { UpdateListingHistoriesModule } from './modules/update-listing-histories/update-listing-histories.module';
 import { ListingsModule } from './modules/listings/listings.module';
 import { ListingMediaModule } from './modules/listing-media/listing-media.module';
 import { VerificationModule } from './modules/verification/verification.module';
@@ -27,6 +26,7 @@ import { WebConfigModule } from './modules/web-config/web-config.module';
 import { FavoritesModule } from './modules/favorites/favorites.module';
 import escoApiConfig from './config/esco-api.config';
 import { ListingCategoriesModule } from './modules/listing-categories/listing-categories.module';
+import { ListingSnapshotsModule } from './modules/listing-snapshots/listing-snapshots.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -53,7 +53,7 @@ import { ListingCategoriesModule } from './modules/listing-categories/listing-ca
     PropertyOwnersModule,
     MinioClientModule,
     ListingDocumentsModule,
-    UpdateListingHistoriesModule,
+    ListingSnapshotsModule,
     ListingsModule,
     ListingMediaModule,
     VerificationModule,

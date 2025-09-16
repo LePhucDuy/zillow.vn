@@ -86,7 +86,7 @@ export class ListingsController {
       otherFiles,
       authorizationDocument,
       legalDocument,
-      req.body.property,
+      req.body.listing,
     );
   }
 

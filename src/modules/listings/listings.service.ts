@@ -1,6 +1,6 @@
 import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -21,7 +21,6 @@ import { PropertiesService } from '../properties/properties.service';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
-import { UpdateListingHistoriesService } from '../update-listing-histories/update-listing-histories.service';
 import { UserEntity } from '../users/entities/user.entity';
 import { CreateListingDto } from './dto/request/create-listing.dto';
 import {
@@ -33,6 +32,9 @@ import { ListingEntity } from './entities/listing.entity';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
 import { ListingsRemovedEvent } from './events/listings-removed.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
+import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
+import { log } from 'console';
+import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -47,7 +49,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
     private readonly paginateService: PaginationService,
-    private readonly updateListingHistoriesService: UpdateListingHistoriesService,
+    private readonly listingSnapshotsService: ListingSnapshotsService,
   ) {
     super(listingRepository);
   }
@@ -77,7 +79,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     files: Array<Express.Multer.File>,
     authorizationDocument?: Express.Multer.File,
     legalDocument?: Express.Multer.File,
-    rawPropertyData?: any,
+    rawListingData?: any,
   ): Promise<ListingEntity> {
     return this.executeWithTransaction(async (manager: EntityManager) => {
       const listingRepo = manager.getRepository(ListingEntity);
@@ -87,7 +89,6 @@ export class ListingsService extends BaseService<ListingEntity> {
         user: { id: user.id },
         listingCategory: { id: createListingDto.listingCategory },
         status: ListingStatus.PENDING,
-        propertyData: rawPropertyData || property,
       });
 
       const listing = await listingRepo.save(listingInstance);
@@ -134,6 +135,8 @@ export class ListingsService extends BaseService<ListingEntity> {
           manager,
         );
       }
+
+      Logger.debug('New Listings', listing, uploadedFiles);
 
       return listing;
     }).then((listing) => {
@@ -287,7 +290,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         relations: ['user', 'property', 'medias'],
       });
 
-      await this.updateListingHistoriesService.create({
+      await this.listingSnapshotsService.create({
         listingId: id,
         updatedById: user.id,
         updatedData: changes,
@@ -359,14 +362,20 @@ export class ListingsService extends BaseService<ListingEntity> {
     status: ListingStatus,
     rejectedReason?: string,
   ): Promise<ListingEntity> {
-    const listing = await this.listingRepository.findOne({
+    const listing = await this.findOne({
       where: { id },
     });
     if (!listing) throw new NotFoundException();
 
+    const snapshot = await this.listingSnapshotsService.findOne({
+      where: { listing },
+    });
+
+    if (!snapshot) throw new NotFoundException();
+
     return this.executeWithTransaction(async (manager) => {
       if (status === ListingStatus.APPROVED) {
-        return this.markAsApproved(manager, listing);
+        return this.markAsApproved(manager, snapshot);
       } else if (status === ListingStatus.REJECTED) {
         return this.markAsRejected(manager, listing, rejectedReason || '');
       } else {
@@ -385,12 +394,12 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async markAsApproved(
     manager: EntityManager,
-    listing: ListingEntity,
+    listingSnapshot: ListingSnapshotEntity,
   ): Promise<ListingEntity> {
     const repo = manager.getRepository(ListingEntity);
     const propertyDto = plainToInstance(
       CreatePropertyDto,
-      listing?.propertyData as any,
+      listingSnapshot?.rawData as any,
     );
 
     let property = await this.ensurePropertyExist({
@@ -411,7 +420,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     await this.disabledListingFeaturedByPropertyId(property.id);
 
     return repo.save({
-      id: listing.id,
+      id: listingSnapshot.listingId,
       status: ListingStatus.APPROVED,
       property: { id: property.id },
       isFeatured: true,

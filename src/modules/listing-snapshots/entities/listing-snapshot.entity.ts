@@ -9,24 +9,21 @@ import {
   JoinColumn,
 } from 'typeorm';
 
-@Entity('update_listing_histories')
-export class UpdateListingHistoryEntity {
+@Entity('listing_snapshots')
+export class ListingSnapshotEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column({ name: 'listing_id' })
   listingId: number;
 
-  @Column({ name: 'updated_by' })
-  updatedById: number;
-
-  @Column({ name: 'updated_data', type: 'json' })
-  updatedData: any;
+  @Column({ name: 'raw_data', type: 'json' })
+  rawData: any;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
-  @ManyToOne(() => ListingEntity, (listing) => listing.updateHistories, {
+  @ManyToOne(() => ListingEntity, (listing) => listing.listingSnapshots, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'listing_id' })
@@ -35,6 +32,9 @@ export class UpdateListingHistoryEntity {
   @ManyToOne(() => UserEntity, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'updated_by' })
-  updatedBy: UserEntity;
+  @JoinColumn({ name: 'created_by' })
+  createddBy: UserEntity;
+
+  @Column({ name: 'created_by' })
+  createdById: number;
 }

@@ -1,8 +1,8 @@
 import { ListingCategoryEntity } from '@/modules/listing-categories/entities/listing-category.entity';
 import { ListingDocumentEntity } from '@/modules/listing-documents/entities/listing-document.entity';
 import { ListingMediaEntity } from '@/modules/listing-media/entities/listing-media.entity';
+import { ListingSnapshotEntity } from '@/modules/listing-snapshots/entities/listing-snapshot.entity';
 import { PropertyEntity } from '@/modules/properties/entities/property.entity';
-import { UpdateListingHistoryEntity } from '@/modules/update-listing-histories/entities/update-listing-history.entity';
 import { UserEntity } from '@/modules/users/entities/user.entity';
 import { ListerType } from '@/shared/enums/lister-type.enum';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
@@ -31,13 +31,6 @@ export class ListingEntity {
   })
   @JoinColumn({ name: 'property_id' })
   property: PropertyEntity;
-
-  @Column({
-    name: 'property_data',
-    type: 'jsonb',
-    nullable: true,
-  })
-  propertyData?: Record<string, any> | null = {};
 
   @Column({ name: 'listing_category_id' })
   listingCategoryId: number;
@@ -97,10 +90,10 @@ export class ListingEntity {
   user: UserEntity;
 
   @OneToMany(
-    () => UpdateListingHistoryEntity,
-    (history: UpdateListingHistoryEntity) => history.listing,
+    () => ListingSnapshotEntity,
+    (snapshot: ListingSnapshotEntity) => snapshot.listing,
   )
-  updateHistories: UpdateListingHistoryEntity[];
+  listingSnapshots: ListingSnapshotEntity[];
 
   @OneToMany(
     () => ListingMediaEntity,
