@@ -80,13 +80,22 @@ export class ListingsController {
       }
     }
 
+    let rawListingData: any;
+    try {
+      rawListingData = req.body.listing
+        ? JSON.parse(req.body.listing)
+        : createListingDto;
+    } catch {
+      rawListingData = createListingDto;
+    }
+
     return this.listingsService.create(
       user,
       createListingDto,
       otherFiles,
       authorizationDocument,
       legalDocument,
-      req.body.property,
+      rawListingData,
     );
   }
 
@@ -136,8 +145,22 @@ export class ListingsController {
     @Param('id') id: string,
     @Body() updateListingDto: UpdateListingDto,
     @CurrentUser() user: UserEntity,
+    @Req() req: Request,
   ) {
-    return this.listingsService.update(+id, updateListingDto, user);
+    let rawListingData: any;
+    try {
+      rawListingData = req.body.listing
+        ? JSON.parse(req.body.listing)
+        : updateListingDto;
+    } catch {
+      rawListingData = updateListingDto;
+    }
+    return this.listingsService.update(
+      +id,
+      updateListingDto,
+      user,
+      rawListingData,
+    );
   }
 
   @Patch('mark-listing-finished/:id')
