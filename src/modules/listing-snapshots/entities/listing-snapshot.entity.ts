@@ -33,7 +33,7 @@ export class ListingSnapshotEntity {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'created_by' })
-  createddBy: UserEntity;
+  createdBy: UserEntity;
 
   @Column({ name: 'created_by' })
   createdById: number;

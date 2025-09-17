@@ -9,11 +9,11 @@ import { ListingResponseDto } from '@/modules/listings/dto/response/listing-resp
 export interface IListingSnapshotResponseDto {
   id?: number;
   listingId?: number;
-  updatedById?: number;
-  updatedData?: any;
+  createdById?: number;
+  rawData?: any;
   createdAt?: Date;
   listing?: IListingResponseDto;
-  updatedBy?: IUserResponseDto;
+  createdBy?: IUserResponseDto;
 }
 
 export class ListingSnapshotResponseDto
@@ -22,14 +22,14 @@ export class ListingSnapshotResponseDto
 {
   id?: number;
   listingId?: number;
-  updatedById?: number;
-  updatedData?: any;
+  createdById?: number;
+  rawData?: any;
   createdAt?: Date;
   @Type(() => ListingResponseDto)
   listing?: ListingResponseDto;
 
   @Type(() => UserResponseDto)
-  updatedBy?: IUserResponseDto;
+  createdBy?: IUserResponseDto;
 }
 
 @Exclude()
@@ -41,7 +41,7 @@ export class ListingSnapshotListResponseDto
   id?: number;
 
   @Expose()
-  updatedData?: any;
+  rawData?: any;
 
   @Expose()
   createdAt?: Date;
@@ -52,7 +52,7 @@ export class ListingSnapshotListResponseDto
 
   @Expose()
   @Type(() => UserResponseDto)
-  updatedBy?: IUserResponseDto;
+  createdBy?: IUserResponseDto;
 }
 
 export class ListingSnapshotPaginationResponseDto

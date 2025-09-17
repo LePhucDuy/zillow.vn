@@ -10,10 +10,10 @@ export class CreateListingSnapshotDto {
   @ApiProperty()
   @IsNotEmpty()
   @IsNumber()
-  updatedById: number;
+  createdById: number;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsObject()
-  updatedData: Record<string, any>;
+  rawData: Record<string, any>;
 }

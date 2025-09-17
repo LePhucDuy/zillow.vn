@@ -41,6 +41,7 @@ export class PropertiesService extends BaseService<PropertyEntity> {
         province: { code: province!.code },
         ward: { code: ward!.code },
       });
+      property.uniqueIdentifier = `${property.province!.code}_${property.uniqueIdentifier}`;
 
       property.title = `${property.address}, ${ward?.name || ''}, ${
         province?.name || ''

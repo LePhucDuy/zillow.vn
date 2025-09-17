@@ -1,6 +1,6 @@
 import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -27,14 +27,14 @@ import {
   ListingPaginateUserDto,
   ListingPaginateWithUserId,
 } from './dto/request/listing-paginate.dto';
-import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ListingEntity } from './entities/listing.entity';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
 import { ListingsRemovedEvent } from './events/listings-removed.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
 import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
-import { log } from 'console';
 import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
+import { toListingSnapshotJson } from './helpers/listing.mapper';
+import { UpdateListingDto } from './dto/request/update-listing.dto';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -87,6 +87,7 @@ export class ListingsService extends BaseService<ListingEntity> {
       const listingInstance = listingRepo.create({
         ...listingData,
         user: { id: user.id },
+        property: createListingDto.property,
         listingCategory: { id: createListingDto.listingCategory },
         status: ListingStatus.PENDING,
       });
@@ -136,7 +137,18 @@ export class ListingsService extends BaseService<ListingEntity> {
         );
       }
 
-      Logger.debug('New Listings', listing, uploadedFiles);
+      await this.listingSnapshotsService.create(
+        {
+          listingId: listing.id,
+          createdById: user.id,
+          rawData: {
+            ...(rawListingData ?? createListingDto),
+            createdAt: new Date().toISOString(),
+            updatedAt: '',
+          },
+        },
+        manager,
+      );
 
       return listing;
     }).then((listing) => {
@@ -265,60 +277,41 @@ export class ListingsService extends BaseService<ListingEntity> {
     );
   }
 
-  async update(id: number, dto: UpdateListingDto, user: UserEntity) {
-    const current = await this.findListingById(id);
-    if (!current) throw new NotFoundException(`Listing #${id} không tồn tại`);
-
-    const changes = this.extractChanges(current, dto);
-    if (Object.keys(changes).length === 0) return current;
-
+  async update(
+    id: number,
+    dto: UpdateListingDto,
+    user: UserEntity,
+    rawListingData?: any,
+  ) {
     return this.executeWithTransaction(async (manager) => {
       const repo = manager.getRepository(ListingEntity);
-      const payload: any = this.pickDefined(dto);
 
-      if (dto.listingCategoryId) {
-        payload.listingCategory = { id: dto.listingCategoryId };
-      }
-      if (dto.propertyId) {
-        payload.property = { id: dto.propertyId };
-      }
-
-      await repo.update({ id }, payload);
-
-      const saved = await repo.findOne({
+      let listing = await repo.findOne({
         where: { id },
         relations: ['user', 'property', 'medias'],
       });
 
-      await this.listingSnapshotsService.create({
-        listingId: id,
-        updatedById: user.id,
-        updatedData: changes,
-      });
+      if (!listing) throw new NotFoundException(`Listing #${id} không tồn tại`);
 
-      return saved!;
+      repo.merge(listing, dto);
+
+      listing = await repo.save(listing);
+
+      await this.listingSnapshotsService.create(
+        {
+          listingId: id,
+          createdById: user.id,
+          rawData: {
+            ...(rawListingData ?? dto),
+            createAt: listing.createdAt,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        manager,
+      );
+
+      return listing;
     });
-  }
-
-  private pickDefined<T extends Record<string, any>>(obj: T): Partial<T> {
-    return Object.fromEntries(
-      Object.entries(obj).filter(([, v]) => v !== undefined),
-    ) as Partial<T>;
-  }
-
-  private extractChanges(
-    listing: ListingEntity,
-    dto: UpdateListingDto,
-  ): Record<string, { old: any; new: any }> {
-    const changes: Record<string, { old: any; new: any }> = {};
-    for (const [key, newVal] of Object.entries(dto)) {
-      if (newVal === undefined) continue;
-      const oldVal = (listing as any)[key];
-      if (oldVal !== newVal) {
-        changes[key] = { old: oldVal, new: newVal };
-      }
-    }
-    return changes;
   }
 
   async findOneById(id: number): Promise<ListingEntity | null> {
@@ -368,9 +361,8 @@ export class ListingsService extends BaseService<ListingEntity> {
     if (!listing) throw new NotFoundException();
 
     const snapshot = await this.listingSnapshotsService.findOne({
-      where: { listing },
+      where: { listingId: id },
     });
-
     if (!snapshot) throw new NotFoundException();
 
     return this.executeWithTransaction(async (manager) => {
@@ -399,9 +391,8 @@ export class ListingsService extends BaseService<ListingEntity> {
     const repo = manager.getRepository(ListingEntity);
     const propertyDto = plainToInstance(
       CreatePropertyDto,
-      listingSnapshot?.rawData as any,
+      (listingSnapshot?.rawData as any)?.property,
     );
-
     let property = await this.ensurePropertyExist({
       uniqueIdentifier: propertyDto.uniqueIdentifier,
     });

@@ -22,6 +22,7 @@ export class CreatePropertyDto {
   })
   uniqueIdentifier: string;
 
+  @IsOptional()
   slug: string;
 
   @IsString()
