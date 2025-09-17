@@ -5,10 +5,10 @@ import {
   TableForeignKey,
 } from 'typeorm';
 
-export class CreateListingSnapshotsTable1755828675043
+export class CreateUpdateListingsHistoriesTable1755828675043
   implements MigrationInterface
 {
-  private readonly tableName = 'listing_snapshots';
+  private readonly tableName = 'update_listing_histories';
   private readonly tableListings = 'listings';
   private readonly tableUsers = 'users';
 
@@ -31,18 +31,18 @@ export class CreateListingSnapshotsTable1755828675043
             unsigned: true,
           },
           {
-            name: 'raw_data',
+            name: 'updated_by',
+            type: 'int',
+            unsigned: true,
+          },
+          {
+            name: 'updated_data',
             type: 'json',
           },
           {
             name: 'created_at',
             type: 'timestamptz',
             default: 'CURRENT_TIMESTAMP',
-          },
-          {
-            name: 'created_by',
-            type: 'int',
-            unsigned: true,
           },
         ],
       }),
@@ -61,7 +61,7 @@ export class CreateListingSnapshotsTable1755828675043
     await queryRunner.createForeignKey(
       this.tableName,
       new TableForeignKey({
-        columnNames: ['created_by'],
+        columnNames: ['updated_by'],
         referencedColumnNames: ['id'],
         referencedTableName: this.tableUsers,
         onDelete: 'CASCADE',
