@@ -11,6 +11,8 @@ import { CreatePostDto } from './dto/create-post.dto';
 import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostEntity } from './entities/post.entity';
+import { MinioClientService } from '../minio-client/minio-client.service';
+import { PostCategoryEntity } from '../post-categories/entities/post-category.entity';
 
 @Injectable()
 export class PostsService {
@@ -18,6 +20,7 @@ export class PostsService {
     @InjectRepository(PostEntity)
     private readonly postRepository: Repository<PostEntity>,
     private readonly paginationService: PaginationService,
+    private readonly minioClientService: MinioClientService,
   ) {}
 
   private async ensureSlugIsUnique(slug: string, id?: number) {
@@ -28,19 +31,33 @@ export class PostsService {
     return count === 0;
   }
 
-  async create(input: CreatePostDto) {
-    if (!input.slug || input.slug.trim() === '') {
-      input.slug = StringUtil.generateSlug(input.title);
-    }
+  async create(input: CreatePostDto): Promise<PostEntity> {
+    input.slug = input.slug?.trim() || StringUtil.generateSlug(input.title);
+
     const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
 
     if (!isSlugUnique) {
       throw new ConflictException('Slug đã tồn tại');
     }
 
-    const post = this.postRepository.create(input);
-    // TODO: upload featured image
-    return this.postRepository.save(post);
+    let featuredImage: string | undefined;
+    const timestamp = Date.now();
+    if (input.featuredImage) {
+      const uploadedFile = await this.minioClientService.upload(
+        input.featuredImage,
+        `${timestamp}_${input.featuredImage.originalname}`,
+        `news/featured-images`,
+      );
+      featuredImage = uploadedFile.fileName;
+    }
+
+    const post = this.postRepository.create({
+      ...input,
+      featuredImage,
+      postCategory: { id: input.postCategoryId } as PostCategoryEntity,
+    });
+
+    return await this.postRepository.save(post);
   }
 
   paginate(filters: FiltersPostPaginateDto) {
@@ -93,9 +110,8 @@ export class PostsService {
   }
 
   async update(id: number, input: UpdatePostDto) {
-    if (!input.slug || input.slug.trim() === '') {
-      input.slug = StringUtil.generateSlug(input.title!);
-    }
+    input.slug = input.slug?.trim() || StringUtil.generateSlug(input.title!);
+
     const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
 
     if (!isSlugUnique) {
@@ -113,14 +129,32 @@ export class PostsService {
     post.keywords = input.keywords || '';
     post.status = input.status!;
     post.isFeatured = input.isFeatured || false;
-    // TODO: upload featured image
+    post.tags = input.tags || [];
+
+    if (input.featuredImage) {
+      const timestamp = Date.now();
+      if (post.featuredImage) {
+        await this.minioClientService.deleteFile(post.featuredImage);
+      }
+      const uploadedFile = await this.minioClientService.upload(
+        input.featuredImage,
+        `${timestamp}_${input.featuredImage.originalname}`,
+        `news/featured-images`,
+      );
+      post.featuredImage = uploadedFile.fileName;
+    }
 
     const updatedPost = await this.postRepository.save(post);
     return updatedPost;
   }
 
   async remove(id: number) {
+    const post = await this.findOne(id);
     const result = await this.postRepository.delete(id);
+
+    if (post.featuredImage) {
+      await this.minioClientService.deleteFile(post.featuredImage);
+    }
 
     if (result.affected === 0) {
       throw new NotFoundException('Không tìm thấy bài viết');

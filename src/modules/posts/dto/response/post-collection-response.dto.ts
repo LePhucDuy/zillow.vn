@@ -1,9 +1,10 @@
+import { BaseResponseDto } from '@/core/interfaces/base.dto';
 import { PostCategoryResponseDto } from '@/modules/post-categories/dto/response/post-category-response.dto';
 import { PostStatus } from '@/shared/enums/post-status';
 import { Exclude, Expose } from 'class-transformer';
 
 @Exclude()
-export class PostCollectionResponseDto {
+export class PostCollectionResponseDto extends BaseResponseDto {
   @Expose()
   id: number;
   @Expose()
@@ -14,6 +15,8 @@ export class PostCollectionResponseDto {
   excerpt: string;
   @Expose()
   featuredImage?: string;
+  @Expose()
+  featuredImageUrl?: string;
   @Expose()
   isFeatured: boolean;
   @Expose()
