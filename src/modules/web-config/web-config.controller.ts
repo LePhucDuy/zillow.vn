@@ -12,9 +12,7 @@ import { UserRole } from '@/shared/enums/user.enum';
   version: '1',
 })
 @ApiBearerAuth()
-@ApiTags('[ADMIN] Web Config')
-@UseGuards(JwtAuthGuard)
-@Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
+@ApiTags('Web Config')
 export class WebConfigController {
   constructor(private readonly webConfigService: WebConfigService) {}
 
@@ -22,14 +20,6 @@ export class WebConfigController {
   @Public()
   async getConfig(): Promise<WebConfigResponseDto> {
     const config = await this.webConfigService.getConfig();
-    return WebConfigResponseDto.fromEntity(config);
-  }
-
-  @Put()
-  async upsertConfig(
-    @Body() dto: UpsertWebConfigDto,
-  ): Promise<WebConfigResponseDto> {
-    const config = await this.webConfigService.upsertConfig(dto);
     return WebConfigResponseDto.fromEntity(config);
   }
 }
