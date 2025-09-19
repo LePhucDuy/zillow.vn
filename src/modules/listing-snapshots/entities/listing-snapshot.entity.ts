@@ -1,5 +1,6 @@
 import { ListingEntity } from '@/modules/listings/entities/listing.entity';
 import { UserEntity } from '@/modules/users/entities/user.entity';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -22,6 +23,12 @@ export class ListingSnapshotEntity {
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
+
+  @Column()
+  status: ListingStatus;
+
+  @Column({ name: 'rejected_reason' })
+  rejectedReason: string;
 
   @ManyToOne(() => ListingEntity, (listing) => listing.listingSnapshots, {
     onDelete: 'CASCADE',
