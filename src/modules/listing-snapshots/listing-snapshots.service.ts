@@ -2,8 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { ListingSnapshotEntity } from './entities/listing-snapshot.entity';
-import { CreateListingSnapshotDto } from './dto/request/create-listing-snapshot.dto';
 import { BaseService } from '../shared/service/base.service';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
 
 @Injectable()
 export class ListingSnapshotsService extends BaseService<ListingSnapshotEntity> {
@@ -35,6 +35,23 @@ export class ListingSnapshotsService extends BaseService<ListingSnapshotEntity> 
     return await repo.save(snapshot);
   }
 
+  async updateLatestStatusSnapshot(
+    listingId: number,
+    status: ListingStatus,
+    rejectedReason?: string,
+  ) {
+    const latestSnapshot = await this.findLatestSnapshots(listingId);
+    if (!latestSnapshot) throw new NotFoundException();
+
+    return this.listingSnapshotRepository.update(
+      { id: latestSnapshot.id },
+      {
+        status,
+        rejectedReason,
+      },
+    );
+  }
+
   async findAll(): Promise<ListingSnapshotEntity[]> {
     return this.listingSnapshotRepository.find({
       relations: ['listing', 'createdBy'],
@@ -42,9 +59,9 @@ export class ListingSnapshotsService extends BaseService<ListingSnapshotEntity> 
     });
   }
 
-  async findLatestSnapshotsByUser(userId: number, listingId: number) {
+  async findLatestSnapshots(listingId: number) {
     const snapshot = await this.listingSnapshotRepository.findOne({
-      where: { createdById: userId, listingId: listingId },
+      where: { listingId: listingId },
       order: { createdAt: 'DESC' },
     });
 

@@ -30,14 +30,9 @@ export class ListingSnapshotsController {
   create(@Body() createListingSnapshotDto: CreateListingSnapshotDto) {
     return this.listingSnapshotsService.create(createListingSnapshotDto);
   }
+
   @Get(':listingId')
-  findLatestSnapshotsByUser(
-    @CurrentUser() user: UserEntity,
-    @Param('listingId') listingId: number,
-  ) {
-    return this.listingSnapshotsService.findLatestSnapshotsByUser(
-      user.id,
-      listingId,
-    );
+  findLatestSnapshotsByUser(@Param('listingId') listingId: number) {
+    return this.listingSnapshotsService.findLatestSnapshots(listingId);
   }
 }
