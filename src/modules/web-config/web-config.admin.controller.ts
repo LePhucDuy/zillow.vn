@@ -8,7 +8,7 @@ import { Public, Roles } from '../shared/constant/meta-data';
 import { UserRole } from '@/shared/enums/user.enum';
 
 @Controller({
-  path: 'web-config',
+  path: 'admin/web-config',
   version: '1',
 })
 @ApiBearerAuth()
@@ -17,13 +17,6 @@ import { UserRole } from '@/shared/enums/user.enum';
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class WebConfigAdminController {
   constructor(private readonly webConfigService: WebConfigService) {}
-
-  @Get()
-  @Public()
-  async getConfig(): Promise<WebConfigResponseDto> {
-    const config = await this.webConfigService.getConfig();
-    return WebConfigResponseDto.fromEntity(config);
-  }
 
   @Put()
   async upsertConfig(
