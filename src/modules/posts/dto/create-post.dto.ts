@@ -1,22 +1,34 @@
 import { PostStatus } from '@/shared/enums/post-status';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsNotEmpty, IsOptional } from 'class-validator';
+import { IsArray, IsNotEmpty, IsOptional } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class CreatePostDto {
   @ApiProperty()
   @IsNotEmpty()
   title: string;
 
-  @ApiProperty({
-    required: false,
-  })
+  @ApiProperty({ required: false })
   @IsOptional()
-  slug: string;
+  slug?: string;
 
   @ApiProperty({
     required: false,
-    default: null,
+    type: [String],
   })
+  @IsOptional()
+  @IsArray()
+  @Transform(({ value }) => {
+    if (!value) return [];
+    try {
+      return JSON.parse(value);
+    } catch {
+      return [value];
+    }
+  })
+  tags: string[];
+
+  @ApiProperty({ required: false, default: null })
   @IsOptional()
   postCategoryId?: number;
 
@@ -28,30 +40,24 @@ export class CreatePostDto {
   @IsNotEmpty()
   content: string;
 
-  @ApiProperty({
-    required: false,
-    default: null,
-  })
+  @ApiProperty({ required: false, default: null })
   @IsOptional()
-  keywords: string;
+  keywords?: string;
 
   @ApiProperty({
+    type: 'string',
+    format: 'binary',
     required: false,
-    default: null,
   })
   @IsOptional()
-  featuredImage?: string;
+  featuredImage?: Express.Multer.File;
 
-  @ApiProperty({
-    default: false,
-  })
+  @ApiProperty({ default: false })
   @IsOptional()
-  @IsBoolean()
+  @Transform(({ value }) => value === 'true' || value === true)
   isFeatured: boolean;
 
-  @ApiProperty({
-    enum: PostStatus,
-  })
+  @ApiProperty({ enum: PostStatus })
   @IsNotEmpty()
   status: PostStatus;
 }

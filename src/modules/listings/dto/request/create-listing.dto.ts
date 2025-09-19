@@ -105,9 +105,6 @@ export class CreateListingDto {
     return value;
   })
   propertyOwner?: CreatePropertyOwnerDto;
-
-  @IsOptional()
-  propertyData?: Record<string, any> | null = {};
 }
 export class CreateListingWithFilesDto extends CreateListingDto {
   @ApiProperty({

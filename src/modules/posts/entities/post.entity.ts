@@ -1,5 +1,6 @@
 import { PostCategoryEntity } from '@/modules/post-categories/entities/post-category.entity';
 import { PostStatus } from '@/shared/enums/post-status';
+import { Expose } from 'class-transformer';
 import {
   Column,
   CreateDateColumn,
@@ -44,6 +45,9 @@ export class PostEntity {
   @Column()
   keywords?: string;
 
+  @Column('text', { array: true, nullable: true })
+  tags: string[];
+
   @Column({
     name: 'view_count',
     type: 'int',
@@ -53,8 +57,17 @@ export class PostEntity {
 
   @Column({
     name: 'featured_image',
+    unique: true,
   })
   featuredImage?: string;
+
+  @Expose()
+  get featuredImageUrl() {
+    if (this.featuredImage) {
+      return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.featuredImage}`;
+    }
+    return null;
+  }
 
   @Column({
     name: 'is_featured',

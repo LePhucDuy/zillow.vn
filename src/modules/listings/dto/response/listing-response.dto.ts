@@ -21,9 +21,9 @@ import {
 } from '@/modules/properties/dto/response/properties-response.dto';
 import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
 import {
-  IUpdateListingHistoryResponseDto,
-  UpdateListingHistoryResponseDto,
-} from '@/modules/update-listing-histories/dto/response/update-listing-histories-response.dto';
+  IListingSnapshotResponseDto,
+  ListingSnapshotResponseDto,
+} from '@/modules/listing-snapshots/dto/response/listing-snapshot-response.dto';
 import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
 import {
   UserBasicDetailResponseDto,
@@ -55,7 +55,7 @@ export interface IListingResponseDto {
   property?: IPropertyResponseDto;
   medias?: IListingMediaResponseDto[];
   documents?: IListingDocumentResponseDto[];
-  updateHistories?: IUpdateListingHistoryResponseDto[];
+  updateHistories?: IListingSnapshotResponseDto[];
 }
 
 export class ListingResponseDto
@@ -93,8 +93,8 @@ export class ListingResponseDto
   @Type(() => ListingDocumentResponseDto)
   documents?: IListingDocumentResponseDto[];
 
-  @Type(() => UpdateListingHistoryResponseDto)
-  updateHistories?: IUpdateListingHistoryResponseDto[];
+  @Type(() => ListingSnapshotResponseDto)
+  updateHistories?: IListingSnapshotResponseDto[];
 }
 
 @Exclude()
