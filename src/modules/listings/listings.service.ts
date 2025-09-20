@@ -89,7 +89,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         ...listingData,
         user: { id: user.id },
         property: createListingDto.property,
-        listingCategory: { id: createListingDto.listingCategory },
+        listingCategory: { id: createListingDto.listingCategoryId },
         status: ListingStatus.PENDING,
       });
 
@@ -272,6 +272,9 @@ export class ListingsService extends BaseService<ListingEntity> {
     id: number,
     dto: UpdateListingDto,
     user: UserEntity,
+    files: Array<Express.Multer.File>,
+    authorizationDocument?: Express.Multer.File,
+    legalDocument?: Express.Multer.File,
     rawListingData?: any,
   ) {
     return this.executeWithTransaction(async (manager) => {
@@ -287,6 +290,51 @@ export class ListingsService extends BaseService<ListingEntity> {
       repo.merge(listing, dto);
 
       listing = await repo.save(listing);
+
+      const uploadedFiles = await this.listingMediaFilesService.uploadFile(
+        files,
+        listing,
+      );
+
+      await this.listingMediaService.createAfterUploadedFiles(
+        listing,
+        uploadedFiles,
+        manager,
+      );
+
+      if (authorizationDocument) {
+        const docFile =
+          await this.listingDocumentFilesService.uploadDocumentFile(
+            authorizationDocument,
+            listing.id,
+            ListingDocumentType.AUTHORIZATION,
+          );
+        await this.listingDocumentsService.create(
+          {
+            listingId: listing.id,
+            fileType: ListingDocumentType.AUTHORIZATION,
+            fileName: docFile.fileName,
+          },
+          manager,
+        );
+      }
+
+      if (legalDocument) {
+        const docFile =
+          await this.listingDocumentFilesService.uploadDocumentFile(
+            legalDocument,
+            listing.id,
+            ListingDocumentType.LEGAL,
+          );
+        await this.listingDocumentsService.create(
+          {
+            listingId: listing.id,
+            fileType: ListingDocumentType.LEGAL,
+            fileName: docFile.fileName,
+          },
+          manager,
+        );
+      }
 
       return listing;
     }).then((listing) => {
@@ -307,7 +355,13 @@ export class ListingsService extends BaseService<ListingEntity> {
   async findOneById(id: number): Promise<ListingEntity | null> {
     const entity = await this.findOne({
       where: { id },
-      relations: ['user', 'property', 'medias', 'property.owners'],
+      relations: [
+        'user',
+        'property',
+        'medias',
+        'property.owners',
+        'listingCategory',
+      ],
     });
     return entity;
   }

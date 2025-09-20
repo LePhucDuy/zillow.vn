@@ -47,14 +47,14 @@ export class ListingsAdminController {
     };
   }
 
-  @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateListingDto: UpdateListingDto,
-    @CurrentUser() user: UserEntity,
-  ) {
-    return this.listingsService.update(+id, updateListingDto, user);
-  }
+  // @Patch(':id')
+  // update(
+  //   @Param('id') id: string,
+  //   @Body() updateListingDto: UpdateListingDto,
+  //   @CurrentUser() user: UserEntity,
+  // ) {
+  //   return this.listingsService.update(+id, updateListingDto, user);
+  // }
 
   @Patch(':id/mark-approved')
   approve(@Param('id') id: number) {

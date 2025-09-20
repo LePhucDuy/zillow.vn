@@ -21,7 +21,7 @@ export class CreateListingDto {
     default: 1,
   })
   @Type(() => Number)
-  listingCategory: number;
+  listingCategoryId: number;
 
   @IsEnum(ListerType)
   @ApiProperty({
