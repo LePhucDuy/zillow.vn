@@ -41,6 +41,12 @@ export class PropertyEntity {
   @Column()
   address: string;
 
+  @Column({ name: 'province_code' })
+  provinceCode: string;
+
+  @Column({ name: 'ward_code' })
+  wardCode: string;
+
   @ManyToOne(() => ProvinceEntity, { eager: true })
   @JoinColumn({ name: 'province_code' })
   province: ProvinceEntity;
