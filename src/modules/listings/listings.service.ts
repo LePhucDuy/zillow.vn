@@ -33,8 +33,9 @@ import { ListingsRemovedEvent } from './events/listings-removed.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
 import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
 import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
-import { toListingSnapshotJson } from './helpers/listing.mapper';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
+import { ListingsUpdatedEvent } from './events/listings-updated.event';
+import { ListingStatusEvent } from './events/listings-status.event';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -88,7 +89,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         ...listingData,
         user: { id: user.id },
         property: createListingDto.property,
-        listingCategory: { id: createListingDto.listingCategory },
+        listingCategory: { id: createListingDto.listingCategoryId },
         status: ListingStatus.PENDING,
       });
 
@@ -136,26 +137,16 @@ export class ListingsService extends BaseService<ListingEntity> {
           manager,
         );
       }
-
-      await this.listingSnapshotsService.create(
-        {
-          listingId: listing.id,
-          createdById: user.id,
-          rawData: {
-            ...(rawListingData ?? createListingDto),
-            createdAt: new Date().toISOString(),
-            updatedAt: '',
-          },
-        },
-        manager,
-      );
-
       return listing;
     }).then((listing) => {
       // TODO: for notification system in future
       this.eventEmitter.emit(
         ListingsRegisteredEvent.name,
-        new ListingsRegisteredEvent(listing.id),
+        new ListingsRegisteredEvent(
+          listing.id,
+          user.id,
+          rawListingData ?? createListingDto,
+        ),
       );
       return listing;
     });
@@ -281,6 +272,9 @@ export class ListingsService extends BaseService<ListingEntity> {
     id: number,
     dto: UpdateListingDto,
     user: UserEntity,
+    files: Array<Express.Multer.File>,
+    authorizationDocument?: Express.Multer.File,
+    legalDocument?: Express.Multer.File,
     rawListingData?: any,
   ) {
     return this.executeWithTransaction(async (manager) => {
@@ -297,19 +291,63 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       listing = await repo.save(listing);
 
-      await this.listingSnapshotsService.create(
-        {
-          listingId: id,
-          createdById: user.id,
-          rawData: {
-            ...(rawListingData ?? dto),
-            createAt: listing.createdAt,
-            updatedAt: new Date().toISOString(),
-          },
-        },
+      const uploadedFiles = await this.listingMediaFilesService.uploadFile(
+        files,
+        listing,
+      );
+
+      await this.listingMediaService.createAfterUploadedFiles(
+        listing,
+        uploadedFiles,
         manager,
       );
 
+      if (authorizationDocument) {
+        const docFile =
+          await this.listingDocumentFilesService.uploadDocumentFile(
+            authorizationDocument,
+            listing.id,
+            ListingDocumentType.AUTHORIZATION,
+          );
+        await this.listingDocumentsService.create(
+          {
+            listingId: listing.id,
+            fileType: ListingDocumentType.AUTHORIZATION,
+            fileName: docFile.fileName,
+          },
+          manager,
+        );
+      }
+
+      if (legalDocument) {
+        const docFile =
+          await this.listingDocumentFilesService.uploadDocumentFile(
+            legalDocument,
+            listing.id,
+            ListingDocumentType.LEGAL,
+          );
+        await this.listingDocumentsService.create(
+          {
+            listingId: listing.id,
+            fileType: ListingDocumentType.LEGAL,
+            fileName: docFile.fileName,
+          },
+          manager,
+        );
+      }
+
+      return listing;
+    }).then((listing) => {
+      // TODO: for notification system in future
+      this.eventEmitter.emit(
+        ListingsUpdatedEvent.name,
+        new ListingsUpdatedEvent(
+          listing.id,
+          user.id,
+          rawListingData ?? dto,
+          listing.createdAt,
+        ),
+      );
       return listing;
     });
   }
@@ -317,7 +355,13 @@ export class ListingsService extends BaseService<ListingEntity> {
   async findOneById(id: number): Promise<ListingEntity | null> {
     const entity = await this.findOne({
       where: { id },
-      relations: ['user', 'property', 'medias', 'property.owners'],
+      relations: [
+        'user',
+        'property',
+        'medias',
+        'property.owners',
+        'listingCategory',
+      ],
     });
     return entity;
   }
@@ -367,9 +411,9 @@ export class ListingsService extends BaseService<ListingEntity> {
 
     return this.executeWithTransaction(async (manager) => {
       if (status === ListingStatus.APPROVED) {
-        return this.markAsApproved(manager, snapshot);
+        return this.markAsApproved(snapshot);
       } else if (status === ListingStatus.REJECTED) {
-        return this.markAsRejected(manager, listing, rejectedReason || '');
+        return this.markAsRejected(listing, rejectedReason || '');
       } else {
         listing.status = status;
         return manager.getRepository(ListingEntity).save(listing);
@@ -385,37 +429,49 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   async markAsApproved(
-    manager: EntityManager,
     listingSnapshot: ListingSnapshotEntity,
   ): Promise<ListingEntity> {
-    const repo = manager.getRepository(ListingEntity);
-    const propertyDto = plainToInstance(
-      CreatePropertyDto,
-      (listingSnapshot?.rawData as any)?.property,
-    );
-    let property = await this.ensurePropertyExist({
-      uniqueIdentifier: propertyDto.uniqueIdentifier,
-    });
-
-    if (!property) {
-      property = await this.propertiesService.create({
-        ...propertyDto,
+    return this.executeWithTransaction(async (manager) => {
+      const repo = manager.getRepository(ListingEntity);
+      const propertyDto = plainToInstance(
+        CreatePropertyDto,
+        (listingSnapshot?.rawData as any)?.property,
+      );
+      let property = await this.ensurePropertyExist({
+        uniqueIdentifier: propertyDto.uniqueIdentifier,
       });
-    } else {
-      property = await this.propertiesService.update(property.id, {
-        ...propertyDto,
+
+      if (!property) {
+        property = await this.propertiesService.create({
+          ...propertyDto,
+        });
+      } else {
+        property = await this.propertiesService.update(property.id, {
+          ...propertyDto,
+        });
+      }
+
+      const isFirstListing = await this.isFirstListingForProperty(property.id);
+      await this.disabledListingFeaturedByPropertyId(property.id);
+
+      return repo.save({
+        id: listingSnapshot.listingId,
+        status: ListingStatus.APPROVED,
+        property: { id: property.id },
+        isFeatured: true,
+        isFirstListing,
       });
-    }
-
-    const isFirstListing = await this.isFirstListingForProperty(property.id);
-    await this.disabledListingFeaturedByPropertyId(property.id);
-
-    return repo.save({
-      id: listingSnapshot.listingId,
-      status: ListingStatus.APPROVED,
-      property: { id: property.id },
-      isFeatured: true,
-      isFirstListing,
+    }).then((listing) => {
+      // TODO: for notification system in future
+      this.eventEmitter.emit(
+        ListingStatusEvent.name,
+        new ListingStatusEvent(
+          listingSnapshot.listingId,
+          ListingStatus.APPROVED,
+          '',
+        ),
+      );
+      return listing;
     });
   }
 
@@ -427,15 +483,23 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   async markAsRejected(
-    manager: EntityManager,
     listing: ListingEntity,
     reason: string,
   ): Promise<ListingEntity> {
-    const repo = manager.getRepository(ListingEntity);
-    return repo.save({
-      id: listing.id,
-      status: ListingStatus.REJECTED,
-      rejectedReason: reason,
+    return this.executeWithTransaction(async (manager) => {
+      const repo = manager.getRepository(ListingEntity);
+      return repo.save({
+        id: listing.id,
+        status: ListingStatus.REJECTED,
+        rejectedReason: reason,
+      });
+    }).then((listing) => {
+      // TODO: for notification system in future
+      this.eventEmitter.emit(
+        ListingStatusEvent.name,
+        new ListingStatusEvent(listing.id, ListingStatus.REJECTED, reason),
+      );
+      return listing;
     });
   }
 

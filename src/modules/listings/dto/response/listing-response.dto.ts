@@ -177,6 +177,9 @@ export class ListingDetailResponseDto
   createdAt?: Date;
 
   @Expose()
+  description?: string;
+
+  @Expose()
   @Type(() => UserBasicDetailResponseDto)
   user?: IUserResponseDto;
 

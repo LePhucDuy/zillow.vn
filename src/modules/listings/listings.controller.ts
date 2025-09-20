@@ -32,7 +32,10 @@ import {
   ListingPaginateUserDto,
   ListingPaginateWithUserId,
 } from './dto/request/listing-paginate.dto';
-import { UpdateListingDto } from './dto/request/update-listing.dto';
+import {
+  UpdateListingDto,
+  UpdateListingWithFilesDto,
+} from './dto/request/update-listing.dto';
 import {
   ListingDetailResponseDto,
   ListingListResponseDto,
@@ -141,12 +144,28 @@ export class ListingsController {
   }
 
   @Patch(':id')
-  update(
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    type: UpdateListingWithFilesDto,
+  })
+  @UseInterceptors(AnyFilesInterceptor())
+  async update(
     @Param('id') id: string,
     @Body() updateListingDto: UpdateListingDto,
     @CurrentUser() user: UserEntity,
     @Req() req: Request,
+    @UploadedFiles() files: Array<Express.Multer.File>,
   ) {
+    // Extract specific files by fieldname
+    const authorizationDocument = files?.find(
+      (f) => f.fieldname === 'authorizationDocument',
+    );
+    const legalDocument = files?.find((f) => f.fieldname === 'legalDocument');
+    const otherFiles = files?.filter(
+      (f) =>
+        f.fieldname !== 'authorizationDocument' &&
+        f.fieldname !== 'legalDocument',
+    );
     let rawListingData: any;
     try {
       rawListingData = req.body.listing
@@ -159,6 +178,9 @@ export class ListingsController {
       +id,
       updateListingDto,
       user,
+      otherFiles,
+      authorizationDocument,
+      legalDocument,
       rawListingData,
     );
   }

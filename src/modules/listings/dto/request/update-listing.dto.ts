@@ -1,67 +1,118 @@
-import { UpdatePropertyDto } from '@/modules/properties/dto/request/update-property.dto';
-import { UpdatePropertyOwnerDto } from '@/modules/property-owners/dto/request/update-property-owner.dto';
-import { ListerType } from '@/shared/enums/lister-type.enum';
-import { ListingType } from '@/shared/enums/listing-type.enum';
-import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type, Transform } from 'class-transformer';
 import {
   IsArray,
   IsDateString,
   IsEnum,
   IsNumber,
   IsOptional,
-  IsString,
 } from 'class-validator';
+import { CreatePropertyDto } from '@/modules/properties/dto/request/create-property.dto';
+import { CreatePropertyOwnerDto } from '@/modules/property-owners/dto/request/create-property-owner.dto';
+import { ListerType } from '@/shared/enums/lister-type.enum';
+import { ListingType } from '@/shared/enums/listing-type.enum';
+import { PriceUnit } from '@/shared/enums/price-unit.enun';
 
 export class UpdateListingDto {
-  @ApiProperty()
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
+  @ApiPropertyOptional()
   listingCategoryId?: number;
 
-  @ApiProperty()
   @IsOptional()
   @IsEnum(ListerType)
+  @ApiPropertyOptional({ enum: ListerType })
   listerType?: ListerType;
 
-  @ApiProperty()
   @IsOptional()
   @IsNumber()
+  @Type(() => Number)
+  @ApiPropertyOptional()
   price?: number;
 
-  @ApiProperty()
   @IsOptional()
-  @IsString()
-  priceUnit?: string;
+  @IsEnum(PriceUnit)
+  @ApiPropertyOptional({ enum: PriceUnit })
+  priceUnit?: PriceUnit;
 
-  @ApiProperty()
   @IsOptional()
-  @IsString()
+  @ApiPropertyOptional()
   description?: string;
 
-  @ApiProperty()
   @IsOptional()
   @IsArray()
-  @IsString({ each: true })
+  @ApiPropertyOptional({ type: [String] })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map((v) => v.trim());
+    }
+    return value;
+  })
   tags?: string[];
 
-  @ApiProperty()
   @IsOptional()
   @IsEnum(ListingType)
+  @ApiPropertyOptional({ enum: ListingType })
   listingType?: ListingType;
 
-  @ApiProperty()
   @IsOptional()
   @IsDateString()
+  @ApiPropertyOptional()
   expireAt?: Date;
 
-  @ApiProperty()
   @IsOptional()
-  @Type(() => UpdateListingDto)
-  property?: UpdatePropertyDto;
+  @Type(() => CreatePropertyDto)
+  @ApiPropertyOptional({ type: () => CreatePropertyDto })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  })
+  property?: CreatePropertyDto;
 
-  @ApiProperty()
   @IsOptional()
-  @Type(() => UpdatePropertyOwnerDto)
-  owner?: UpdatePropertyOwnerDto;
+  @Type(() => CreatePropertyOwnerDto)
+  @ApiPropertyOptional({ type: () => CreatePropertyOwnerDto })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  })
+  propertyOwner?: CreatePropertyOwnerDto;
+}
+export class UpdateListingWithFilesDto extends UpdateListingDto {
+  @ApiProperty({
+    type: 'array',
+    name: 'files',
+    items: { type: 'string', format: 'binary' },
+    required: false,
+  })
+  files?: any[];
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+    description: 'Authorization document file',
+  })
+  authorizationDocument?: any;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    required: false,
+    description: 'Legal document file',
+  })
+  legalDocument?: any;
 }

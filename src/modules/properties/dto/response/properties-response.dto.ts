@@ -23,7 +23,9 @@ export interface IPropertyResponseDto {
   description?: string;
   area?: number;
   address?: string;
+  provinceCode?: string;
   province?: IProvinceResponseDto;
+  wardCode?: string;
   ward?: IWardResponseDto;
   location?: LocationResponseDto;
   direction?: PropertyDirection;
@@ -185,12 +187,10 @@ export class PropertyDetailResponseDto
   status?: PropertyStatus;
 
   @Expose()
-  @Type(() => ProvinceResponseDto)
-  province?: IProvinceResponseDto;
+  provinceCode?: string | undefined;
 
   @Expose()
-  @Type(() => WardResponseDto)
-  ward?: IWardResponseDto;
+  wardCode?: string | undefined;
 
   @Expose()
   @Type(() => PropertyOwnerResponseDto)
