@@ -6,7 +6,6 @@ import {
   CreateDateColumn,
   JoinColumn,
 } from 'typeorm';
-import { UserEntity } from '@/modules/users/entities/user.entity';
 import { PropertyEntity } from '@/modules/properties/entities/property.entity';
 
 @Entity('property_owners')

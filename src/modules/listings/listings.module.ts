@@ -8,6 +8,7 @@ import { ListingsController } from './listings.controller';
 import { ListingsService } from './listings.service';
 import { ListingMediaModule } from '../listing-media/listing-media.module';
 import { ListingSnapshotsModule } from '../listing-snapshots/listing-snapshots.module';
+import { PropertyOwnersModule } from '../property-owners/property-owners.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { ListingSnapshotsModule } from '../listing-snapshots/listing-snapshots.m
     forwardRef(() => ListingMediaModule),
     forwardRef(() => ListingDocumentsModule),
     ListingSnapshotsModule,
+    PropertyOwnersModule,
   ],
   controllers: [ListingsController, ListingsAdminController],
   providers: [ListingsService],

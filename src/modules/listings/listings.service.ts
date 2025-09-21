@@ -36,6 +36,7 @@ import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-sna
 import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { ListingStatusEvent } from './events/listings-status.event';
+import { PropertyOwnersService } from '../property-owners/property-owners.service';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -51,6 +52,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     private readonly eventEmitter: EventEmitter2,
     private readonly paginateService: PaginationService,
     private readonly listingSnapshotsService: ListingSnapshotsService,
+    private readonly propertyOwnersService: PropertyOwnersService,
   ) {
     super(listingRepository);
   }

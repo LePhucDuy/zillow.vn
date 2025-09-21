@@ -29,6 +29,17 @@ export class PropertyOwnersController {
     return this.propertyOwnersService.findOne({ where: { id } });
   }
 
+  @Get(':cccd/:fullName')
+  async findOwnerByInfo(
+    @Param('cccd') cccd: string,
+    @Param('fullName') fullName: string,
+  ) {
+    return this.propertyOwnersService.findByNationalIdAndNameOrFail(
+      cccd,
+      fullName,
+    );
+  }
+
   @Patch(':id')
   update(
     @Param('id') id: string,
