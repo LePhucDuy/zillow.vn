@@ -110,7 +110,7 @@ export class CreatePropertiesTable1755657289689 implements MigrationInterface {
             name: 'status',
             type: 'varchar',
             length: '24',
-            default: "'Pending'",
+            default: "'pending'",
           },
           {
             name: 'created_at',
