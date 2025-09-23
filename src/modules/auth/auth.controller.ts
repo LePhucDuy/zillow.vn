@@ -117,4 +117,16 @@ export class AuthController {
   getProfile(@CurrentUser() user: AuthEntity): UserResponseDto {
     return user;
   }
+
+  @Post('reset-password')
+  @Public()
+  @ApiOperation({ summary: 'Reset user password' })
+  @ApiBody({
+    type: Object,
+    description: 'User phone number',
+    examples: { example: { value: { phone: '0123456789' } } },
+  })
+  async resetPassword(@Body() body: { phone: string }) {
+    return this.authService.resetPassword(body.phone);
+  }
 }

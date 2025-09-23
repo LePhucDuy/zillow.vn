@@ -1,7 +1,7 @@
 import { PasswordUtil } from '@/core/utils/password.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { UserEntity } from './entities/user.entity';
 
 @Injectable()
@@ -20,15 +20,18 @@ export class UserPasswordService {
     return PasswordUtil.compare(password, user.password);
   }
 
-  async updatePassword(id: number, password: string) {
-    const user = await this.userRepository.findOne({ where: { id } });
+  async updatePassword(id: number, password: string, manager?: EntityManager) {
+    const repo = manager
+      ? manager.getRepository(UserEntity)
+      : this.userRepository;
+    const user = await repo.findOne({ where: { id } });
 
     if (!user) {
       throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
     }
 
     user.password = await PasswordUtil.hash(password);
-    await this.userRepository.save(user);
+    await repo.save(user);
 
     return user;
   }
