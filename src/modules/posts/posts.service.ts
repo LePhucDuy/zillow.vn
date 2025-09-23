@@ -33,7 +33,9 @@ export class PostsService {
   }
 
   async create(input: CreatePostDto): Promise<PostEntity> {
-    input.slug = input.slug?.trim() || StringUtil.generateSlug(input.title);
+    input.slug = input.slug?.trim()
+      ? StringUtil.generateSlug(input.slug)
+      : StringUtil.generateSlug(input.title);
 
     const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
 
@@ -140,7 +142,9 @@ export class PostsService {
   }
 
   async update(id: number, input: UpdatePostDto) {
-    input.slug = input.slug?.trim() || StringUtil.generateSlug(input.title!);
+    input.slug = input.slug?.trim()
+      ? StringUtil.generateSlug(input.slug)
+      : StringUtil.generateSlug(input.title!);
 
     const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
 

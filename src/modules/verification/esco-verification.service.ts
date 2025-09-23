@@ -1,3 +1,5 @@
+import { Gender } from '@/shared/enums/gender.enum';
+import { Status } from '@/shared/enums/status.enum';
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -6,17 +8,12 @@ import { parse } from 'date-fns';
 import FormData from 'form-data';
 import { catchError, firstValueFrom } from 'rxjs';
 import { DataSource, Not } from 'typeorm';
+import { BrokersService } from '../brokers/brokers.service';
+import { UpdateUserDto } from '../users/dto/request/update-user.dto';
+import { UserEntity } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
 import { OcrIdResponseDto } from './dto/response/ocr-id-response.dto';
 import { getOcrIdErrorMessage } from './ocr-error-code';
-import { BrokersService } from '../brokers/brokers.service';
-import { UsersService } from '../users/users.service';
-import { Status } from '@/shared/enums/status.enum';
-import { UserEntity } from '../users/entities/user.entity';
-import { UpdateUserDto } from '../users/dto/request/update-user.dto';
-import { BrokerEntity } from '../brokers/entities/broker.entity';
-import { UpdateBrokerDto } from '../brokers/dto/request/update-broker.dto';
-import { BrokerType } from '@/shared/enums/broker-type.enum';
-import { Gender } from '@/shared/enums/gender.enum';
 
 @Injectable()
 export class EscoVerificationService {
@@ -187,7 +184,9 @@ export class EscoVerificationService {
     const ocrData = responseData.data.data;
 
     if (responseData.error == 1) {
-      throw new BadRequestException('Không thể xác thực');
+      throw new BadRequestException(
+        responseData.error_text || 'Không thể xác thực',
+      );
     }
 
     const isCitizenIdExists = await this.usersService.ensureCitizenIdIsUnique(
