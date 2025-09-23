@@ -4,11 +4,12 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { FavoriteEntity } from './entities/favorite.entity';
 import { UserEntity } from '../users/entities/user.entity';
 import { CreateFavoriteDto } from './dto/request/create-favorite.dto';
 import { PropertiesService } from '../properties/properties.service';
+import { ListingsService } from '../listings/listings.service';
 
 @Injectable()
 export class FavoritesService {
@@ -17,7 +18,9 @@ export class FavoritesService {
     private readonly favoriteRepo: Repository<FavoriteEntity>,
 
     private readonly propertyService: PropertiesService,
-  ) {}
+
+    private readonly listingService: ListingsService,
+  ) { }
 
   async addToFavorites(
     user: UserEntity,
@@ -48,11 +51,36 @@ export class FavoritesService {
     await this.favoriteRepo.remove(fav);
   }
 
-  async listFavorites(user: UserEntity): Promise<FavoriteEntity[]> {
-    return this.favoriteRepo.find({
+
+  async listFavorites(user: UserEntity): Promise<any[]> {
+    const favoriteProperties = await this.favoriteRepo.find({
       where: { user: { id: user.id } },
       relations: ['property'],
       order: { createdAt: 'DESC' },
     });
+
+    const combinedData = await Promise.all(
+      favoriteProperties.map(async (fav) => {
+        const slug = fav.property.slug;
+
+        const allListingsForProperty = await this.listingService.findListingsBySlug(slug);
+        allListingsForProperty.sort((a, b) => {
+          if (a.isFeatured && !b.isFeatured) return -1;
+          if (!a.isFeatured && b.isFeatured) return 1;
+          return b.createdAt.getTime() - a.createdAt.getTime();
+        });
+
+        const featuredOrLatestListing = allListingsForProperty[0];
+
+        return {
+          ...fav,
+          property: {
+            ...fav.property,
+            listing: featuredOrLatestListing ? featuredOrLatestListing : null,
+          },
+        };
+      }),
+    );
+    return combinedData;
   }
 }
