@@ -167,11 +167,17 @@ export class ListingDetailResponseDto
   listingType?: ListingType;
 
   @Expose()
+  listerType?: ListerType | undefined;
+
+  @Expose()
   @Type(() => ListingCategoryResponseDto)
   listingCategory?: IListingCategoryResponseDto;
 
   @Expose()
   isFeatured?: boolean;
+
+  @Expose()
+  expireAt?: Date;
 
   @Expose()
   createdAt?: Date;

@@ -4,6 +4,7 @@ import { EntityManager, Repository } from 'typeorm';
 import { ListingSnapshotEntity } from './entities/listing-snapshot.entity';
 import { BaseService } from '../shared/service/base.service';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { da } from 'date-fns/locale';
 
 @Injectable()
 export class ListingSnapshotsService extends BaseService<ListingSnapshotEntity> {
@@ -19,6 +20,7 @@ export class ListingSnapshotsService extends BaseService<ListingSnapshotEntity> 
       listingId: number;
       createdById: number;
       rawData: any;
+      status?: string;
     },
     manager?: EntityManager,
   ) {
@@ -30,6 +32,7 @@ export class ListingSnapshotsService extends BaseService<ListingSnapshotEntity> 
       listingId: data.listingId,
       createdById: data.createdById,
       rawData: data.rawData ?? {},
+      status: data.status,
     });
 
     return await repo.save(snapshot);

@@ -1,4 +1,5 @@
 import { PasswordUtil } from '@/core/utils/password.util';
+import { Status } from '@/shared/enums/status.enum';
 import {
   ConflictException,
   Injectable,
@@ -13,7 +14,6 @@ import { PaginationService } from '../shared/service/pagination.service';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserEntity } from './entities/user.entity';
-import { Status } from '@/shared/enums/status.enum';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
@@ -90,8 +90,37 @@ export class UsersService extends BaseService<UserEntity> {
         updatedUser.avatar = uploadedFile.fileName;
       }
 
-      await repo.save(updatedUser);
-      return updatedUser;
+      await repo.save(user);
+      return user;
+    });
+  }
+  async updateAvatar(
+    id: number,
+    input: Express.Multer.File,
+  ): Promise<UserEntity> {
+    const user = await this.userRepository.findOne({ where: { id } });
+
+    if (!user) {
+      throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
+    }
+
+    return this.dataSource.manager.transaction(async (entityManager) => {
+      const avatar = input;
+      const repo = entityManager.getRepository(UserEntity);
+
+      if (avatar) {
+        await this.minioClientService.deleteFile(user.avatar);
+        const uploadedFile = await this.minioClientService.upload(
+          avatar,
+          avatar.originalname,
+          `avatars/${id}`,
+        );
+        user.avatar = uploadedFile.fileName;
+      }
+
+      console.log('input', user);
+
+      return await repo.save(user);
     });
   }
 

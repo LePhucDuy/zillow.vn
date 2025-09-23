@@ -4,9 +4,11 @@ import {
   Get,
   NotFoundException,
   Param,
+  ParseArrayPipe,
+  ParseIntPipe,
   Query,
 } from '@nestjs/common';
-import { ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Public } from '../shared/constant/meta-data';
 import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
 import { PostEntity } from './entities/post.entity';
@@ -29,6 +31,33 @@ export class PostsController {
     });
   }
 
+  @Get(':id/related')
+  @ApiParam({
+    name: 'id',
+    description: 'ID of the post to find related posts for',
+    type: String,
+  })
+  @ApiQuery({
+    name: 'tags',
+    description: 'List of tags to filter posts by',
+    type: [String],
+    required: false,
+  })
+  async findRelated(
+    @Param('id', ParseIntPipe) id: number,
+    @Query(
+      'tags',
+      new ParseArrayPipe({ items: String, separator: ',', optional: true }),
+    )
+    tags: string[] = [],
+  ) {
+    return this.postsService.findByTags({
+      id,
+      tags,
+      status: PostStatus.PUBLISHED,
+    });
+  }
+
   @Get(':id')
   @ApiParam({
     name: 'id',
@@ -47,6 +76,8 @@ export class PostsController {
     if (!post || post.status !== PostStatus.PUBLISHED) {
       throw new NotFoundException();
     }
+
+    this.postsService.incrementViewCount(post.id);
 
     return post;
   }
