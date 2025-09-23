@@ -1,15 +1,15 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
-  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
-import { FavoriteEntity } from './entities/favorite.entity';
+import { Repository } from 'typeorm';
+import { ListingsService } from '../listings/listings.service';
+import { PropertiesService } from '../properties/properties.service';
 import { UserEntity } from '../users/entities/user.entity';
 import { CreateFavoriteDto } from './dto/request/create-favorite.dto';
-import { PropertiesService } from '../properties/properties.service';
-import { ListingsService } from '../listings/listings.service';
+import { FavoriteEntity } from './entities/favorite.entity';
 
 @Injectable()
 export class FavoritesService {
