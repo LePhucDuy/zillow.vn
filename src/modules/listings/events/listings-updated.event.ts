@@ -5,5 +5,6 @@ export class ListingsUpdatedEvent {
     public readonly userId: number,
     public readonly rawData: any,
     public readonly createdAt: Date,
+    public readonly status: string,
   ) {}
 }

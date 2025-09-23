@@ -1,6 +1,10 @@
 import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -37,6 +41,7 @@ import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { ListingStatusEvent } from './events/listings-status.event';
 import { PropertyOwnersService } from '../property-owners/property-owners.service';
+import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -348,6 +353,7 @@ export class ListingsService extends BaseService<ListingEntity> {
           user.id,
           rawListingData ?? dto,
           listing.createdAt,
+          listing.status,
         ),
       );
       return listing;
@@ -406,9 +412,9 @@ export class ListingsService extends BaseService<ListingEntity> {
     });
     if (!listing) throw new NotFoundException();
 
-    const snapshot = await this.listingSnapshotsService.findOne({
-      where: { listingId: id },
-    });
+    const snapshot = await this.listingSnapshotsService.findLatestSnapshots(
+      listing.id,
+    );
     if (!snapshot) throw new NotFoundException();
 
     return this.executeWithTransaction(async (manager) => {
@@ -434,14 +440,22 @@ export class ListingsService extends BaseService<ListingEntity> {
     listingSnapshot: ListingSnapshotEntity,
   ): Promise<ListingEntity> {
     return this.executeWithTransaction(async (manager) => {
-      const repo = manager.getRepository(ListingEntity);
+      const listingRepo = manager.getRepository(ListingEntity);
       const propertyDto = plainToInstance(
         CreatePropertyDto,
         (listingSnapshot?.rawData as any)?.property,
       );
+      const propertyOwnerDto = plainToInstance(
+        CreatePropertyOwnerDto,
+        (listingSnapshot?.rawData as any)?.propertyOwner,
+      );
       let property = await this.ensurePropertyExist({
         uniqueIdentifier: propertyDto.uniqueIdentifier,
       });
+
+      let propertyOwner = await this.propertyOwnersService.findByNationalId(
+        propertyOwnerDto.cccd!,
+      );
 
       if (!property) {
         property = await this.propertiesService.create({
@@ -453,10 +467,23 @@ export class ListingsService extends BaseService<ListingEntity> {
         });
       }
 
+      if (!propertyOwner) {
+        propertyOwner = await this.propertyOwnersService.create({
+          ...propertyOwnerDto,
+        });
+      } else {
+        propertyOwner = await this.propertyOwnersService.update(
+          propertyOwner.id,
+          {
+            ...propertyOwnerDto,
+          },
+        );
+      }
+
       const isFirstListing = await this.isFirstListingForProperty(property.id);
       await this.disabledListingFeaturedByPropertyId(property.id);
 
-      return repo.save({
+      return listingRepo.save({
         id: listingSnapshot.listingId,
         status: ListingStatus.APPROVED,
         property: { id: property.id },

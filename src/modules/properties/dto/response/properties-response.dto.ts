@@ -14,6 +14,7 @@ import {
 import { LocationResponseDto } from './location-response.dto';
 import type { IListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
 import { ListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
+import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
 
 export interface IPropertyResponseDto {
   id?: number;
@@ -32,7 +33,7 @@ export interface IPropertyResponseDto {
   numberOfFloors?: number;
   numberOfBedrooms?: number;
   numberOfBathrooms?: number;
-  legalStatus?: string;
+  legalStatus?: LegalDocumentStatus;
   qrLink?: string;
   status?: PropertyStatus;
   createdAt?: Date;
@@ -59,7 +60,7 @@ export class PropertyResponseDto
   @Expose() numberOfFloors?: number;
   @Expose() numberOfBedrooms?: number;
   @Expose() numberOfBathrooms?: number;
-  @Expose() legalStatus?: string;
+  @Expose() legalStatus?: LegalDocumentStatus;
   @Expose() qrLink?: string;
   @Expose() status?: PropertyStatus;
   @Expose() createdAt?: Date;
@@ -181,7 +182,7 @@ export class PropertyDetailResponseDto
   numberOfBathrooms?: number;
 
   @Expose()
-  legalStatus?: string;
+  legalStatus?: LegalDocumentStatus;
 
   @Expose()
   status?: PropertyStatus;

@@ -25,7 +25,7 @@ export class ListingSnapshotEntity {
   createdAt: Date;
 
   @Column()
-  status: ListingStatus;
+  status: string;
 
   @Column({ name: 'rejected_reason' })
   rejectedReason: string;

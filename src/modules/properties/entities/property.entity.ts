@@ -2,6 +2,7 @@ import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
 import { ProvinceEntity } from '@/modules/geography/entities/province.entity';
 import { WardEntity } from '@/modules/geography/entities/ward.entity';
 import { PropertyOwnerEntity } from '@/modules/property-owners/entities/property-owner.entity';
+import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
 import { PropertyDirection } from '@/shared/enums/property-direction.enum';
 import { PropertyStatus } from '@/shared/enums/property-status.enum';
 import { IsOptional } from 'class-validator';
@@ -78,7 +79,7 @@ export class PropertyEntity {
   numberOfBathrooms: number;
 
   @Column({ name: 'legal_status' })
-  legalStatus: string;
+  legalStatus: LegalDocumentStatus;
 
   @Column({ name: 'qr_link' })
   qrLink: string;
