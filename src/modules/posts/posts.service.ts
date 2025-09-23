@@ -1,3 +1,4 @@
+import { PostStatus } from '@/shared/enums/post-status';
 import { StringUtil } from '@/shared/utils/string.util';
 import {
   ConflictException,
@@ -6,13 +7,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Not, Raw, Repository } from 'typeorm';
+import { MinioClientService } from '../minio-client/minio-client.service';
+import { PostCategoryEntity } from '../post-categories/entities/post-category.entity';
 import { PaginationService } from '../shared/service/pagination.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostEntity } from './entities/post.entity';
-import { MinioClientService } from '../minio-client/minio-client.service';
-import { PostCategoryEntity } from '../post-categories/entities/post-category.entity';
 
 @Injectable()
 export class PostsService {
@@ -93,7 +94,7 @@ export class PostsService {
     const post = await this.postRepository.findOneBy({ id });
 
     if (!post) {
-      throw new NotFoundException('Không tìm thấy bài viết');
+      throw new NotFoundException('Không tìm thấy bài viết với id ' + id);
     }
 
     return post;
@@ -103,10 +104,39 @@ export class PostsService {
     const post = await this.postRepository.findOneBy({ slug });
 
     if (!post) {
-      throw new NotFoundException('Không tìm thấy bài viết');
+      throw new NotFoundException('Không tìm thấy bài viết với slug ' + slug);
     }
 
     return post;
+  }
+
+  async findByTags(filters: {
+    id?: number;
+    tags: string[];
+    status?: PostStatus;
+  }) {
+    if (filters.tags.length === 0) {
+      return [];
+    }
+
+    const queryBuilder = this.postRepository.createQueryBuilder('post');
+
+    // Add tags condition using array overlap
+    queryBuilder.where('post.tags && :tags', { tags: filters.tags });
+
+    // Add id exclusion if provided
+    if (filters.id) {
+      queryBuilder.andWhere('post.id != :excludeId', { excludeId: filters.id });
+    }
+
+    // Add status filter if provided
+    if (filters.status) {
+      queryBuilder.andWhere('post.status = :status', {
+        status: filters.status,
+      });
+    }
+
+    return queryBuilder.orderBy('post.createdAt', 'DESC').limit(5).getMany();
   }
 
   async update(id: number, input: UpdatePostDto) {
@@ -161,5 +191,9 @@ export class PostsService {
     }
 
     return true;
+  }
+
+  async incrementViewCount(id: number) {
+    await this.postRepository.increment({ id }, 'viewCount', 1);
   }
 }
