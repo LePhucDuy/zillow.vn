@@ -12,6 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { LocationDto } from './location.dto';
+import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
 
 export class CreatePropertyDto {
   @IsString()
@@ -98,9 +99,8 @@ export class CreatePropertyDto {
   @ApiProperty()
   numberOfBathrooms?: number;
 
-  @IsString()
-  @MaxLength(128)
+  @IsEnum(LegalDocumentStatus)
   @IsNotEmpty()
   @ApiProperty()
-  legalStatus: string;
+  legalStatus: LegalDocumentStatus;
 }

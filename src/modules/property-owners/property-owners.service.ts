@@ -87,12 +87,9 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
     });
   }
 
-  async findByNationalIdAndNameOrFail(
-    cccd: string,
-    fullName: string,
-  ): Promise<PropertyOwnerEntity> {
-    return this.propertyOwnerRepository.findOneOrFail({
-      where: { cccd, fullName },
+  async findByNationalId(cccd: string): Promise<PropertyOwnerEntity | null> {
+    return this.propertyOwnerRepository.findOne({
+      where: { cccd },
     });
   }
 
