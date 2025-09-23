@@ -85,6 +85,20 @@ export class AuthController {
     input.avatar = avatar;
     return this.authService.updateCurrentUser(user.id, input);
   }
+  @Patch('profile/change-avatar')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('avatar'))
+  async updateAvatarUser(
+    @CurrentUser() user: AuthEntity,
+    @UploadedFile() avatar?: Express.Multer.File,
+  ): Promise<UserResponseDto> {
+    if (!avatar) {
+      throw new Error('Avatar file is required');
+    }
+    return this.authService.updateAvatartUser(user.id, avatar);
+  }
 
   @Patch('profile/change-password')
   @ApiBearerAuth()

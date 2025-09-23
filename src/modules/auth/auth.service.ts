@@ -95,6 +95,12 @@ export class AuthService {
   ): Promise<UserEntity> {
     return this.usersService.update(id, updateUserDto);
   }
+  async updateAvatartUser(
+    id: number,
+    avatar: Express.Multer.File,
+  ): Promise<UserEntity> {
+    return this.usersService.updateAvatar(id, avatar);
+  }
 
   async changePassword(
     id: number,
