@@ -2,28 +2,15 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  ManyToOne,
   CreateDateColumn,
-  JoinColumn,
+  OneToMany,
 } from 'typeorm';
-import { PropertyEntity } from '@/modules/properties/entities/property.entity';
+import { PropertyOwnerPropertyEntity } from './property-owner-properties.entity';
 
 @Entity('property_owners')
 export class PropertyOwnerEntity {
   @PrimaryGeneratedColumn()
   id: number;
-
-  @ManyToOne(() => PropertyEntity, (property) => property.owners, {
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'property_id' })
-  property: PropertyEntity;
-
-  @Column({ name: 'ownership_start_date', type: 'date' })
-  ownershipStartDate: Date;
-
-  @Column({ name: 'ownership_end_date', type: 'date', nullable: true })
-  ownershipEndDate?: Date | null;
 
   @Column({ name: 'cccd', nullable: true })
   cccd?: string;
@@ -33,4 +20,7 @@ export class PropertyOwnerEntity {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
+
+  @OneToMany(() => PropertyOwnerPropertyEntity, (pop) => pop.owner)
+  propertyConnections: PropertyOwnerPropertyEntity[];
 }

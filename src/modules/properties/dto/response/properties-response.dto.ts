@@ -1,20 +1,17 @@
+// properties-response.dto.ts
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
 import { Exclude, Expose, Transform, Type } from 'class-transformer';
-import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
 import { PropertyDirection } from '@/shared/enums/property-direction.enum';
 import { PropertyStatus } from '@/shared/enums/property-status.enum';
-import type { IProvinceResponseDto } from '@/modules/geography/dto/province-response.dto';
+import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
 import { ProvinceResponseDto } from '@/modules/geography/dto/province-response.dto';
-import type { IWardResponseDto } from '@/modules/geography/dto/ward-response.dto';
 import { WardResponseDto } from '@/modules/geography/dto/ward-response.dto';
 import {
   PropertyOwnerResponseDto,
-  type IPropertyOwnerResponseDto,
+  IPropertyOwnerResponseDto,
 } from '@/modules/property-owners/dto/response/property-owner-response.dto';
 import { LocationResponseDto } from './location-response.dto';
-import type { IListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
-import { ListingCategoryResponseDto } from '@/modules/listing-categories/dto/response/listing-categories-response.dto';
-import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
+import type { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
 
 export interface IPropertyResponseDto {
   id?: number;
@@ -25,9 +22,7 @@ export interface IPropertyResponseDto {
   area?: number;
   address?: string;
   provinceCode?: string;
-  province?: IProvinceResponseDto;
   wardCode?: string;
-  ward?: IWardResponseDto;
   location?: LocationResponseDto;
   direction?: PropertyDirection;
   numberOfFloors?: number;
@@ -97,20 +92,11 @@ export class PropertyBasicDetailResponseDto
   extends BaseResponseDto
   implements IPropertyResponseDto
 {
-  @Expose()
-  id?: number;
-
-  @Expose()
-  title?: string;
-
-  @Expose()
-  slug?: string;
-
-  @Expose()
-  area?: number;
-
-  @Expose()
-  address?: string;
+  @Expose() id?: number;
+  @Expose() title?: string;
+  @Expose() slug?: string;
+  @Expose() area?: number;
+  @Expose() address?: string;
 
   @Expose()
   @Transform(
@@ -122,8 +108,7 @@ export class PropertyBasicDetailResponseDto
   )
   location?: LocationResponseDto;
 
-  @Expose()
-  direction?: PropertyDirection;
+  @Expose() direction?: PropertyDirection;
 
   @Expose()
   @Type(() => PropertyOwnerResponseDto)
@@ -138,26 +123,13 @@ export class PropertyDetailResponseDto
   extends BaseResponseDto
   implements IPropertyResponseDto
 {
-  @Expose()
-  id?: number;
-
-  @Expose()
-  uniqueIdentifier?: string;
-
-  @Expose()
-  title?: string;
-
-  @Expose()
-  slug?: string;
-
-  @Expose()
-  description?: string;
-
-  @Expose()
-  area?: number;
-
-  @Expose()
-  address?: string;
+  @Expose() id?: number;
+  @Expose() uniqueIdentifier?: string;
+  @Expose() title?: string;
+  @Expose() slug?: string;
+  @Expose() description?: string;
+  @Expose() area?: number;
+  @Expose() address?: string;
 
   @Expose()
   @Transform(
@@ -169,33 +141,18 @@ export class PropertyDetailResponseDto
   )
   location?: LocationResponseDto;
 
-  @Expose()
-  direction?: PropertyDirection;
-
-  @Expose()
-  numberOfFloors?: number;
-
-  @Expose()
-  numberOfBedrooms?: number;
-
-  @Expose()
-  numberOfBathrooms?: number;
-
-  @Expose()
-  legalStatus?: LegalDocumentStatus;
-
-  @Expose()
-  status?: PropertyStatus;
-
-  @Expose()
-  provinceCode?: string | undefined;
-
-  @Expose()
-  wardCode?: string | undefined;
+  @Expose() direction?: PropertyDirection;
+  @Expose() numberOfFloors?: number;
+  @Expose() numberOfBedrooms?: number;
+  @Expose() numberOfBathrooms?: number;
+  @Expose() legalStatus?: LegalDocumentStatus;
+  @Expose() status?: PropertyStatus;
+  @Expose() provinceCode?: string;
+  @Expose() wardCode?: string;
 
   @Expose()
   @Type(() => PropertyOwnerResponseDto)
-  owners?: IPropertyOwnerResponseDto[];
+  owners?: PropertyOwnerResponseDto[];
 }
 
 /**

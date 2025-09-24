@@ -95,4 +95,8 @@ export class PropertiesService extends BaseService<PropertyEntity> {
   ): Promise<T> {
     return this.dataSource.transaction(operation);
   }
+
+  async save(property: PropertyEntity) {
+    await this.propertyRepository.save(property);
+  }
 }

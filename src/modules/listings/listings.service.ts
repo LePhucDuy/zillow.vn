@@ -42,12 +42,16 @@ import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { ListingStatusEvent } from './events/listings-status.event';
 import { PropertyOwnersService } from '../property-owners/property-owners.service';
 import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
+import { PropertyOwnerEntity } from '../property-owners/entities/property-owner.entity';
+import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
   constructor(
     @InjectRepository(ListingEntity)
     private readonly listingRepository: Repository<ListingEntity>,
+    @InjectRepository(PropertyOwnerPropertyEntity)
+    private readonly ownerPropertyRepo: Repository<PropertyOwnerPropertyEntity>,
     private readonly propertiesService: PropertiesService,
     private readonly listingMediaService: ListingMediasService,
     private readonly listingMediaFilesService: ListingMediaFilesService,
@@ -294,6 +298,10 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       if (!listing) throw new NotFoundException(`Listing #${id} không tồn tại`);
 
+      if (listing.status !== ListingStatus.PENDING) {
+        listing.status = ListingStatus.REQUEST_UPDATED;
+      }
+
       repo.merge(listing, dto);
 
       listing = await repo.save(listing);
@@ -361,17 +369,17 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   async findOneById(id: number): Promise<ListingEntity | null> {
-    const entity = await this.findOne({
+    return this.findOne({
       where: { id },
       relations: [
         'user',
         'property',
         'medias',
-        'property.owners',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
         'listingCategory',
       ],
     });
-    return entity;
   }
 
   async findListingById(id: number): Promise<ListingEntity | null> {
@@ -388,7 +396,8 @@ export class ListingsService extends BaseService<ListingEntity> {
         'user',
         'medias',
         'listingCategory',
-        'property.owners',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
       ],
       where: { property: { slug } },
     });
@@ -441,45 +450,57 @@ export class ListingsService extends BaseService<ListingEntity> {
   ): Promise<ListingEntity> {
     return this.executeWithTransaction(async (manager) => {
       const listingRepo = manager.getRepository(ListingEntity);
+
       const propertyDto = plainToInstance(
         CreatePropertyDto,
-        (listingSnapshot?.rawData as any)?.property,
+        (listingSnapshot?.rawData as any)?.property ?? {},
       );
       const propertyOwnerDto = plainToInstance(
         CreatePropertyOwnerDto,
-        (listingSnapshot?.rawData as any)?.propertyOwner,
+        (listingSnapshot?.rawData as any)?.propertyOwner ?? {},
       );
+
       let property = await this.ensurePropertyExist({
         uniqueIdentifier: propertyDto.uniqueIdentifier,
       });
 
-      let propertyOwner = await this.propertyOwnersService.findByNationalId(
-        propertyOwnerDto.cccd!,
-      );
+      property = property
+        ? await this.propertiesService.update(property.id, propertyDto)
+        : await this.propertiesService.create(propertyDto);
 
-      if (!property) {
-        property = await this.propertiesService.create({
-          ...propertyDto,
-        });
-      } else {
-        property = await this.propertiesService.update(property.id, {
-          ...propertyDto,
-        });
+      const propertyEntity = await this.propertiesService.findOne({
+        where: { id: property.id },
+        relations: ['ownerConnections', 'ownerConnections.owner'],
+      });
+
+      let propertyOwner: PropertyOwnerEntity | null = null;
+
+      if (propertyEntity) {
+        const owners = propertyEntity.ownerConnections.map((c) => c.owner);
+
+        propertyOwner =
+          owners.find((o) => o.cccd === propertyOwnerDto.cccd) ?? null;
+
+        if (propertyOwner) {
+          propertyOwner = await this.propertyOwnersService.update(
+            propertyOwner.id,
+            propertyOwnerDto,
+          );
+        } else {
+          propertyOwner =
+            await this.propertyOwnersService.create(propertyOwnerDto);
+
+          const newConnection = this.ownerPropertyRepo.create({
+            property: propertyEntity,
+            owner: propertyOwner,
+            ownershipStartDate: propertyOwnerDto.ownershipStartDate,
+            ownershipEndDate: propertyOwnerDto.ownershipEndDate ?? null,
+          });
+          await this.ownerPropertyRepo.save(newConnection);
+        }
       }
 
-      if (!propertyOwner) {
-        propertyOwner = await this.propertyOwnersService.create({
-          ...propertyOwnerDto,
-        });
-      } else {
-        propertyOwner = await this.propertyOwnersService.update(
-          propertyOwner.id,
-          {
-            ...propertyOwnerDto,
-          },
-        );
-      }
-
+      // 3. Xử lý listing
       const isFirstListing = await this.isFirstListingForProperty(property.id);
       await this.disabledListingFeaturedByPropertyId(property.id);
 
@@ -491,7 +512,6 @@ export class ListingsService extends BaseService<ListingEntity> {
         isFirstListing,
       });
     }).then((listing) => {
-      // TODO: for notification system in future
       this.eventEmitter.emit(
         ListingStatusEvent.name,
         new ListingStatusEvent(

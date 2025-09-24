@@ -1,11 +1,3 @@
-import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
-import { ProvinceEntity } from '@/modules/geography/entities/province.entity';
-import { WardEntity } from '@/modules/geography/entities/ward.entity';
-import { PropertyOwnerEntity } from '@/modules/property-owners/entities/property-owner.entity';
-import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
-import { PropertyDirection } from '@/shared/enums/property-direction.enum';
-import { PropertyStatus } from '@/shared/enums/property-status.enum';
-import { IsOptional } from 'class-validator';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -16,6 +8,14 @@ import {
   UpdateDateColumn,
   JoinColumn,
 } from 'typeorm';
+import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
+import { ProvinceEntity } from '@/modules/geography/entities/province.entity';
+import { WardEntity } from '@/modules/geography/entities/ward.entity';
+import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
+import { PropertyDirection } from '@/shared/enums/property-direction.enum';
+import { PropertyStatus } from '@/shared/enums/property-status.enum';
+import { IsOptional } from 'class-validator';
+import { PropertyOwnerPropertyEntity } from '@/modules/property-owners/entities/property-owner-properties.entity';
 
 @Entity('properties')
 export class PropertyEntity {
@@ -94,11 +94,21 @@ export class PropertyEntity {
   @IsOptional()
   updatedAt: Date;
 
-  @OneToMany(() => PropertyOwnerEntity, (owner) => owner.property, {
+  @OneToMany(() => PropertyOwnerPropertyEntity, (pop) => pop.property, {
     cascade: true,
   })
-  owners: PropertyOwnerEntity[];
+  ownerConnections: PropertyOwnerPropertyEntity[];
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.property)
   favorites: FavoriteEntity[];
+
+  get owners() {
+    return (
+      this.ownerConnections?.map((c) => ({
+        ...c.owner,
+        ownershipStartDate: c.ownershipStartDate,
+        ownershipEndDate: c.ownershipEndDate,
+      })) ?? []
+    );
+  }
 }

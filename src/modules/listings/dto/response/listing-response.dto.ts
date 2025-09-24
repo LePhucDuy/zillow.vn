@@ -186,6 +186,9 @@ export class ListingDetailResponseDto
   description?: string;
 
   @Expose()
+  status?: ListingStatus;
+
+  @Expose()
   @Type(() => UserBasicDetailResponseDto)
   user?: IUserResponseDto;
 
