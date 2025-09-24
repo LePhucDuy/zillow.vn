@@ -3,6 +3,7 @@ import { CreateListingSnapshotDto } from './dto/request/create-listing-snapshot.
 import { ListingSnapshotsService } from './listing-snapshots.service';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { ListingSnapshotListResponseDto } from './dto/response/listing-snapshot-response.dto';
 
 @Controller({
   path: 'listing-snapshots',
@@ -22,7 +23,11 @@ export class ListingSnapshotsController {
   }
 
   @Get(':listingId')
-  findLatestSnapshotsByUser(@Param('listingId') listingId: number) {
-    return this.listingSnapshotsService.findLatestSnapshots(listingId);
+  async findLatestSnapshotsByUser(
+    @Param('listingId') listingId: number,
+  ): Promise<ListingSnapshotListResponseDto> {
+    const snapshot =
+      await this.listingSnapshotsService.findLatestSnapshots(listingId);
+    return ListingSnapshotListResponseDto.fromEntity(snapshot);
   }
 }

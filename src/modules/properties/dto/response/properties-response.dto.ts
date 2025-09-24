@@ -45,7 +45,13 @@ export class PropertyResponseDto
   implements IPropertyResponseDto
 {
   @Expose() id?: number;
-  @Expose() uniqueIdentifier?: string;
+  @Expose()
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    return value.split('_')[1] ?? value;
+  })
+  uniqueIdentifier?: string;
   @Expose() title?: string;
   @Expose() slug?: string;
   @Expose() description?: string;
@@ -124,7 +130,13 @@ export class PropertyDetailResponseDto
   implements IPropertyResponseDto
 {
   @Expose() id?: number;
-  @Expose() uniqueIdentifier?: string;
+  @Expose()
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    return value.split('_')[1] ?? value;
+  })
+  uniqueIdentifier?: string;
   @Expose() title?: string;
   @Expose() slug?: string;
   @Expose() description?: string;
