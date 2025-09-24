@@ -10,6 +10,7 @@ import { PropertyOwnerEntity } from './entities/property-owner.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, EntityManager, DataSource, IsNull } from 'typeorm';
 import { PropertyEntity } from '../properties/entities/property.entity';
+import { PropertyOwnerPropertyEntity } from './entities/property-owner-properties.entity';
 
 @Injectable()
 export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
@@ -45,26 +46,25 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
     ownershipStartDate: Date,
     manager: EntityManager,
   ) {
-    const currentOwner = await manager.findOne(PropertyOwnerEntity, {
+    const currentOwner = await manager.findOne(PropertyOwnerPropertyEntity, {
       where: {
+        propertyId,
         ownershipEndDate: IsNull(),
-        properties: {
-          id: propertyId,
-        },
       },
-      relations: ['properties'],
     });
 
     if (currentOwner) {
       if (
+        currentOwner.ownershipStartDate &&
         new Date(currentOwner.ownershipStartDate) > new Date(ownershipStartDate)
       ) {
         throw new ConflictException(
-          'ownershipStartDate được tạo phải sau ngày ownershipStartDate trước',
+          'ownershipStartDate mới phải sau ownershipStartDate hiện tại',
         );
       }
+
       currentOwner.ownershipEndDate = new Date(ownershipStartDate);
-      await manager.save(PropertyOwnerEntity, currentOwner);
+      await manager.save(PropertyOwnerPropertyEntity, currentOwner);
     }
   }
 

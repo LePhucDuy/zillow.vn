@@ -1,34 +1,27 @@
+// property-owner-response.dto.ts
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
-import { Exclude, Expose, Type } from 'class-transformer';
-import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
-import {
-  IPropertyResponseDto,
-  PropertyResponseDto,
-} from '@/modules/properties/dto/response/properties-response.dto';
+import { Exclude, Expose } from 'class-transformer';
 
 export interface IPropertyOwnerResponseDto {
   id?: number;
-  property?: IPropertyResponseDto;
+  fullName?: string;
+  cccd?: string;
+  createdAt?: Date;
   ownershipStartDate?: Date;
   ownershipEndDate?: Date;
-  cccd?: string;
-  fullName?: string;
-  createdAt?: Date;
 }
 
+@Exclude()
 export class PropertyOwnerResponseDto
   extends BaseResponseDto
   implements IPropertyOwnerResponseDto
 {
-  id?: number;
-  ownershipStartDate?: Date;
-  ownershipEndDate?: Date;
-  cccd?: string;
-  fullName?: string;
-  createdAt?: Date;
-
-  @Type(() => PropertyResponseDto)
-  property?: PropertyResponseDto;
+  @Expose() id?: number;
+  @Expose() fullName?: string;
+  @Expose() cccd?: string;
+  @Expose() createdAt?: Date;
+  @Expose() ownershipStartDate?: Date;
+  @Expose() ownershipEndDate?: Date;
 }
 
 @Exclude()
@@ -36,28 +29,10 @@ export class PropertyOwnerListResponseDto
   extends BaseResponseDto
   implements IPropertyOwnerResponseDto
 {
-  @Expose()
-  id?: number;
-
-  @Expose()
-  ownershipStartDate?: Date;
-
-  @Expose()
-  ownershipEndDate?: Date;
-
-  @Expose()
-  cccd?: string;
-
-  @Expose()
-  fullName?: string;
-
-  @Expose()
-  createdAt?: Date;
-
-  @Expose()
-  @Type(() => PropertyResponseDto)
-  property?: PropertyResponseDto;
+  @Expose() id?: number;
+  @Expose() fullName?: string;
+  @Expose() cccd?: string;
+  @Expose() createdAt?: Date;
+  @Expose() ownershipStartDate?: Date;
+  @Expose() ownershipEndDate?: Date;
 }
-
-export class PropertyOwnerPaginationResponseDto
-  implements Partial<PaginationResult<PropertyOwnerListResponseDto>> {}

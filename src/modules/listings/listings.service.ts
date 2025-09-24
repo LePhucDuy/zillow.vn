@@ -43,12 +43,15 @@ import { ListingStatusEvent } from './events/listings-status.event';
 import { PropertyOwnersService } from '../property-owners/property-owners.service';
 import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
 import { PropertyOwnerEntity } from '../property-owners/entities/property-owner.entity';
+import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
   constructor(
     @InjectRepository(ListingEntity)
     private readonly listingRepository: Repository<ListingEntity>,
+    @InjectRepository(PropertyOwnerPropertyEntity)
+    private readonly ownerPropertyRepo: Repository<PropertyOwnerPropertyEntity>,
     private readonly propertiesService: PropertiesService,
     private readonly listingMediaService: ListingMediasService,
     private readonly listingMediaFilesService: ListingMediaFilesService,
@@ -366,17 +369,17 @@ export class ListingsService extends BaseService<ListingEntity> {
   }
 
   async findOneById(id: number): Promise<ListingEntity | null> {
-    const entity = await this.findOne({
+    return this.findOne({
       where: { id },
       relations: [
         'user',
         'property',
         'medias',
-        'property.owners',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
         'listingCategory',
       ],
     });
-    return entity;
   }
 
   async findListingById(id: number): Promise<ListingEntity | null> {
@@ -393,7 +396,8 @@ export class ListingsService extends BaseService<ListingEntity> {
         'user',
         'medias',
         'listingCategory',
-        'property.owners',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
       ],
       where: { property: { slug } },
     });
@@ -449,58 +453,50 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       const propertyDto = plainToInstance(
         CreatePropertyDto,
-        (listingSnapshot?.rawData as any)?.property,
+        (listingSnapshot?.rawData as any)?.property ?? {},
       );
       const propertyOwnerDto = plainToInstance(
         CreatePropertyOwnerDto,
-        (listingSnapshot?.rawData as any)?.propertyOwner,
+        (listingSnapshot?.rawData as any)?.propertyOwner ?? {},
       );
 
-      // 1. Kiểm tra property có tồn tại chưa
       let property = await this.ensurePropertyExist({
         uniqueIdentifier: propertyDto.uniqueIdentifier,
       });
 
-      if (!property) {
-        property = await this.propertiesService.create(propertyDto);
-      } else {
-        property = await this.propertiesService.update(
-          property.id,
-          propertyDto,
-        );
-      }
+      property = property
+        ? await this.propertiesService.update(property.id, propertyDto)
+        : await this.propertiesService.create(propertyDto);
 
-      // 2. Lấy property kèm theo owners
       const propertyEntity = await this.propertiesService.findOne({
         where: { id: property.id },
-        relations: ['owners'],
+        relations: ['ownerConnections', 'ownerConnections.owner'],
       });
 
       let propertyOwner: PropertyOwnerEntity | null = null;
 
       if (propertyEntity) {
-        // tìm xem owner với cccd này đã có trong property chưa
+        const owners = propertyEntity.ownerConnections.map((c) => c.owner);
+
         propertyOwner =
-          propertyEntity.owners?.find(
-            (o) => o.cccd === propertyOwnerDto.cccd,
-          ) ?? null;
+          owners.find((o) => o.cccd === propertyOwnerDto.cccd) ?? null;
 
         if (propertyOwner) {
-          // nếu đã có thì update
           propertyOwner = await this.propertyOwnersService.update(
             propertyOwner.id,
             propertyOwnerDto,
           );
         } else {
-          // nếu chưa có thì tạo mới và gắn vào property
           propertyOwner =
             await this.propertyOwnersService.create(propertyOwnerDto);
 
-          propertyEntity.owners = [
-            ...(propertyEntity.owners || []),
-            propertyOwner,
-          ];
-          await this.propertiesService.save(propertyEntity);
+          const newConnection = this.ownerPropertyRepo.create({
+            property: propertyEntity,
+            owner: propertyOwner,
+            ownershipStartDate: propertyOwnerDto.ownershipStartDate,
+            ownershipEndDate: propertyOwnerDto.ownershipEndDate ?? null,
+          });
+          await this.ownerPropertyRepo.save(newConnection);
         }
       }
 

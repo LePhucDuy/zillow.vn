@@ -9,10 +9,11 @@ import { ListingsService } from './listings.service';
 import { ListingMediaModule } from '../listing-media/listing-media.module';
 import { ListingSnapshotsModule } from '../listing-snapshots/listing-snapshots.module';
 import { PropertyOwnersModule } from '../property-owners/property-owners.module';
+import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ListingEntity]),
+    TypeOrmModule.forFeature([ListingEntity, PropertyOwnerPropertyEntity]),
     PropertiesModule,
     forwardRef(() => ListingMediaModule),
     forwardRef(() => ListingDocumentsModule),
