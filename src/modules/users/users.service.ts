@@ -161,4 +161,10 @@ export class UsersService extends BaseService<UserEntity> {
       return manager.save(user);
     });
   }
+
+  async findOneByPhone(phone: string): Promise<UserEntity | null> {
+    return this.userRepository.findOne({
+      where: { phone },
+    });
+  }
 }
