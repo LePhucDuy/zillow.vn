@@ -20,7 +20,10 @@ export class ListingsUpdatedListener {
         createAt: event.createdAt,
         updatedAt: new Date().toISOString(),
       },
-      status: event.status === ListingStatus.PENDING ? 'updated_pending' : '',
+      status:
+        event.status === ListingStatus.PENDING
+          ? ListingStatus.UPDATED_PENDING
+          : '',
     });
   }
 }

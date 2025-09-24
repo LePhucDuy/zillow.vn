@@ -46,7 +46,13 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
     manager: EntityManager,
   ) {
     const currentOwner = await manager.findOne(PropertyOwnerEntity, {
-      where: { property: { id: propertyId }, ownershipEndDate: IsNull() },
+      where: {
+        ownershipEndDate: IsNull(),
+        properties: {
+          id: propertyId,
+        },
+      },
+      relations: ['properties'],
     });
 
     if (currentOwner) {

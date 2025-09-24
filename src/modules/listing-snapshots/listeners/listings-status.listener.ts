@@ -11,7 +11,6 @@ export class ListingStatusListener {
 
   @OnEvent(ListingStatusEvent.name, { async: true })
   async handleListingStatusEvent(event: ListingStatusEvent) {
-    console.log('event', event);
     this.listingSnapshotService.updateLatestStatusSnapshot(
       event.listingId,
       event.status,
