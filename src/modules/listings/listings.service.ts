@@ -583,4 +583,26 @@ export class ListingsService extends BaseService<ListingEntity> {
       );
     });
   }
+
+  async getBrokersUploadListingsByPropertyId(
+    propertyId: number,
+  ): Promise<UserEntity[]> {
+    const listings = await this.listingRepository.find({
+      where: {
+        propertyId,
+        status: ListingStatus.APPROVED,
+      },
+      relations: ['user', 'user.broker'],
+    });
+
+    const users = listings
+      .map((l) => l.user)
+      .filter((u): u is UserEntity => !!u);
+
+    const uniqueUsers = Array.from(
+      new Map(users.map((u) => [u.id, u])).values(),
+    );
+
+    return uniqueUsers;
+  }
 }

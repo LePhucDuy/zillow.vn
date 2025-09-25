@@ -9,6 +9,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -41,6 +42,7 @@ import {
   ListingListResponseDto,
 } from './dto/response/listing-response.dto';
 import { ListingsService } from './listings.service';
+import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
 
 @Controller({
   path: 'listings',
@@ -193,5 +195,17 @@ export class ListingsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.listingsService.remove(+id);
+  }
+
+  @Get(':propertyId/brokers')
+  @Public()
+  async getBrokersUploadListingsByPropertyId(
+    @Param('propertyId', ParseIntPipe) propertyId: number,
+  ): Promise<UserBrokerResponseDto[]> {
+    const brokers =
+      await this.listingsService.getBrokersUploadListingsByPropertyId(
+        propertyId,
+      );
+    return UserBrokerResponseDto.fromEntities(brokers);
   }
 }
