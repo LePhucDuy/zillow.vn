@@ -9,6 +9,8 @@ import {
   Delete,
   Get,
   Param,
+  ParseFloatPipe,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -41,6 +43,7 @@ import {
   ListingListResponseDto,
 } from './dto/response/listing-response.dto';
 import { ListingsService } from './listings.service';
+import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
 
 @Controller({
   path: 'listings',
@@ -193,5 +196,32 @@ export class ListingsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.listingsService.remove(+id);
+  }
+
+  @Get(':propertyId/brokers')
+  @Public()
+  async getBrokersUploadListingsByPropertyId(
+    @Param('propertyId', ParseIntPipe) propertyId: number,
+  ): Promise<UserBrokerResponseDto[]> {
+    const brokers =
+      await this.listingsService.getBrokersUploadListingsByPropertyId(
+        propertyId,
+      );
+    return UserBrokerResponseDto.fromEntities(brokers);
+  }
+
+  @Get('related/:provinceCode/:lat/:lng')
+  @Public()
+  async getRelatedListing(
+    @Param('provinceCode') provinceCode: string,
+    @Param('lat', ParseFloatPipe) lat: number,
+    @Param('lng', ParseFloatPipe) lng: number,
+  ): Promise<ListingListResponseDto[]> {
+    const results = await this.listingsService.getRelatedListing(
+      provinceCode,
+      lat,
+      lng,
+    );
+    return ListingListResponseDto.fromEntities(results);
   }
 }

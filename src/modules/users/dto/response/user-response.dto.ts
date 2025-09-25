@@ -48,3 +48,18 @@ export class UserBasicDetailResponseDto
   @Expose()
   address?: string;
 }
+
+@Exclude()
+export class UserBrokerResponseDto
+  extends BaseResponseDto
+  implements IUserResponseDto
+{
+  @Expose() id: number;
+  @Expose() fullName: string;
+  @Expose() phone: string;
+
+  @Expose()
+  broker?: {
+    rating?: number;
+  };
+}
