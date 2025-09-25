@@ -9,6 +9,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseFloatPipe,
   ParseIntPipe,
   Patch,
   Post,
@@ -207,5 +208,20 @@ export class ListingsController {
         propertyId,
       );
     return UserBrokerResponseDto.fromEntities(brokers);
+  }
+
+  @Get('related/:provinceCode/:lat/:lng')
+  @Public()
+  async getRelatedListing(
+    @Param('provinceCode') provinceCode: string,
+    @Param('lat', ParseFloatPipe) lat: number,
+    @Param('lng', ParseFloatPipe) lng: number,
+  ): Promise<ListingListResponseDto[]> {
+    const results = await this.listingsService.getRelatedListing(
+      provinceCode,
+      lat,
+      lng,
+    );
+    return ListingListResponseDto.fromEntities(results);
   }
 }

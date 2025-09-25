@@ -44,6 +44,7 @@ import { PropertyOwnersService } from '../property-owners/property-owners.servic
 import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
 import { PropertyOwnerEntity } from '../property-owners/entities/property-owner.entity';
 import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
+import { ListingListResponseDto } from './dto/response/listing-response.dto';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -604,5 +605,44 @@ export class ListingsService extends BaseService<ListingEntity> {
     );
 
     return uniqueUsers;
+  }
+
+  async getRelatedListing(
+    provinceCode: string,
+    lat: number,
+    lng: number,
+  ): Promise<ListingEntity[]> {
+    const radius = 10000; // 10km
+
+    return (
+      this.listingRepository
+        .createQueryBuilder('listing')
+        .leftJoinAndSelect('listing.user', 'user')
+        .leftJoinAndSelect('user.broker', 'broker')
+        .leftJoinAndSelect('listing.property', 'property')
+        .leftJoinAndSelect('listing.medias', 'medias')
+        .leftJoinAndSelect('listing.listingCategory', 'listingCategory')
+        .where('listing.status = :status', { status: ListingStatus.APPROVED })
+        .andWhere('property.provinceCode = :provinceCode', { provinceCode })
+        .andWhere(
+          `ST_DWithin(
+        property.location::geography,
+        ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography,
+        :radius
+      )`,
+          { lat, lng, radius },
+        )
+        // 👇 addSelect distance để dùng trong orderBy
+        .addSelect(
+          `ST_Distance(
+        property.location::geography,
+        ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography
+      )`,
+          'distance',
+        )
+        .orderBy('distance', 'ASC')
+        .take(10)
+        .getMany()
+    );
   }
 }
