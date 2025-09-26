@@ -624,6 +624,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         .leftJoinAndSelect('listing.listingCategory', 'listingCategory')
         .where('listing.status = :status', { status: ListingStatus.APPROVED })
         .andWhere('property.provinceCode = :provinceCode', { provinceCode })
+        .andWhere('listing.isFeatured = :isFeatured', { isFeatured: true })
         .andWhere(
           `ST_DWithin(
         property.location::geography,
