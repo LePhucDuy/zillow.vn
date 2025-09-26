@@ -40,6 +40,7 @@ import {
 } from './dto/request/update-listing.dto';
 import {
   ListingDetailResponseDto,
+  ListingHistoryResponseDto,
   ListingListResponseDto,
 } from './dto/response/listing-response.dto';
 import { ListingsService } from './listings.service';
@@ -144,6 +145,15 @@ export class ListingsController {
   ): Promise<ListingDetailResponseDto[]> {
     const result = await this.listingsService.findListingsBySlug(slug);
     return ListingDetailResponseDto.fromEntities(result);
+  }
+
+  @Get('listing-history/:slug')
+  @Public()
+  async getListingHistory(
+    @Param('slug') slug: string,
+  ): Promise<ListingHistoryResponseDto[]> {
+    const listings = await this.listingsService.findListingsBySlug(slug);
+    return ListingHistoryResponseDto.fromEntities(listings);
   }
 
   @Patch(':id')

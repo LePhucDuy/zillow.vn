@@ -395,6 +395,7 @@ export class ListingsService extends BaseService<ListingEntity> {
       relations: [
         'property',
         'user',
+        'user.broker',
         'medias',
         'listingCategory',
         'property.ownerConnections',

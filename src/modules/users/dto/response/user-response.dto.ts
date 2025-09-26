@@ -1,5 +1,8 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
-import { IBrokerResponseDto } from '@/modules/brokers/dto/response/broker-response.dto';
+import {
+  BrokerResponseDto,
+  IBrokerResponseDto,
+} from '@/modules/brokers/dto/response/broker-response.dto';
 import { IProvinceResponseDto } from '@/modules/geography/dto/province-response.dto';
 import { IWardResponseDto } from '@/modules/geography/dto/ward-response.dto';
 import { Gender } from '@/shared/enums/gender.enum';
@@ -59,7 +62,5 @@ export class UserBrokerResponseDto
   @Expose() phone: string;
 
   @Expose()
-  broker?: {
-    rating?: number;
-  };
+  broker?: BrokerResponseDto;
 }

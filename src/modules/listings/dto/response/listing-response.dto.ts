@@ -27,6 +27,7 @@ import {
 import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
 import {
   UserBasicDetailResponseDto,
+  UserBrokerResponseDto,
   UserResponseDto,
 } from '@/modules/users/dto/response/user-response.dto';
 import { ListerType } from '@/shared/enums/lister-type.enum';
@@ -199,6 +200,29 @@ export class ListingDetailResponseDto
   @Expose()
   @Type(() => ListingMediaListResponseDto)
   medias?: IListingMediaResponseDto[];
+}
+
+@Exclude()
+export class ListingHistoryResponseDto
+  extends BaseResponseDto
+  implements IListingResponseDto
+{
+  @Expose()
+  id?: number;
+
+  @Expose()
+  price?: number;
+
+  @Expose()
+  priceUnit?: string;
+
+  @Expose()
+  @Type(() => UserBrokerResponseDto)
+  user?: IUserResponseDto;
+
+  @Expose()
+  @Type(() => PropertyDetailResponseDto)
+  property?: IPropertyResponseDto;
 }
 
 export class ListingPaginationResponseDto
