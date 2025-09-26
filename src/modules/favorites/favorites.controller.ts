@@ -24,7 +24,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @ApiTags('Favorites')
 @UseGuards(JwtAuthGuard)
 export class FavoritesController {
-  constructor(private readonly favoritesService: FavoritesService) {}
+  constructor(private readonly favoritesService: FavoritesService) { }
 
   @Post()
   async add(
@@ -46,7 +46,7 @@ export class FavoritesController {
 
   @Get()
   async list(@CurrentUser() user: UserEntity): Promise<FavoriteResponseDto[]> {
-    const list = await this.favoritesService.listFavorites(user);
-    return FavoriteResponseDto.fromEntities(list);
+    const favs = await this.favoritesService.listFavorites(user);
+    return FavoriteResponseDto.fromEntities(favs);
   }
 }
