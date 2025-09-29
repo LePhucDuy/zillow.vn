@@ -610,41 +610,50 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async getRelatedListing(
     provinceCode: string,
-    lat: number,
-    lng: number,
+    lat?: number,
+    lng?: number,
+    categoryId?: number,
   ): Promise<ListingEntity[]> {
     const radius = 10000; // 10km
 
-    return (
-      this.listingRepository
-        .createQueryBuilder('listing')
-        .leftJoinAndSelect('listing.user', 'user')
-        .leftJoinAndSelect('user.broker', 'broker')
-        .leftJoinAndSelect('listing.property', 'property')
-        .leftJoinAndSelect('listing.medias', 'medias')
-        .leftJoinAndSelect('listing.listingCategory', 'listingCategory')
-        .where('listing.status = :status', { status: ListingStatus.APPROVED })
-        .andWhere('property.provinceCode = :provinceCode', { provinceCode })
-        .andWhere('listing.isFeatured = :isFeatured', { isFeatured: true })
-        .andWhere(
-          `ST_DWithin(
+    const qb = this.listingRepository
+      .createQueryBuilder('listing')
+      .leftJoinAndSelect('listing.user', 'user')
+      .leftJoinAndSelect('user.broker', 'broker')
+      .leftJoinAndSelect('listing.property', 'property')
+      .leftJoinAndSelect('listing.medias', 'medias')
+      .leftJoinAndSelect('listing.listingCategory', 'listingCategory')
+      .where('listing.status = :status', { status: ListingStatus.APPROVED })
+      .andWhere('property.provinceCode = :provinceCode', { provinceCode })
+      .andWhere('listing.isFeatured = :isFeatured', { isFeatured: true });
+
+    // lọc theo category nếu có
+    if (categoryId) {
+      qb.andWhere('listing.listingCategoryId = :categoryId', { categoryId });
+    }
+
+    // lọc theo lat/lng nếu có
+    if (lat !== undefined && lng !== undefined) {
+      qb.andWhere(
+        `ST_DWithin(
         property.location::geography,
         ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography,
         :radius
       )`,
-          { lat, lng, radius },
-        )
-        // 👇 addSelect distance để dùng trong orderBy
+        { lat, lng, radius },
+      )
         .addSelect(
           `ST_Distance(
-        property.location::geography,
-        ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography
-      )`,
+          property.location::geography,
+          ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography
+        )`,
           'distance',
         )
-        .orderBy('distance', 'ASC')
-        .take(10)
-        .getMany()
-    );
+        .orderBy('distance', 'ASC');
+    } else {
+      qb.orderBy('listing.createdAt', 'DESC');
+    }
+
+    return qb.take(10).getMany();
   }
 }
