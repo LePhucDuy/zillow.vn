@@ -62,15 +62,21 @@ export class FavoritesService {
     const combinedData = await Promise.all(
       favoriteProperties.map(async (fav) => {
         const slug = fav.property.slug;
-
-        const allListingsForProperty = await this.listingService.findListingsBySlug(slug);
-        allListingsForProperty.sort((a, b) => {
-          if (a.isFeatured && !b.isFeatured) return -1;
-          if (!a.isFeatured && b.isFeatured) return 1;
-          return b.createdAt.getTime() - a.createdAt.getTime();
-        });
-
-        const featuredOrLatestListing = allListingsForProperty[0];
+        let featuredOrLatestListing;
+        try {
+          const allListingsForProperty = await this.listingService.findListingsBySlug(slug);
+          allListingsForProperty.sort((a, b) => {
+            if (a.isFeatured && !b.isFeatured) return -1;
+            if (!a.isFeatured && b.isFeatured) return 1;
+            return b.createdAt.getTime() - a.createdAt.getTime();
+          });
+          featuredOrLatestListing = allListingsForProperty[0];
+        }
+        catch (e) {
+          if (e instanceof NotFoundException) {
+            featuredOrLatestListing = null
+          }
+        }
 
         return {
           ...fav,
