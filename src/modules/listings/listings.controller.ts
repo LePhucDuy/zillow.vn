@@ -9,7 +9,6 @@ import {
   Delete,
   Get,
   Param,
-  ParseFloatPipe,
   ParseIntPipe,
   Patch,
   Post,
@@ -20,7 +19,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Public } from '../shared/constant/meta-data';
@@ -220,17 +225,26 @@ export class ListingsController {
     return UserBrokerResponseDto.fromEntities(brokers);
   }
 
-  @Get('related/:provinceCode/:lat/:lng')
+  @Get('related/:provinceCode')
   @Public()
+  @ApiQuery({ name: 'lat', required: false, type: Number })
+  @ApiQuery({ name: 'lng', required: false, type: Number })
+  @ApiQuery({ name: 'categoryId', required: false, type: Number })
   async getRelatedListing(
     @Param('provinceCode') provinceCode: string,
-    @Param('lat', ParseFloatPipe) lat: number,
-    @Param('lng', ParseFloatPipe) lng: number,
+    @Query('lat') lat?: string,
+    @Query('lng') lng?: string,
+    @Query('categoryId') categoryId?: string,
   ): Promise<ListingListResponseDto[]> {
+    const latNum = lat ? parseFloat(lat) : undefined;
+    const lngNum = lng ? parseFloat(lng) : undefined;
+    const categoryIdNum = categoryId ? parseInt(categoryId) : undefined;
+
     const results = await this.listingsService.getRelatedListing(
       provinceCode,
-      lat,
-      lng,
+      latNum,
+      lngNum,
+      categoryIdNum,
     );
     return ListingListResponseDto.fromEntities(results);
   }
