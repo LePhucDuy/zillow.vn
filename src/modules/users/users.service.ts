@@ -14,6 +14,7 @@ import { PaginationService } from '../shared/service/pagination.service';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserEntity } from './entities/user.entity';
+import { UserResponseDto } from './dto/response/user-response.dto';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
@@ -117,9 +118,6 @@ export class UsersService extends BaseService<UserEntity> {
         );
         user.avatar = uploadedFile.fileName;
       }
-
-      console.log('input', user);
-
       return await repo.save(user);
     });
   }

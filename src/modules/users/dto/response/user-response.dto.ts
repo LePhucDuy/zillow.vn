@@ -3,8 +3,14 @@ import {
   BrokerResponseDto,
   IBrokerResponseDto,
 } from '@/modules/brokers/dto/response/broker-response.dto';
-import { IProvinceResponseDto } from '@/modules/geography/dto/province-response.dto';
-import { IWardResponseDto } from '@/modules/geography/dto/ward-response.dto';
+import {
+  IProvinceResponseDto,
+  ProvinceResponseDto,
+} from '@/modules/geography/dto/province-response.dto';
+import {
+  IWardResponseDto,
+  WardResponseDto,
+} from '@/modules/geography/dto/ward-response.dto';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
@@ -13,6 +19,10 @@ import { Exclude, Expose } from 'class-transformer';
 export interface IUserResponseDto {
   id?: number;
   fullName?: string;
+  citizenId?: string;
+  citizenIdIssueDate?: string;
+  citizenIdIssuePlace?: string;
+  password?: string;
   gender?: Gender;
   dateOfBirth?: Date;
   email?: string;
@@ -34,6 +44,54 @@ export interface IUserResponseDto {
 export class UserResponseDto
   extends BaseResponseDto
   implements IUserResponseDto {}
+
+@Exclude()
+export class UserWithoutPassResponseDto
+  extends BaseResponseDto
+  implements IUserResponseDto
+{
+  @Expose()
+  id?: number;
+  @Expose()
+  fullName?: string;
+  @Expose()
+  citizenId?: string;
+  @Expose()
+  citizenIdIssueDate?: string;
+  @Expose()
+  citizenIdIssuePlace?: string;
+  @Expose()
+  gender?: Gender;
+  @Expose()
+  dateOfBirth?: Date;
+  @Expose()
+  email?: string;
+  @Expose()
+  phone?: string;
+  @Expose()
+  address?: string;
+  @Expose()
+  role?: UserRole;
+  @Expose()
+  provinceCode?: string;
+  @Expose()
+  province?: ProvinceResponseDto;
+  @Expose()
+  wardCode?: string;
+  @Expose()
+  ward?: WardResponseDto;
+  ekycStatus?: Status;
+  @Expose()
+  vneid?: Status;
+  @Expose()
+  isBroker?: boolean;
+  @Expose()
+  avatar?: string;
+  @Expose()
+  avatarUrl?: string | null;
+  @Expose()
+  broker?: BrokerResponseDto;
+}
 
 @Exclude()
 export class UserBasicDetailResponseDto

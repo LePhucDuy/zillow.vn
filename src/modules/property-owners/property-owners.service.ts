@@ -70,21 +70,21 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
 
   async create(
     createPropertyOwnerDto: CreatePropertyOwnerDto,
+    manager?: EntityManager,
   ): Promise<PropertyOwnerEntity> {
-    return this.executeInTransaction(async (manager) => {
-      const { propertyId, ownershipStartDate } = createPropertyOwnerDto;
+    const { propertyId, ownershipStartDate } = createPropertyOwnerDto;
+    const em = manager ?? this.dataSource.manager;
 
-      const property = await this.validateProperty(propertyId, manager);
+    const property = await this.validateProperty(propertyId, em);
 
-      await this.closeCurrentOwner(propertyId, ownershipStartDate, manager);
+    await this.closeCurrentOwner(propertyId, ownershipStartDate, em);
 
-      const newOwner = manager.create(PropertyOwnerEntity, {
-        ...createPropertyOwnerDto,
-        property,
-      });
-
-      return manager.save(PropertyOwnerEntity, newOwner);
+    const newOwner = em.create(PropertyOwnerEntity, {
+      ...createPropertyOwnerDto,
+      property,
     });
+
+    return em.save(PropertyOwnerEntity, newOwner);
   }
 
   async findAll(): Promise<PropertyOwnerEntity[]> {
@@ -102,22 +102,18 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
   async update(
     id: number,
     updatePropertyOwnerDto: UpdatePropertyOwnerDto,
+    manager?: EntityManager,
   ): Promise<PropertyOwnerEntity> {
-    return this.executeInTransaction(async (manager) => {
-      const owner = await manager.findOne(PropertyOwnerEntity, {
-        where: { id },
-      });
-      if (!owner)
-        throw new NotFoundException(`Property owner #${id} không tìm thấy`);
-
-      const merge = manager.merge(
-        PropertyOwnerEntity,
-        owner,
-        updatePropertyOwnerDto,
-      );
-
-      return manager.save(PropertyOwnerEntity, merge);
+    const em = manager ?? this.dataSource.manager;
+    const owner = await em.findOne(PropertyOwnerEntity, {
+      where: { id },
     });
+    if (!owner)
+      throw new NotFoundException(`Property owner #${id} không tìm thấy`);
+
+    const merge = em.merge(PropertyOwnerEntity, owner, updatePropertyOwnerDto);
+
+    return em.save(PropertyOwnerEntity, merge);
   }
 
   async remove(id: number): Promise<void> {
