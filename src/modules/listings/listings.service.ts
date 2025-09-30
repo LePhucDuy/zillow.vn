@@ -467,8 +467,8 @@ export class ListingsService extends BaseService<ListingEntity> {
       });
 
       property = property
-        ? await this.propertiesService.update(property.id, propertyDto)
-        : await this.propertiesService.create(propertyDto);
+        ? await this.propertiesService.update(property.id, propertyDto, manager)
+        : await this.propertiesService.create(propertyDto, manager);
 
       const propertyEntity = await this.propertiesService.findOne({
         where: { id: property.id },
@@ -489,8 +489,10 @@ export class ListingsService extends BaseService<ListingEntity> {
             propertyOwnerDto,
           );
         } else {
-          propertyOwner =
-            await this.propertyOwnersService.create(propertyOwnerDto);
+          propertyOwner = await this.propertyOwnersService.create(
+            propertyOwnerDto,
+            manager,
+          );
 
           const newConnection = this.ownerPropertyRepo.create({
             property: propertyEntity,

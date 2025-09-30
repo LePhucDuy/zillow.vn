@@ -25,55 +25,58 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     super(propertyRepository);
   }
 
-  async create(createPropertyDto: CreatePropertyDto): Promise<PropertyEntity> {
+  async create(
+    createPropertyDto: CreatePropertyDto,
+    manager?: EntityManager,
+  ): Promise<PropertyEntity> {
     await this.validator.validateCreate(createPropertyDto);
 
-    return this.executeInTransaction(async (manager: EntityManager) => {
-      const province = await manager.findOne(ProvinceEntity, {
-        where: { code: createPropertyDto.provinceCode },
-      });
-      const ward = await manager.findOne(WardEntity, {
-        where: { code: createPropertyDto.wardCode },
-      });
+    const em = manager ?? this.dataSource.manager;
 
-      const property = manager.create(PropertyEntity, {
-        ...createPropertyDto,
-        province: { code: province!.code },
-        ward: { code: ward!.code },
-      });
-      property.uniqueIdentifier = `${property.province!.code}_${property.uniqueIdentifier}`;
-
-      property.title = `${property.address}, ${ward?.name || ''}, ${
-        province?.name || ''
-      }`;
-      property.slug =
-        StringUtil.generateSlug(property.title) +
-        '-' +
-        property.uniqueIdentifier;
-
-      return manager.save(PropertyEntity, property);
+    const province = await em.findOne(ProvinceEntity, {
+      where: { code: createPropertyDto.provinceCode },
     });
+    const ward = await em.findOne(WardEntity, {
+      where: { code: createPropertyDto.wardCode },
+    });
+
+    if (!province || !ward) {
+      throw new Error('Province or ward not found');
+    }
+
+    const property = em.create(PropertyEntity, {
+      ...createPropertyDto,
+      province,
+      ward,
+    });
+
+    property.uniqueIdentifier = `${province.code}_${property.uniqueIdentifier}`;
+    property.title = `${property.address}, ${ward.name}, ${province.name}`;
+    property.slug =
+      StringUtil.generateSlug(property.title) + '-' + property.uniqueIdentifier;
+
+    return em.save(PropertyEntity, property);
   }
 
   async update(
     id: number,
     updatePropertyDto: UpdatePropertyDto,
+    manager?: EntityManager,
   ): Promise<PropertyEntity> {
-    return this.executeInTransaction(async (manager) => {
-      await this.validator.validateUpdate(updatePropertyDto, id);
+    await this.validator.validateUpdate(updatePropertyDto, id);
+    const em = manager ?? this.dataSource.manager;
 
-      let property = await manager.findOne(PropertyEntity, {
-        where: { id },
-      });
-      if (!property) {
-        throw new NotFoundException(`Property with id ${id} not found`);
-      }
-
-      property = manager.merge(PropertyEntity, property, updatePropertyDto);
-
-      property.title = property.address;
-      return manager.save(PropertyEntity, property);
+    let property = await em.findOne(PropertyEntity, {
+      where: { id },
     });
+    if (!property) {
+      throw new NotFoundException(`Property with id ${id} not found`);
+    }
+
+    property = em.merge(PropertyEntity, property, updatePropertyDto);
+
+    property.title = property.address;
+    return em.save(PropertyEntity, property);
   }
 
   async paginate(paginationQuery: PaginationQueryDto) {

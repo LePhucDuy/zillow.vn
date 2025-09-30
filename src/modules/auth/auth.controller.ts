@@ -23,7 +23,10 @@ import {
 import { Public } from '../shared/constant/meta-data';
 import { CreateUserDto } from '../users/dto/request/create-user.dto';
 import { UpdateUserDto } from '../users/dto/request/update-user.dto';
-import { UserResponseDto } from '../users/dto/response/user-response.dto';
+import {
+  UserResponseDto,
+  UserWithoutPassResponseDto,
+} from '../users/dto/response/user-response.dto';
 import { UserEntity } from '../users/entities/user.entity';
 import { AuthService } from './auth.service';
 import { ChangePasswordDto } from './dto/request/change-password.dto';
@@ -61,14 +64,18 @@ export class AuthController {
     description: 'User registration data',
   })
   @SerializeOptions({ type: UserEntity })
-  async signUp(@Body() input: CreateUserDto): Promise<UserResponseDto> {
+  async signUp(
+    @Body() input: CreateUserDto,
+  ): Promise<UserWithoutPassResponseDto> {
     const signupData = {
       ...input,
       role: UserRole.USER,
       status: Status.PENDING,
     };
 
-    return this.authService.signUpUser(signupData);
+    const user = await this.authService.signUpUser(signupData);
+
+    return UserWithoutPassResponseDto.fromEntity(user);
   }
 
   @Patch('profile')
@@ -81,10 +88,12 @@ export class AuthController {
     @CurrentUser() user: AuthEntity,
     @Body() input: UpdateUserDto,
     @UploadedFile() avatar?: Express.Multer.File,
-  ): Promise<UserResponseDto> {
+  ): Promise<UserWithoutPassResponseDto> {
     input.avatar = avatar;
-    return this.authService.updateCurrentUser(user.id, input);
+    const auth = await this.authService.updateCurrentUser(user.id, input);
+    return UserWithoutPassResponseDto.fromEntity(auth);
   }
+
   @Patch('profile/change-avatar')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
@@ -93,11 +102,12 @@ export class AuthController {
   async updateAvatarUser(
     @CurrentUser() user: AuthEntity,
     @UploadedFile() avatar?: Express.Multer.File,
-  ): Promise<UserResponseDto> {
+  ): Promise<UserWithoutPassResponseDto> {
     if (!avatar) {
       throw new Error('Avatar file is required');
     }
-    return this.authService.updateAvatartUser(user.id, avatar);
+    const auth = await this.authService.updateAvatartUser(user.id, avatar);
+    return UserWithoutPassResponseDto.fromEntity(auth);
   }
 
   @Patch('profile/change-password')
@@ -114,8 +124,8 @@ export class AuthController {
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  getProfile(@CurrentUser() user: AuthEntity): UserResponseDto {
-    return user;
+  getProfile(@CurrentUser() user: AuthEntity): UserWithoutPassResponseDto {
+    return UserWithoutPassResponseDto.fromEntity(user);
   }
 
   @Post('reset-password')
