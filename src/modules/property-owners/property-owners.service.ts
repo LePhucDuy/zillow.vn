@@ -11,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, EntityManager, DataSource, IsNull } from 'typeorm';
 import { PropertyEntity } from '../properties/entities/property.entity';
 import { PropertyOwnerPropertyEntity } from './entities/property-owner-properties.entity';
+import dayjs from 'dayjs';
 
 @Injectable()
 export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
@@ -23,20 +24,12 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
     super(propertyOwnerRepository);
   }
 
-  private async executeInTransaction<T>(
-    operation: (manager: EntityManager) => Promise<T>,
-  ): Promise<T> {
-    return this.dataSource.transaction(async (manager) => {
-      return operation(manager);
-    });
-  }
-
   private async validateProperty(propertyId: number, manager: EntityManager) {
     const property = await manager.findOne(PropertyEntity, {
       where: { id: propertyId },
     });
     if (!property) {
-      throw new NotFoundException(`Property #${propertyId} không tồn tại`);
+      throw new NotFoundException(`Bất động sản #${propertyId} không tồn tại`);
     }
     return property;
   }
@@ -59,7 +52,7 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
         new Date(currentOwner.ownershipStartDate) > new Date(ownershipStartDate)
       ) {
         throw new ConflictException(
-          'ownershipStartDate mới phải sau ownershipStartDate hiện tại',
+          `Ngày sở hữu của chủ mới phải sau ${dayjs(currentOwner.ownershipStartDate).format('DD-MM-YYYY')}`,
         );
       }
 
@@ -108,8 +101,7 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
     const owner = await em.findOne(PropertyOwnerEntity, {
       where: { id },
     });
-    if (!owner)
-      throw new NotFoundException(`Property owner #${id} không tìm thấy`);
+    if (!owner) throw new NotFoundException(`Chủ sở hữu #${id} không tìm thấy`);
 
     const merge = em.merge(PropertyOwnerEntity, owner, updatePropertyOwnerDto);
 
@@ -120,7 +112,7 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
     const result = await this.propertyOwnerRepository.delete(id);
 
     if (result.affected === 0) {
-      throw new NotFoundException(`Property owner với id ${id} không tồn tại`);
+      throw new NotFoundException(`Chủ sở hữu với id ${id} không tồn tại`);
     }
   }
 }
