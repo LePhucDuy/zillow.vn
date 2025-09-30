@@ -45,6 +45,9 @@ import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-pr
 import { PropertyOwnerEntity } from '../property-owners/entities/property-owner.entity';
 import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
 import { ListingListResponseDto } from './dto/response/listing-response.dto';
+import { ProvinceEntity } from '../geography/entities/province.entity';
+import { WardEntity } from '../geography/entities/ward.entity';
+import { PropertyUtil } from '@/core/utils/property.util';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -72,10 +75,10 @@ export class ListingsService extends BaseService<ListingEntity> {
     return this.dataSource.transaction((manager) => callback(manager));
   }
 
-  async ensurePropertyExist(identifier: {
-    id?: number;
-    uniqueIdentifier?: string;
-  }): Promise<PropertyEntity | null> {
+  async ensurePropertyExist(
+    identifier: { id?: number; uniqueIdentifier?: string },
+    manager: EntityManager,
+  ): Promise<PropertyEntity | null> {
     if (!identifier.id && !identifier.uniqueIdentifier) return null;
 
     const where: any[] = [];
@@ -83,7 +86,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     if (identifier.uniqueIdentifier)
       where.push({ uniqueIdentifier: identifier.uniqueIdentifier });
 
-    return this.propertiesService.findOne({ where });
+    return manager.getRepository(PropertyEntity).findOne({ where });
   }
 
   async create(
@@ -462,31 +465,45 @@ export class ListingsService extends BaseService<ListingEntity> {
         (listingSnapshot?.rawData as any)?.propertyOwner ?? {},
       );
 
-      let property = await this.ensurePropertyExist({
-        uniqueIdentifier: propertyDto.uniqueIdentifier,
+      const province = await manager.findOne(ProvinceEntity, {
+        where: { code: propertyDto.provinceCode },
+      });
+      const ward = await manager.findOne(WardEntity, {
+        where: { code: propertyDto.wardCode },
       });
 
-      property = property
-        ? await this.propertiesService.update(property.id, propertyDto, manager)
-        : await this.propertiesService.create(propertyDto, manager);
+      if (!province || !ward) {
+        throw new Error('Province or ward not found');
+      }
 
-      const propertyEntity = await this.propertiesService.findOne({
-        where: { id: property.id },
+      const propertyRepo = manager.getRepository(PropertyEntity);
+
+      const propertyData = PropertyUtil.buildPropertyData(
+        propertyDto,
+        province,
+        ward,
+      );
+
+      await propertyRepo.upsert(propertyData, ['uniqueIdentifier']);
+
+      const identifier = `${propertyDto.provinceCode}_${propertyDto.uniqueIdentifier}`;
+
+      const property = await propertyRepo.findOneOrFail({
+        where: { uniqueIdentifier: identifier },
         relations: ['ownerConnections', 'ownerConnections.owner'],
       });
 
-      let propertyOwner: PropertyOwnerEntity | null = null;
+      if (property) {
+        const owners = property.ownerConnections.map((c) => c.owner);
 
-      if (propertyEntity) {
-        const owners = propertyEntity.ownerConnections.map((c) => c.owner);
-
-        propertyOwner =
+        let propertyOwner =
           owners.find((o) => o.cccd === propertyOwnerDto.cccd) ?? null;
 
         if (propertyOwner) {
           propertyOwner = await this.propertyOwnersService.update(
             propertyOwner.id,
             propertyOwnerDto,
+            manager,
           );
         } else {
           propertyOwner = await this.propertyOwnersService.create(
@@ -494,13 +511,18 @@ export class ListingsService extends BaseService<ListingEntity> {
             manager,
           );
 
-          const newConnection = this.ownerPropertyRepo.create({
-            property: propertyEntity,
+          const ownerPropertyRepo = manager.getRepository(
+            PropertyOwnerPropertyEntity,
+          );
+
+          const newConnection = ownerPropertyRepo.create({
+            property: property,
             owner: propertyOwner,
             ownershipStartDate: propertyOwnerDto.ownershipStartDate,
             ownershipEndDate: propertyOwnerDto.ownershipEndDate ?? null,
           });
-          await this.ownerPropertyRepo.save(newConnection);
+
+          await ownerPropertyRepo.save(newConnection);
         }
       }
 

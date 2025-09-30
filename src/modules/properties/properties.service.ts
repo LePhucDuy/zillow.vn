@@ -12,6 +12,7 @@ import { PaginationService } from '../shared/service/pagination.service';
 import { CreatePropertyDto } from './dto/request/create-property.dto';
 import { UpdatePropertyDto } from './dto/request/update-property.dto';
 import { PropertyEntity } from './entities/property.entity';
+import { PropertyUtil } from '@/core/utils/property.util';
 
 @Injectable()
 export class PropertiesService extends BaseService<PropertyEntity> {
@@ -44,16 +45,13 @@ export class PropertiesService extends BaseService<PropertyEntity> {
       throw new Error('Province or ward not found');
     }
 
-    const property = em.create(PropertyEntity, {
-      ...createPropertyDto,
+    const propertyData = PropertyUtil.buildPropertyData(
+      createPropertyDto,
       province,
       ward,
-    });
+    );
 
-    property.uniqueIdentifier = `${province.code}_${property.uniqueIdentifier}`;
-    property.title = `${property.address}, ${ward.name}, ${province.name}`;
-    property.slug =
-      StringUtil.generateSlug(property.title) + '-' + property.uniqueIdentifier;
+    const property = em.create(PropertyEntity, propertyData);
 
     return em.save(PropertyEntity, property);
   }
