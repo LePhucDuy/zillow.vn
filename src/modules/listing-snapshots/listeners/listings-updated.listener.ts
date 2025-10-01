@@ -17,7 +17,7 @@ export class ListingsUpdatedListener {
       createdById: event.userId,
       rawData: {
         ...event.rawData,
-        createAt: event.createdAt,
+        createdAt: event.createdAt,
         updatedAt: new Date().toISOString(),
       },
       status:

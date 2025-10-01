@@ -14,6 +14,7 @@ import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
 import { CreateListingMediaDto } from './dto/request/create-listing-media.dto';
 import { ListingMediaType } from '@/shared/enums/listing-media-type.enum';
 import { ListingsService } from '@/modules/listings/listings.service';
+import { MinioClientService } from '../minio-client/minio-client.service';
 
 @Injectable()
 export class ListingMediasService {
@@ -23,6 +24,7 @@ export class ListingMediasService {
     @Inject(forwardRef(() => ListingsService))
     private readonly listingService: ListingsService,
     private readonly paginationService: PaginationService,
+    private readonly minioClientService: MinioClientService,
   ) {}
 
   private async ensureListingExist(id: number): Promise<ListingEntity> {
@@ -105,6 +107,7 @@ export class ListingMediasService {
 
   async remove(id: number) {
     const media = await this.findOne(id);
+    await this.minioClientService.deleteFile(media.url);
     await this.listingMediaRepository.remove(media);
     return { success: true };
   }

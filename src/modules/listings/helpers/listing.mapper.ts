@@ -27,6 +27,6 @@ export function toListingSnapshotJson(listing: ListingEntity) {
       numberOfBathrooms: listing.property.numberOfBathrooms,
       legalStatus: listing.property.legalStatus,
     },
-    createAt: listing.createdAt,
+    createdAt: listing.createdAt,
   };
 }

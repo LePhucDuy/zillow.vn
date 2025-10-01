@@ -90,9 +90,17 @@ export class UpdateListingDto {
     return value;
   })
   propertyOwner?: CreatePropertyOwnerDto;
+
+  @IsOptional()
+  @ApiPropertyOptional()
+  authorizationDocumentFileName?: string;
+
+  @IsOptional()
+  @ApiPropertyOptional()
+  legalDocumentFileName?: string;
 }
 export class UpdateListingWithFilesDto extends UpdateListingDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: 'array',
     name: 'files',
     items: { type: 'string', format: 'binary' },
@@ -100,7 +108,7 @@ export class UpdateListingWithFilesDto extends UpdateListingDto {
   })
   files?: any[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: 'string',
     format: 'binary',
     required: false,
@@ -108,7 +116,7 @@ export class UpdateListingWithFilesDto extends UpdateListingDto {
   })
   authorizationDocument?: any;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: 'string',
     format: 'binary',
     required: false,

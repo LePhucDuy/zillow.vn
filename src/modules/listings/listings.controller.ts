@@ -138,8 +138,14 @@ export class ListingsController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: number): Promise<ListingDetailResponseDto> {
-    const entity = await this.listingsService.findListingById(id);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('relations') relations?: string[],
+  ): Promise<ListingDetailResponseDto> {
+    const entity = await this.listingsService.findListingById(
+      id,
+      relations ?? [],
+    );
     return ListingDetailResponseDto.fromEntity(entity);
   }
 
