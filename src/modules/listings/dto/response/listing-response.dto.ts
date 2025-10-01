@@ -200,6 +200,10 @@ export class ListingDetailResponseDto
   @Expose()
   @Type(() => ListingMediaListResponseDto)
   medias?: IListingMediaResponseDto[];
+
+  @Expose()
+  @Type(() => ListingDocumentResponseDto)
+  documents?: IListingDocumentResponseDto[];
 }
 
 @Exclude()

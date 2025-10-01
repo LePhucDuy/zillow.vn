@@ -2,13 +2,14 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { CreatePropertyOwnerDto } from './dto/request/create-property-owner.dto';
 import { UpdatePropertyOwnerDto } from './dto/request/update-property-owner.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PropertyOwnerEntity } from './entities/property-owner.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, EntityManager, DataSource, IsNull } from 'typeorm';
+import { Repository, EntityManager, DataSource, IsNull, Not } from 'typeorm';
 import { PropertyEntity } from '../properties/entities/property.entity';
 import { PropertyOwnerPropertyEntity } from './entities/property-owner-properties.entity';
 import dayjs from 'dayjs';
@@ -25,11 +26,17 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
   }
 
   private async validateProperty(propertyId: number, manager: EntityManager) {
-    const property = await manager.findOne(PropertyEntity, {
-      where: { id: propertyId },
-    });
+    if (propertyId === undefined || propertyId === null) {
+      throw new BadRequestException('Không có property Id');
+    }
+
+    const id = propertyId;
+
+    const repo = manager.getRepository(PropertyEntity);
+    const property = await repo.findOne({ where: { id } });
+
     if (!property) {
-      throw new NotFoundException(`Bất động sản #${propertyId} không tồn tại`);
+      throw new NotFoundException(`Bất động sản #${id} không tồn tại`);
     }
     return property;
   }
@@ -38,27 +45,37 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
     propertyId: number,
     ownershipStartDate: Date,
     manager: EntityManager,
-  ) {
+  ): Promise<PropertyOwnerPropertyEntity | null> {
     const currentOwner = await manager.findOne(PropertyOwnerPropertyEntity, {
       where: {
         propertyId,
         ownershipEndDate: IsNull(),
       },
+      relations: ['owner'],
     });
 
     if (currentOwner) {
       if (
         currentOwner.ownershipStartDate &&
-        new Date(currentOwner.ownershipStartDate) > new Date(ownershipStartDate)
+        dayjs(ownershipStartDate).isBefore(currentOwner.ownershipStartDate)
       ) {
         throw new ConflictException(
-          `Ngày sở hữu của chủ mới phải sau ${dayjs(currentOwner.ownershipStartDate).format('DD-MM-YYYY')}`,
+          `Ngày sở hữu của chủ mới phải sau hoặc bằng ${dayjs(
+            currentOwner.ownershipStartDate,
+          ).format('DD-MM-YYYY')}`,
         );
       }
 
-      currentOwner.ownershipEndDate = new Date(ownershipStartDate);
+      currentOwner.ownershipEndDate = dayjs(ownershipStartDate)
+        .subtract(1, 'second')
+        .toDate();
+
       await manager.save(PropertyOwnerPropertyEntity, currentOwner);
+
+      return currentOwner;
     }
+
+    return null;
   }
 
   async create(
@@ -70,10 +87,37 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
 
     const property = await this.validateProperty(propertyId, em);
 
+    console.log(
+      'ownershipStartDate',
+      dayjs(ownershipStartDate).format('YYYY-MM-DD HH:mm:ss'),
+    );
+
+    // Check: nếu có chủ cũ với endDate > ownershipStartDate -> lỗi
+    const conflictOwner = await em.findOne(PropertyOwnerPropertyEntity, {
+      where: {
+        propertyId,
+        ownershipEndDate: Not(IsNull()),
+      },
+      order: { ownershipEndDate: 'DESC' }, // lấy chủ kết thúc gần nhất
+    });
+    if (
+      conflictOwner?.ownershipEndDate &&
+      dayjs(ownershipStartDate).isBefore(conflictOwner.ownershipEndDate)
+    ) {
+      throw new ConflictException(
+        `Ngày bắt đầu của chủ mới phải sau hoặc bằng ngày kết thúc của chủ trước (${dayjs(
+          conflictOwner.ownershipEndDate,
+        ).format('DD-MM-YYYY HH:mm:ss')})`,
+      );
+    }
+
+    // Đóng chủ sở hữu hiện tại (nếu có)
     await this.closeCurrentOwner(propertyId, ownershipStartDate, em);
 
+    // Tạo mới chủ sở hữu
     const newOwner = em.create(PropertyOwnerEntity, {
       ...createPropertyOwnerDto,
+      ownershipStartDate: dayjs(ownershipStartDate).toDate(),
       property,
     });
 

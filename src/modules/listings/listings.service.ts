@@ -1,10 +1,6 @@
 import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
@@ -42,9 +38,7 @@ import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { ListingStatusEvent } from './events/listings-status.event';
 import { PropertyOwnersService } from '../property-owners/property-owners.service';
 import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
-import { PropertyOwnerEntity } from '../property-owners/entities/property-owner.entity';
 import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
-import { ListingListResponseDto } from './dto/response/listing-response.dto';
 import { ProvinceEntity } from '../geography/entities/province.entity';
 import { WardEntity } from '../geography/entities/ward.entity';
 import { PropertyUtil } from '@/core/utils/property.util';
@@ -126,14 +120,12 @@ export class ListingsService extends BaseService<ListingEntity> {
             listing.id,
             ListingDocumentType.AUTHORIZATION,
           );
-        await this.listingDocumentsService.create(
-          {
-            listingId: listing.id,
-            fileType: ListingDocumentType.AUTHORIZATION,
+        rawListingData = {
+          ...rawListingData,
+          authorizationDocument: {
             fileName: docFile.fileName,
           },
-          manager,
-        );
+        };
       }
 
       if (legalDocument) {
@@ -143,25 +135,19 @@ export class ListingsService extends BaseService<ListingEntity> {
             listing.id,
             ListingDocumentType.LEGAL,
           );
-        await this.listingDocumentsService.create(
-          {
-            listingId: listing.id,
-            fileType: ListingDocumentType.LEGAL,
+        rawListingData = {
+          ...rawListingData,
+          legalDocument: {
             fileName: docFile.fileName,
           },
-          manager,
-        );
+        };
       }
       return listing;
     }).then((listing) => {
       // TODO: for notification system in future
       this.eventEmitter.emit(
         ListingsRegisteredEvent.name,
-        new ListingsRegisteredEvent(
-          listing.id,
-          user.id,
-          rawListingData ?? createListingDto,
-        ),
+        new ListingsRegisteredEvent(listing.id, user.id, rawListingData),
       );
       return listing;
     });
@@ -328,14 +314,21 @@ export class ListingsService extends BaseService<ListingEntity> {
             listing.id,
             ListingDocumentType.AUTHORIZATION,
           );
-        await this.listingDocumentsService.create(
-          {
-            listingId: listing.id,
-            fileType: ListingDocumentType.AUTHORIZATION,
+        rawListingData = {
+          ...rawListingData,
+          authorizationDocument: {
             fileName: docFile.fileName,
           },
-          manager,
-        );
+        };
+      } else {
+        const { authorizationDocumentFileName, ...restRawListingData } =
+          rawListingData || {};
+        rawListingData = {
+          ...restRawListingData,
+          authorizationDocument: {
+            fileName: rawListingData.authorizationDocumentFileName,
+          },
+        };
       }
 
       if (legalDocument) {
@@ -345,14 +338,21 @@ export class ListingsService extends BaseService<ListingEntity> {
             listing.id,
             ListingDocumentType.LEGAL,
           );
-        await this.listingDocumentsService.create(
-          {
-            listingId: listing.id,
-            fileType: ListingDocumentType.LEGAL,
+        rawListingData = {
+          ...rawListingData,
+          legalDocument: {
             fileName: docFile.fileName,
           },
-          manager,
-        );
+        };
+      } else {
+        const { legalDocumentFileName, ...restRawListingData } =
+          rawListingData || {};
+        rawListingData = {
+          ...restRawListingData,
+          legalDocument: {
+            fileName: rawListingData.legalDocumentFileName,
+          },
+        };
       }
 
       return listing;
@@ -363,7 +363,7 @@ export class ListingsService extends BaseService<ListingEntity> {
         new ListingsUpdatedEvent(
           listing.id,
           user.id,
-          rawListingData ?? dto,
+          rawListingData,
           listing.createdAt,
           listing.status,
         ),
@@ -386,11 +386,21 @@ export class ListingsService extends BaseService<ListingEntity> {
     });
   }
 
-  async findListingById(id: number): Promise<ListingEntity | null> {
-    const listing = await this.findOneById(id);
-    if (!listing)
-      throw new NotFoundException(`Không thấy tin tức với mã ${id}`);
-    return listing;
+  async findListingById(
+    id: number,
+    relations: string[] = [],
+  ): Promise<ListingEntity | null> {
+    if (!relations) {
+      const listing = await this.findOneById(id);
+      if (!listing)
+        throw new NotFoundException(`Không thấy tin tức với mã ${id}`);
+      return listing;
+    }
+
+    return this.listingRepository.findOne({
+      where: { id },
+      relations,
+    });
   }
 
   async findListingsBySlug(slug: string): Promise<ListingEntity[]> {
@@ -429,6 +439,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     const snapshot = await this.listingSnapshotsService.findLatestSnapshots(
       listing.id,
     );
+
     if (!snapshot) throw new NotFoundException();
 
     return this.executeWithTransaction(async (manager) => {
@@ -465,6 +476,57 @@ export class ListingsService extends BaseService<ListingEntity> {
         (listingSnapshot?.rawData as any)?.propertyOwner ?? {},
       );
 
+      const document = await this.listingDocumentsService.findByListingIdOrNull(
+        listingSnapshot.listingId,
+      );
+
+      const legalDocument = (listingSnapshot?.rawData as any)?.legalDocument;
+      const authorizationDocument = (listingSnapshot?.rawData as any)
+        ?.authorizationDocument;
+      if (!document) {
+        if (legalDocument?.fileName) {
+          await this.listingDocumentsService.create(
+            {
+              listingId: listingSnapshot.listingId,
+              fileType: ListingDocumentType.LEGAL,
+              fileName: legalDocument.fileName,
+            },
+            manager,
+          );
+        } else if (authorizationDocument?.fileName) {
+          await this.listingDocumentsService.create(
+            {
+              listingId: listingSnapshot.listingId,
+              fileType: ListingDocumentType.LEGAL,
+              fileName: authorizationDocument.fileName,
+            },
+            manager,
+          );
+        }
+      } else {
+        if (legalDocument?.fileName) {
+          await this.listingDocumentsService.updateByListingId(
+            listingSnapshot.listingId,
+            {
+              listingId: listingSnapshot.listingId,
+              fileType: ListingDocumentType.LEGAL,
+              fileName: legalDocument.fileName,
+            },
+            manager,
+          );
+        } else if (authorizationDocument?.fileName) {
+          await this.listingDocumentsService.updateByListingId(
+            listingSnapshot.listingId,
+            {
+              listingId: listingSnapshot.listingId,
+              fileType: ListingDocumentType.LEGAL,
+              fileName: authorizationDocument.fileName,
+            },
+            manager,
+          );
+        }
+      }
+
       const province = await manager.findOne(ProvinceEntity, {
         where: { code: propertyDto.provinceCode },
       });
@@ -495,7 +557,6 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       if (property) {
         const owners = property.ownerConnections.map((c) => c.owner);
-
         let propertyOwner =
           owners.find((o) => o.cccd === propertyOwnerDto.cccd) ?? null;
 
@@ -506,8 +567,11 @@ export class ListingsService extends BaseService<ListingEntity> {
             manager,
           );
         } else {
-          propertyOwner = await this.propertyOwnersService.create(
-            propertyOwnerDto,
+          const propertyOwner = await this.propertyOwnersService.create(
+            {
+              ...propertyOwnerDto,
+              propertyId: property.id,
+            },
             manager,
           );
 

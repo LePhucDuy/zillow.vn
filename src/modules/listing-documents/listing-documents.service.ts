@@ -49,6 +49,15 @@ export class ListingDocumentsService {
     return document;
   }
 
+  async findByListingIdOrNull(
+    listingId: number,
+  ): Promise<ListingDocumentEntity | null> {
+    const document = await this.listingDocumentRepository.findOne({
+      where: { listingId },
+    });
+    return document ?? null;
+  }
+
   async update(
     id: number,
     updateDto: UpdateListingDocumentDto,
@@ -56,6 +65,26 @@ export class ListingDocumentsService {
     const document = await this.findOne(id);
     Object.assign(document, updateDto);
     return this.listingDocumentRepository.save(document);
+  }
+
+  async updateByListingId(
+    listingId: number,
+    updateDto: UpdateListingDocumentDto,
+    manager?: EntityManager,
+  ): Promise<ListingDocumentEntity> {
+    const document = await this.listingDocumentRepository.findOne({
+      where: { listingId },
+      relations: ['listing'],
+    });
+    if (!document) {
+      throw new NotFoundException(
+        `Document with listingId ${listingId} not found`,
+      );
+    }
+    Object.assign(document, updateDto);
+    return manager
+      ? manager.save(document)
+      : this.listingDocumentRepository.save(document);
   }
 
   async remove(id: number): Promise<void> {
