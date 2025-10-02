@@ -219,18 +219,6 @@ export class ListingsController {
     return this.listingsService.remove(+id);
   }
 
-  @Get(':propertyId/brokers')
-  @Public()
-  async getBrokersUploadListingsByPropertyId(
-    @Param('propertyId', ParseIntPipe) propertyId: number,
-  ): Promise<UserBrokerResponseDto[]> {
-    const brokers =
-      await this.listingsService.getBrokersUploadListingsByPropertyId(
-        propertyId,
-      );
-    return UserBrokerResponseDto.fromEntities(brokers);
-  }
-
   @Get('related/:provinceCode')
   @Public()
   @ApiQuery({ name: 'lat', required: false, type: Number })
@@ -253,5 +241,18 @@ export class ListingsController {
       categoryIdNum,
     );
     return ListingListResponseDto.fromEntities(results);
+  }
+
+  @Get('by-broker/:brokerId/:propertyId')
+  @Public()
+  async getListingByBrokerAndProperty(
+    @Param('brokerId') brokerId: number,
+    @Param('propertyId') propertyId: number,
+  ): Promise<ListingDetailResponseDto> {
+    const entity = await this.listingsService.getListingByBroker(
+      brokerId,
+      propertyId,
+    );
+    return ListingDetailResponseDto.fromEntity(entity);
   }
 }

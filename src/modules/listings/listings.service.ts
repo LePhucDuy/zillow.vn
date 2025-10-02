@@ -566,6 +566,19 @@ export class ListingsService extends BaseService<ListingEntity> {
             propertyOwnerDto,
             manager,
           );
+
+          const ownerPropertyRepo = manager.getRepository(
+            PropertyOwnerPropertyEntity,
+          );
+
+          const newConnection = ownerPropertyRepo.create({
+            property: property,
+            owner: propertyOwner,
+            ownershipStartDate: propertyOwnerDto.ownershipStartDate,
+            ownershipEndDate: propertyOwnerDto.ownershipEndDate ?? null,
+          });
+
+          await ownerPropertyRepo.save(newConnection);
         } else {
           const propertyOwner = await this.propertyOwnersService.create(
             {
@@ -674,9 +687,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     });
   }
 
-  async getBrokersUploadListingsByPropertyId(
-    propertyId: number,
-  ): Promise<UserEntity[]> {
+  async getBrokersByPropertyId(propertyId: number): Promise<ListingEntity[]> {
     const listings = await this.listingRepository.find({
       where: {
         propertyId,
@@ -685,15 +696,7 @@ export class ListingsService extends BaseService<ListingEntity> {
       relations: ['user', 'user.broker'],
     });
 
-    const users = listings
-      .map((l) => l.user)
-      .filter((u): u is UserEntity => !!u);
-
-    const uniqueUsers = Array.from(
-      new Map(users.map((u) => [u.id, u])).values(),
-    );
-
-    return uniqueUsers;
+    return listings;
   }
 
   async getRelatedListing(
@@ -743,5 +746,18 @@ export class ListingsService extends BaseService<ListingEntity> {
     }
 
     return qb.take(10).getMany();
+  }
+
+  async getListingByBroker(
+    userId: number,
+    propertyId: number,
+  ): Promise<ListingEntity | null> {
+    return this.findOne({
+      where: {
+        userId,
+        propertyId,
+      },
+      relations: ['property', 'user'],
+    });
   }
 }

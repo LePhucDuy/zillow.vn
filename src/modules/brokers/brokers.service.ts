@@ -21,6 +21,8 @@ import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { BrokerEntity } from './entities/broker.entity';
 import { BrokerRegisteredEvent } from './events/broker-registered.event';
 import { BrokerRemovedEvent } from './events/broker-removed.event';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { ListingsService } from '../listings/listings.service';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
@@ -34,6 +36,7 @@ export class BrokersService extends BaseService<BrokerEntity> {
     private readonly paginationService: PaginationService,
     private readonly brokerCertificatesService: BrokerCertificatesService,
     private readonly brokerCertificateFilesService: BrokerCertificateFilesService,
+    private readonly listingService: ListingsService,
     private readonly eventEmitter: EventEmitter2,
   ) {
     super(brokerRepository);
@@ -229,5 +232,21 @@ export class BrokersService extends BaseService<BrokerEntity> {
     if (exists) {
       throw new ConflictException('Mã số thuế đã tồn tại');
     }
+  }
+
+  async getBrokersUploadListingsByPropertyId(
+    propertyId: number,
+  ): Promise<UserEntity[]> {
+    const listings =
+      await this.listingService.getBrokersByPropertyId(propertyId);
+    const users = listings
+      .map((l) => l.user)
+      .filter((u): u is UserEntity => !!u);
+
+    const uniqueUsers = Array.from(
+      new Map(users.map((u) => [u.id, u])).values(),
+    );
+
+    return uniqueUsers;
   }
 }
