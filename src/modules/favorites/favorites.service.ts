@@ -20,7 +20,7 @@ export class FavoritesService {
     private readonly propertyService: PropertiesService,
 
     private readonly listingService: ListingsService,
-  ) { }
+  ) {}
 
   async addToFavorites(
     user: UserEntity,
@@ -51,7 +51,6 @@ export class FavoritesService {
     await this.favoriteRepo.remove(fav);
   }
 
-
   async listFavorites(user: UserEntity): Promise<any[]> {
     const favoriteProperties = await this.favoriteRepo.find({
       where: { user: { id: user.id } },
@@ -64,17 +63,17 @@ export class FavoritesService {
         const slug = fav.property.slug;
         let featuredOrLatestListing;
         try {
-          const allListingsForProperty = await this.listingService.findListingsBySlug(slug);
+          const allListingsForProperty =
+            await this.listingService.findListingsBySlug(slug);
           allListingsForProperty.sort((a, b) => {
             if (a.isFeatured && !b.isFeatured) return -1;
             if (!a.isFeatured && b.isFeatured) return 1;
             return b.createdAt.getTime() - a.createdAt.getTime();
           });
           featuredOrLatestListing = allListingsForProperty[0];
-        }
-        catch (e) {
+        } catch (e) {
           if (e instanceof NotFoundException) {
-            featuredOrLatestListing = null
+            featuredOrLatestListing = null;
           }
         }
 

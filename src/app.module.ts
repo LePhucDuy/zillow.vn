@@ -28,6 +28,7 @@ import escoApiConfig from './config/esco-api.config';
 import { ListingCategoriesModule } from './modules/listing-categories/listing-categories.module';
 import { ListingSnapshotsModule } from './modules/listing-snapshots/listing-snapshots.module';
 import { NotificationModule } from './modules/notification/notification.module';
+import { SupportTicketsModule } from './modules/support_tickets/support-tickets.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -61,6 +62,7 @@ import { NotificationModule } from './modules/notification/notification.module';
     WebConfigModule,
     FavoritesModule,
     NotificationModule,
+    SupportTicketsModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,5 +1,6 @@
 import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
+import { SupportTicketEntity } from '@/modules/support_tickets/entities/support-tickets.entity';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
@@ -158,6 +159,9 @@ export class UserEntity {
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.user)
   favorites: FavoriteEntity[];
+
+  @OneToMany(() => SupportTicketEntity, (ticket) => ticket.responsedBy)
+  supportTickets: SupportTicketEntity[];
 
   get isBroker() {
     return this.brokerStatus === BrokerStatus.APPROVED;

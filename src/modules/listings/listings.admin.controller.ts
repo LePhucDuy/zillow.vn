@@ -1,4 +1,3 @@
-import { CurrentUser } from '@/core/decorator/user.decorator';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
 import {
@@ -17,10 +16,8 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../shared/constant/meta-data';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
-import { UserEntity } from '../users/entities/user.entity';
 import { ListingPaginateWithUserId } from './dto/request/listing-paginate.dto';
 import { ListingRejectedDto } from './dto/request/listing-rejected.dto';
-import { UpdateListingDto } from './dto/request/update-listing.dto';
 import { ListingListResponseDto } from './dto/response/listing-response.dto';
 import { ListingEntity } from './entities/listing.entity';
 import { ListingsService } from './listings.service';
