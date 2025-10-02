@@ -8,6 +8,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   UploadedFiles,
@@ -24,6 +25,8 @@ import {
   CreateBrokerWithFilesDto,
 } from './dto/request/create-broker.dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
+import { Public } from '../shared/constant/meta-data';
+import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
 
 @Controller({
   path: 'brokers',
@@ -60,6 +63,18 @@ export class BrokersController {
   @Get(':id')
   async findOne(@Param('id') id: number) {
     return await this.brokersService.findOne({ where: { id } });
+  }
+
+  @Get('by-property/:propertyId')
+  @Public()
+  async getBrokersUploadListingsByPropertyId(
+    @Param('propertyId', ParseIntPipe) propertyId: number,
+  ): Promise<UserBrokerResponseDto[]> {
+    const brokers =
+      await this.brokersService.getBrokersUploadListingsByPropertyId(
+        propertyId,
+      );
+    return UserBrokerResponseDto.fromEntities(brokers);
   }
 
   @Patch()
