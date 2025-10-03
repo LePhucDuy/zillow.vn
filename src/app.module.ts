@@ -29,6 +29,7 @@ import { ListingCategoriesModule } from './modules/listing-categories/listing-ca
 import { ListingSnapshotsModule } from './modules/listing-snapshots/listing-snapshots.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { SupportTicketsModule } from './modules/support_tickets/support-tickets.module';
+import { UserAnalyticsModule } from './modules/user-analytics/user-analytics.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -63,6 +64,7 @@ import { SupportTicketsModule } from './modules/support_tickets/support-tickets.
     FavoritesModule,
     NotificationModule,
     SupportTicketsModule,
+    UserAnalyticsModule,
   ],
   controllers: [AppController],
   providers: [

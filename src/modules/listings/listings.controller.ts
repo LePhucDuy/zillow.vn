@@ -49,7 +49,6 @@ import {
   ListingListResponseDto,
 } from './dto/response/listing-response.dto';
 import { ListingsService } from './listings.service';
-import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
 
 @Controller({
   path: 'listings',
