@@ -23,10 +23,7 @@ import {
 import { Public } from '../shared/constant/meta-data';
 import { CreateUserDto } from '../users/dto/request/create-user.dto';
 import { UpdateUserDto } from '../users/dto/request/update-user.dto';
-import {
-  UserResponseDto,
-  UserWithoutPassResponseDto,
-} from '../users/dto/response/user-response.dto';
+import { UserWithoutPassResponseDto } from '../users/dto/response/user-response.dto';
 import { UserEntity } from '../users/entities/user.entity';
 import { AuthService } from './auth.service';
 import { ChangePasswordDto } from './dto/request/change-password.dto';

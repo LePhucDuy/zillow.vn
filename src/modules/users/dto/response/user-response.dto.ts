@@ -80,6 +80,7 @@ export class UserWithoutPassResponseDto
   wardCode?: string;
   @Expose()
   ward?: WardResponseDto;
+  @Expose()
   ekycStatus?: Status;
   @Expose()
   vneid?: Status;
