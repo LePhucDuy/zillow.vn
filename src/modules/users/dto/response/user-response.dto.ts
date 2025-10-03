@@ -11,6 +11,7 @@ import {
   IWardResponseDto,
   WardResponseDto,
 } from '@/modules/geography/dto/ward-response.dto';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
@@ -82,6 +83,8 @@ export class UserWithoutPassResponseDto
   ward?: WardResponseDto;
   @Expose()
   ekycStatus?: Status;
+  @Expose()
+  brokerStatus: BrokerStatus;
   @Expose()
   vneid?: Status;
   @Expose()
