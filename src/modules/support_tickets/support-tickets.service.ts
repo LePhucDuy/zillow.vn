@@ -1,13 +1,13 @@
 import { SupportTicketEntity } from '@/modules/support_tickets/entities/support-tickets.entity';
+import { SupportTicketStatus } from '@/shared/enums/support-ticket.enum';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindManyOptions, Raw, Repository } from 'typeorm';
-import { CreateSupportTicketDto } from './dto/create-support-tickets.dto';
-import { UserEntity } from '../users/entities/user.entity';
 import { PaginationService } from '../shared/service/pagination.service';
-import { UpdateSupportTicketDto } from './dto/update-support-tickets.dto';
-import { SupportTicketStatus } from '@/shared/enums/support-ticket.enum';
+import { UserEntity } from '../users/entities/user.entity';
+import { CreateSupportTicketDto } from './dto/create-support-tickets.dto';
 import { FilterSupportTicketsDto } from './dto/filter-support-tickets-dto';
+import { UpdateSupportTicketDto } from './dto/update-support-tickets.dto';
 
 @Injectable()
 export class SupportTicketsService {

@@ -4,7 +4,6 @@ import { LegalDocumentStatus } from '@/shared/enums/legal-document-status.enum';
 import { ListingCategoryType } from '@/shared/enums/listing-category-type';
 import { PropertyDirection } from '@/shared/enums/property-direction.enum';
 import { PropertyStatus } from '@/shared/enums/property-status.enum';
-import { ListingSortBy, SortOrder } from '@/shared/enums/sort.enum';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 
