@@ -11,7 +11,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../shared/constant/meta-data';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { PropertyPaginateUserDto } from './dto/request/property-paginate.dto';
 import {
   PropertyDetailResponseDto,
   PropertyPaginationResponseDto,
@@ -41,10 +41,9 @@ export class PropertiesAdminController {
 
   @Get()
   async paginate(
-    @Query() paginationQuery: PaginationQueryDto,
+    @Query() filter: PropertyPaginateUserDto,
   ): Promise<PropertyPaginationResponseDto> {
-    const { meta, result } =
-      await this.propertiesService.paginate(paginationQuery);
+    const { meta, result } = await this.propertiesService.paginate(filter);
 
     return {
       meta,

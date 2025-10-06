@@ -1,18 +1,23 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
+import { PropertyUtil } from '@/core/utils/property.util';
 import { PropertyValidator } from '@/modules/properties/helpers/property.validator';
-import { StringUtil } from '@/shared/utils/string.util';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, Repository } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  FindManyOptions,
+  Raw,
+  Repository,
+} from 'typeorm';
 import { ProvinceEntity } from '../geography/entities/province.entity';
 import { WardEntity } from '../geography/entities/ward.entity';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
 import { CreatePropertyDto } from './dto/request/create-property.dto';
+import { PropertyPaginateUserDto } from './dto/request/property-paginate.dto';
 import { UpdatePropertyDto } from './dto/request/update-property.dto';
 import { PropertyEntity } from './entities/property.entity';
-import { PropertyUtil } from '@/core/utils/property.util';
 
 @Injectable()
 export class PropertiesService extends BaseService<PropertyEntity> {
@@ -77,11 +82,33 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     return em.save(PropertyEntity, property);
   }
 
-  async paginate(paginationQuery: PaginationQueryDto) {
-    return this.paginationService.paginate(
-      this.propertyRepository,
-      paginationQuery,
-    );
+  async paginate(filter: PropertyPaginateUserDto) {
+    const { keyword, provinceCode, wardCode, status } = filter;
+    const where: FindManyOptions<PropertyEntity>['where'] = [];
+
+    if (keyword) {
+      const cleanSearch = keyword.trim();
+      where.push({
+        title: Raw(
+          (alias) =>
+            `unaccent(lower(${alias})) ILIKE unaccent(lower('%${cleanSearch}%'))`,
+        ),
+      });
+    }
+    if (provinceCode) {
+      where.push({ provinceCode });
+    }
+    if (wardCode) {
+      where.push({ wardCode });
+    }
+    if (status) {
+      where.push({ status });
+    }
+
+    return this.paginationService.paginate(this.propertyRepository, filter, {
+      where: where.length > 0 ? where : undefined,
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async remove(id: number): Promise<void> {
