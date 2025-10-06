@@ -756,6 +756,7 @@ export class ListingsService extends BaseService<ListingEntity> {
       where: {
         userId,
         propertyId,
+        status: ListingStatus.APPROVED,
       },
       relations: ['property', 'user'],
     });
