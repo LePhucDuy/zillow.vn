@@ -87,11 +87,6 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
 
     const property = await this.validateProperty(propertyId, em);
 
-    console.log(
-      'ownershipStartDate',
-      dayjs(ownershipStartDate).format('YYYY-MM-DD HH:mm:ss'),
-    );
-
     // Check: nếu có chủ cũ với endDate > ownershipStartDate -> lỗi
     const conflictOwner = await em.findOne(PropertyOwnerPropertyEntity, {
       where: {

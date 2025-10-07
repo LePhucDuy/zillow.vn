@@ -21,6 +21,7 @@ import { ListingRejectedDto } from './dto/request/listing-rejected.dto';
 import { ListingListResponseDto } from './dto/response/listing-response.dto';
 import { ListingEntity } from './entities/listing.entity';
 import { ListingsService } from './listings.service';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 
 @Controller({
   path: 'admin/listings',
@@ -38,6 +39,22 @@ export class ListingsAdminController {
     @Query() filters: ListingPaginateWithUserId,
   ): Promise<PaginationResult<ListingListResponseDto>> {
     const { meta, result } = await this.listingsService.paginate(filters);
+    return {
+      result: ListingListResponseDto.fromEntities(result),
+      meta,
+    };
+  }
+
+  @Get('by-property/:slug')
+  async paginateListingsBySlug(
+    @Param('slug') slug: string,
+    @Query() paginationDto: PaginationQueryDto,
+  ): Promise<PaginationResult<ListingListResponseDto>> {
+    const { meta, result } = await this.listingsService.paginateListingsBySlug(
+      slug,
+      paginationDto,
+    );
+
     return {
       result: ListingListResponseDto.fromEntities(result),
       meta,
