@@ -1,48 +1,55 @@
+import { PropertyUtil } from '@/core/utils/property.util';
 import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import {
+  Between,
   DataSource,
   EntityManager,
   FindManyOptions,
   Raw,
   Repository,
 } from 'typeorm';
+import { ProvinceEntity } from '../geography/entities/province.entity';
+import { WardEntity } from '../geography/entities/ward.entity';
 import { ListingDocumentFileService } from '../listing-documents/listing-document-file.service';
 import { ListingDocumentsService } from '../listing-documents/listing-documents.service';
 import { ListingMediaFilesService } from '../listing-media/listing-media-files.service';
 import { ListingMediasService } from '../listing-media/listing-media.service';
+import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
+import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
 import { CreatePropertyDto } from '../properties/dto/request/create-property.dto';
 import { PropertyEntity } from '../properties/entities/property.entity';
 import { PropertiesService } from '../properties/properties.service';
+import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
+import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
+import { PropertyOwnersService } from '../property-owners/property-owners.service';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
+import { CountListingsDto } from './dto/request/count-listings.dto';
 import { CreateListingDto } from './dto/request/create-listing.dto';
 import {
   ListingPaginateUserDto,
   ListingPaginateWithUserId,
 } from './dto/request/listing-paginate.dto';
+import { UpdateListingDto } from './dto/request/update-listing.dto';
+import { CountListingsResponseDto } from './dto/response/count-listings-response-dto';
 import { ListingEntity } from './entities/listing.entity';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
 import { ListingsRemovedEvent } from './events/listings-removed.event';
-import { buildRangeCondition } from './helpers/split-string.helper';
-import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
-import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
-import { UpdateListingDto } from './dto/request/update-listing.dto';
-import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { ListingStatusEvent } from './events/listings-status.event';
-import { PropertyOwnersService } from '../property-owners/property-owners.service';
-import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
-import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
-import { ProvinceEntity } from '../geography/entities/province.entity';
-import { WardEntity } from '../geography/entities/ward.entity';
-import { PropertyUtil } from '@/core/utils/property.util';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { ListingsUpdatedEvent } from './events/listings-updated.event';
+import { buildRangeCondition } from './helpers/split-string.helper';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -64,6 +71,56 @@ export class ListingsService extends BaseService<ListingEntity> {
   ) {
     super(listingRepository);
   }
+
+  async countListings(
+    countListingsDto: CountListingsDto,
+  ): Promise<CountListingsResponseDto[]> {
+    const { year } = countListingsDto;
+    const yearNumber = Number(year);
+
+    if (isNaN(yearNumber) || yearNumber < 1900 || yearNumber > 2100) {
+      throw new BadRequestException('Năm không hợp lệ.');
+    }
+
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = currentYear === yearNumber ? now.getMonth() + 1 : 12;
+
+    const result: CountListingsResponseDto[] = [];
+
+    for (let month = 0; month < currentMonth; month++) {
+      const startOfMonth = new Date(yearNumber, month, 1, 0, 0, 0, 0);
+      const endOfMonth = new Date(yearNumber, month + 1, 0, 23, 59, 59, 999);
+
+      const [total, listingsApprove, listingsReject] = await Promise.all([
+        this.listingRepository.count({
+          where: { createdAt: Between(startOfMonth, endOfMonth) },
+        }),
+        this.listingRepository.count({
+          where: {
+            status: ListingStatus.APPROVED,
+            createdAt: Between(startOfMonth, endOfMonth),
+          },
+        }),
+        this.listingRepository.count({
+          where: {
+            status: ListingStatus.REJECTED,
+            createdAt: Between(startOfMonth, endOfMonth),
+          },
+        }),
+      ]);
+
+      result.push({
+        month: month + 1,
+        total,
+        listingsApprove,
+        listingsReject,
+      });
+    }
+
+    return result;
+  }
+
   async executeWithTransaction<T = any>(
     callback: (manager: EntityManager) => Promise<T>,
   ) {
@@ -145,7 +202,6 @@ export class ListingsService extends BaseService<ListingEntity> {
       }
       return listing;
     }).then((listing) => {
-      // TODO: for notification system in future
       this.eventEmitter.emit(
         ListingsRegisteredEvent.name,
         new ListingsRegisteredEvent(listing.id, user.id, rawListingData),
