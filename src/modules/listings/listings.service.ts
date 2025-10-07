@@ -42,6 +42,7 @@ import { PropertyOwnerPropertyEntity } from '../property-owners/entities/propert
 import { ProvinceEntity } from '../geography/entities/province.entity';
 import { WardEntity } from '../geography/entities/ward.entity';
 import { PropertyUtil } from '@/core/utils/property.util';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -403,8 +404,8 @@ export class ListingsService extends BaseService<ListingEntity> {
     });
   }
 
-  async findListingsBySlug(slug: string): Promise<ListingEntity[]> {
-    const listings = await this.listingRepository.find({
+  private buildFindOptions(slug: string): FindManyOptions<ListingEntity> {
+    return {
       relations: [
         'property',
         'user',
@@ -415,7 +416,14 @@ export class ListingsService extends BaseService<ListingEntity> {
         'property.ownerConnections.owner',
       ],
       where: { property: { slug } },
-    });
+      order: { createdAt: 'DESC' },
+    };
+  }
+
+  async findListingsBySlug(slug: string): Promise<ListingEntity[]> {
+    const listings = await this.listingRepository.find(
+      this.buildFindOptions(slug),
+    );
 
     if (!listings.length) {
       throw new NotFoundException(
@@ -424,6 +432,17 @@ export class ListingsService extends BaseService<ListingEntity> {
     }
 
     return listings;
+  }
+
+  async paginateListingsBySlug(
+    slug: string,
+    paginationDto: PaginationQueryDto,
+  ): Promise<PaginationResult<ListingEntity>> {
+    return this.paginateService.paginate(
+      this.listingRepository,
+      paginationDto,
+      this.buildFindOptions(slug),
+    );
   }
 
   async updateStatus(
