@@ -18,6 +18,8 @@ import { CreatePropertyDto } from './dto/request/create-property.dto';
 import { PropertyPaginateUserDto } from './dto/request/property-paginate.dto';
 import { UpdatePropertyDto } from './dto/request/update-property.dto';
 import { PropertyEntity } from './entities/property.entity';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { buildRangeCondition } from '../listings/helpers/split-string.helper';
 
 @Injectable()
 export class PropertiesService extends BaseService<PropertyEntity> {
@@ -82,33 +84,64 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     return em.save(PropertyEntity, property);
   }
 
-  async paginate(filter: PropertyPaginateUserDto) {
-    const { keyword, provinceCode, wardCode, status } = filter;
-    const where: FindManyOptions<PropertyEntity>['where'] = [];
+  async paginate(
+    filter: PropertyPaginateUserDto,
+  ): Promise<PaginationResult<PropertyEntity>> {
+    const findOpts: FindManyOptions<PropertyEntity> = {
+      relations: ['province', 'ward', 'ownerConnections', 'favorites'],
+      order: { createdAt: 'DESC' },
+      where: {},
+    };
 
-    if (keyword) {
-      const cleanSearch = keyword.trim();
-      where.push({
+    this.applyBaseFilters(findOpts, filter);
+
+    if (filter?.keyword) {
+      this.applySearchFilters(findOpts, filter.keyword);
+    }
+
+    return this.paginationService.paginate(
+      this.propertyRepository,
+      filter,
+      findOpts,
+    );
+  }
+
+  private applyBaseFilters(
+    findOpts: FindManyOptions<PropertyEntity>,
+    filter?: PropertyPaginateUserDto,
+  ) {
+    if (!filter) return;
+
+    findOpts.where = {
+      ...(filter.provinceCode && { provinceCode: filter.provinceCode }),
+      ...(filter.wardCode && { wardCode: filter.wardCode }),
+      ...(filter.status && { status: filter.status }),
+      ...(filter.areaRange && { area: buildRangeCondition(filter.areaRange) }),
+    };
+  }
+
+  private applySearchFilters(
+    findOpts: FindManyOptions<PropertyEntity>,
+    keyword: string,
+  ) {
+    const search = keyword.toLowerCase();
+
+    findOpts.where = [
+      {
+        ...findOpts.where,
         title: Raw(
           (alias) =>
-            `unaccent(lower(${alias})) ILIKE unaccent(lower('%${cleanSearch}%'))`,
+            `unaccent(lower(${alias})) ILIKE unaccent(lower('%${search}%'))`,
         ),
-      });
-    }
-    if (provinceCode) {
-      where.push({ provinceCode });
-    }
-    if (wardCode) {
-      where.push({ wardCode });
-    }
-    if (status) {
-      where.push({ status });
-    }
-
-    return this.paginationService.paginate(this.propertyRepository, filter, {
-      where: where.length > 0 ? where : undefined,
-      order: { createdAt: 'DESC' },
-    });
+      },
+      {
+        ...findOpts.where,
+        description: Raw(
+          (alias) =>
+            `unaccent(lower(${alias})) ILIKE unaccent(lower('%${search}%'))`,
+        ),
+      },
+    ];
   }
 
   async remove(id: number): Promise<void> {
