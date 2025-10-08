@@ -15,13 +15,15 @@ import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../shared/constant/meta-data';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { CountListingsDto } from './dto/request/count-listings.dto';
 import { ListingPaginateWithUserId } from './dto/request/listing-paginate.dto';
 import { ListingRejectedDto } from './dto/request/listing-rejected.dto';
+import { CountListingsResponseDto } from './dto/response/count-listings-response-dto';
 import { ListingListResponseDto } from './dto/response/listing-response.dto';
 import { ListingEntity } from './entities/listing.entity';
 import { ListingsService } from './listings.service';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 
 @Controller({
   path: 'admin/listings',
@@ -59,6 +61,13 @@ export class ListingsAdminController {
       result: ListingListResponseDto.fromEntities(result),
       meta,
     };
+  }
+
+  @Get('count-listings')
+  async countListings(
+    @Query() countListingsDto: CountListingsDto,
+  ): Promise<CountListingsResponseDto[]> {
+    return await this.listingsService.countListings(countListingsDto);
   }
 
   // @Patch(':id')
