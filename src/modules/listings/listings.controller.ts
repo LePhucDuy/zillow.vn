@@ -137,6 +137,7 @@ export class ListingsController {
   }
 
   @Get(':id')
+  @Public()
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Query('relations') relations?: string[],
