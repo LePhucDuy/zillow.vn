@@ -13,15 +13,17 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { BrokersService } from '../brokers/brokers.service';
 import { Public, Roles } from '../shared/constant/meta-data';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { CountUserDto } from './dto/request/analytics.dto';
 import { BrokerRejectedDto } from './dto/request/broker-rejected.dto';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
+import { CountUserResponseDto } from './dto/response/count-users.response.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { UsersService } from './users.service';
-import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Controller({
   path: 'admin/users',
@@ -63,6 +65,14 @@ export class UsersAdminController {
     };
 
     return this.usersService.create(input);
+  }
+
+  @Get('user-count')
+  @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
+  userCount(
+    @Query() analyticsDto: CountUserDto,
+  ): Promise<CountUserResponseDto[]> {
+    return this.usersService.userCount(analyticsDto);
   }
 
   @Get()

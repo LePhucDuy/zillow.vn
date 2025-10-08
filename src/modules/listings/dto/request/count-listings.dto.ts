@@ -1,0 +1,12 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNumberString, IsOptional } from 'class-validator';
+
+export class CountListingsDto {
+  @ApiProperty({
+    type: 'number',
+    required: false,
+  })
+  @IsOptional()
+  @IsNumberString()
+  year?: string;
+}

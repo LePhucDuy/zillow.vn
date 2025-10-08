@@ -10,8 +10,10 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { CountListingsDto } from '../listings/dto/request/count-listings.dto';
 import { Roles } from '../shared/constant/meta-data';
 import { PropertyPaginateUserDto } from './dto/request/property-paginate.dto';
+import { CountPropertiesResponseDto } from './dto/response/count-properties-response-dto';
 import {
   PropertyDetailResponseDto,
   PropertyPaginationResponseDto,
@@ -30,6 +32,12 @@ import { PropertiesService } from './properties.service';
 export class PropertiesAdminController {
   constructor(private readonly propertiesService: PropertiesService) {}
 
+  @Get('count-properties')
+  async countProperties(
+    @Query() countListingsDto: CountListingsDto,
+  ): Promise<CountPropertiesResponseDto[]> {
+    return await this.propertiesService.countProperties(countListingsDto);
+  }
   @Get(':id')
   async findOne(@Param('id') id: number): Promise<PropertyDetailResponseDto> {
     const entity = await this.propertiesService.findOne({ where: { id } });

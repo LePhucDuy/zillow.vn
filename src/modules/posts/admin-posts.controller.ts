@@ -13,17 +13,17 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../shared/constant/meta-data';
 import { CreatePostDto } from './dto/create-post.dto';
 import { FiltersPostPaginateDto } from './dto/filters-post-paginate.dto';
 import { PostCollectionResponseDto } from './dto/response/post-collection-response.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostsService } from './posts.service';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller({
   version: '1',
