@@ -11,17 +11,17 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../shared/constant/meta-data';
 import { CreatePostCategoryDto } from './dto/create-post-category.dto';
 import { UpdatePostCategoryDto } from './dto/update-post-category.dto';
 import { PostCategoriesService } from './post-categories.service';
-import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Controller({
   version: '1',
   path: 'admin/post-categories',
 })
-@ApiTags('[ADMIN] Post categories')
+@ApiTags('ADMIN_Post_Categories')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MODERATOR)

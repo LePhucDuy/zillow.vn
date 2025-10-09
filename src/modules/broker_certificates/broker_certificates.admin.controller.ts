@@ -20,7 +20,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
   path: 'admin/brokers-certificates',
   version: '1',
 })
-@ApiTags('[ADMIN] Broker Certificates')
+@ApiTags('ADMIN_Broker_Certificates')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)

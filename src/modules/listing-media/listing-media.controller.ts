@@ -1,18 +1,20 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
   ParseIntPipe,
+  Patch,
+  Post,
 } from '@nestjs/common';
-import { ListingMediasService } from './listing-media.service';
+import { ApiTags } from '@nestjs/swagger';
 import { CreateListingMediaDto } from './dto/request/create-listing-media.dto';
 import { UpdateListingMediaDto } from './dto/request/update-listing-media.dto';
+import { ListingMediasService } from './listing-media.service';
 
 @Controller('listing-medias')
+@ApiTags('Listing_Media')
 export class ListingMediaController {
   constructor(private readonly listingMediaService: ListingMediasService) {}
 

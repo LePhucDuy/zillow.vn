@@ -18,7 +18,7 @@ import { PostsService } from './posts.service';
   version: '1',
   path: 'posts',
 })
-@ApiTags('[PUBLIC] Posts')
+@ApiTags('PUBLIC_Posts')
 @Public()
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}

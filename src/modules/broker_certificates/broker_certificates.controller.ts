@@ -16,7 +16,7 @@ import { UpdateBrokerCertificateDto } from './dto/request/update-broker_certific
   path: 'brokers-certificates',
   version: '1',
 })
-@ApiTags('Broker Certificates')
+@ApiTags('Broker_Certificates')
 @ApiBearerAuth()
 export class BrokerCertificatesController {
   constructor(private readonly service: BrokerCertificatesService) {}

@@ -49,13 +49,23 @@ function setupSwagger(app: INestApplication<any>) {
 
   const config = new DocumentBuilder()
     .setTitle('Zillow API Documentation')
-    .setVersion('0.0.1')
+    .setVersion('1.0.0')
     .addBearerAuth()
     .addServer('http://localhost:3000', 'localhost')
     .addServer('https://api-staging.zillow.vn', 'staging')
     .addServer('https://api.zillow.vn', 'production')
     .build();
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
+
+  const documentFactory = () =>
+    SwaggerModule.createDocument(app, config, {
+      operationIdFactory: (controllerKey: string, methodKey: string) => {
+        // The version is often not directly available here,
+        // so this factory is primarily useful if the controller key
+        // itself is version-specific (e.g., CatsV1Controller)
+        return `${controllerKey}_${methodKey}`;
+      },
+    });
+
   SwaggerModule.setup('api-docs', app, documentFactory, {
     swaggerOptions: {
       persistAuthorization: true,

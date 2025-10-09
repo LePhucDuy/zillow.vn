@@ -6,7 +6,7 @@ import { PostCategoriesService } from './post-categories.service';
   version: '1',
   path: 'post-categories',
 })
-@ApiTags('[PUBLIC] Post categories')
+@ApiTags('PUBLIC_Post_Categories')
 export class PostCategoriesController {
   constructor(private readonly postCategoriesService: PostCategoriesService) {}
 

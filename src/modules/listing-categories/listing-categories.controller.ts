@@ -1,23 +1,23 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
 } from '@nestjs/common';
-import { ListingCategoriesService } from './listing-categories.service';
 import { ApiTags } from '@nestjs/swagger';
 import { Public } from '../shared/constant/meta-data';
 import { CreateListingCategoryDto } from './dto/request/create-listing-category.dto';
 import { UpdateListingCategoryDto } from './dto/request/update-listing-category.dto';
+import { ListingCategoriesService } from './listing-categories.service';
 
 @Controller({
   path: 'listing-categories',
   version: '1',
 })
-@ApiTags('Listing Categories')
+@ApiTags('Listing_Categories')
 @Public()
 export class ListingCategoriesController {
   constructor(

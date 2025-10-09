@@ -7,7 +7,7 @@ import { UserAnalyticsService } from './user-analytics.service';
 
 @Controller('user-analytics')
 @ApiBearerAuth()
-@ApiTags('User Analytics')
+@ApiTags('User_Analytics')
 @UseGuards(JwtAuthGuard)
 export class UserAnalyticsController {
   constructor(private readonly userAnalyticsService: UserAnalyticsService) {}

@@ -25,7 +25,7 @@ import { PropertiesService } from './properties.service';
   path: 'admin/properties',
   version: '1',
 })
-@ApiTags('[ADMIN] Properties')
+@ApiTags('ADMIN_Properties')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)

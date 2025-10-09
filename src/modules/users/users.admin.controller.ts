@@ -29,7 +29,7 @@ import { UsersService } from './users.service';
   path: 'admin/users',
   version: '1',
 })
-@ApiTags('[ADMIN] Users')
+@ApiTags('ADMIN_Users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UsersAdminController {

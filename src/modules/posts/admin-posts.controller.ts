@@ -29,7 +29,7 @@ import { PostsService } from './posts.service';
   version: '1',
   path: 'admin/posts',
 })
-@ApiTags('[ADMIN] Posts')
+@ApiTags('ADMIN_Posts')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MODERATOR)

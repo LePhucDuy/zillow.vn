@@ -1,3 +1,4 @@
+import { CurrentUser } from '@/core/decorator/user.decorator';
 import { UserRole } from '@/shared/enums/user.enum';
 import {
   Body,
@@ -9,21 +10,20 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../shared/constant/meta-data';
-import { SupportTicketsService } from './support-tickets.service';
-import { CurrentUser } from '@/core/decorator/user.decorator';
 import { UserEntity } from '../users/entities/user.entity';
-import { UpdateSupportTicketDto } from './dto/update-support-tickets.dto';
 import { FilterSupportTicketsDto } from './dto/filter-support-tickets-dto';
+import { UpdateSupportTicketDto } from './dto/update-support-tickets.dto';
+import { SupportTicketsService } from './support-tickets.service';
 
 @Controller({
   version: '1',
   path: 'admin/support-tickets',
 })
-@ApiTags('[ADMIN] Support Tickets')
+@ApiTags('ADMIN_Support_Tickets')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MODERATOR)

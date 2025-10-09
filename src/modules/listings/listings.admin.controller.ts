@@ -30,7 +30,7 @@ import { ListingsService } from './listings.service';
   version: '1',
 })
 @ApiBearerAuth()
-@ApiTags('[ADMIN] Listings')
+@ApiTags('ADMIN_Listings')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class ListingsAdminController {

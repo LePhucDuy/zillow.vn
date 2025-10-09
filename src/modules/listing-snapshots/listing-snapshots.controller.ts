@@ -1,16 +1,16 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
-import { CreateListingSnapshotDto } from './dto/request/create-listing-snapshot.dto';
-import { ListingSnapshotsService } from './listing-snapshots.service';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateListingSnapshotDto } from './dto/request/create-listing-snapshot.dto';
 import { ListingSnapshotListResponseDto } from './dto/response/listing-snapshot-response.dto';
+import { ListingSnapshotsService } from './listing-snapshots.service';
 
 @Controller({
   path: 'listing-snapshots',
   version: '1',
 })
 @ApiBearerAuth()
-@ApiTags('Listing Snapshots')
+@ApiTags('Listing_Snapshots')
 @UseGuards(JwtAuthGuard)
 export class ListingSnapshotsController {
   constructor(

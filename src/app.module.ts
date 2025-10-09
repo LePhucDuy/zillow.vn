@@ -4,32 +4,34 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import escoApiConfig from './config/esco-api.config';
 import minioConfig from './config/minio.config';
 import typeormConfig from './config/typeorm.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { BrokerCertificatesModule } from './modules/broker_certificates/broker_certificates.module';
 import { BrokersModule } from './modules/brokers/brokers.module';
+import { FavoritesModule } from './modules/favorites/favorites.module';
 import { GeographyModule } from './modules/geography/geography.module';
+import { ListingCategoriesModule } from './modules/listing-categories/listing-categories.module';
+import { ListingDocumentsModule } from './modules/listing-documents/listing-documents.module';
+import { ListingMediaModule } from './modules/listing-media/listing-media.module';
+import { ListingSnapshotsModule } from './modules/listing-snapshots/listing-snapshots.module';
+import { ListingsModule } from './modules/listings/listings.module';
 import { MinioClientModule } from './modules/minio-client/minio-client.module';
+import { NotificationModule } from './modules/notification/notification.module';
 import { PostCategoriesModule } from './modules/post-categories/post-categories.module';
 import { PostsModule } from './modules/posts/posts.module';
 import { PropertiesModule } from './modules/properties/properties.module';
 import { PropertyOwnersModule } from './modules/property-owners/property-owners.module';
 import { ResponseFormatInterceptor } from './modules/shared/interceptor/res.interceptor';
 import { SharedModule } from './modules/shared/shared.module';
-import { UsersModule } from './modules/users/users.module';
-import { ListingDocumentsModule } from './modules/listing-documents/listing-documents.module';
-import { ListingsModule } from './modules/listings/listings.module';
-import { ListingMediaModule } from './modules/listing-media/listing-media.module';
-import { VerificationModule } from './modules/verification/verification.module';
-import { WebConfigModule } from './modules/web-config/web-config.module';
-import { FavoritesModule } from './modules/favorites/favorites.module';
-import escoApiConfig from './config/esco-api.config';
-import { ListingCategoriesModule } from './modules/listing-categories/listing-categories.module';
-import { ListingSnapshotsModule } from './modules/listing-snapshots/listing-snapshots.module';
-import { NotificationModule } from './modules/notification/notification.module';
 import { SupportTicketsModule } from './modules/support_tickets/support-tickets.module';
 import { UserAnalyticsModule } from './modules/user-analytics/user-analytics.module';
+import { UsersModule } from './modules/users/users.module';
+import { VerificationModule } from './modules/verification/verification.module';
+import { WebConfigModule } from './modules/web-config/web-config.module';
+import { LandAppraisalManagementModule } from './modules/land-appraisal-management/land-appraisal-management.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -65,6 +67,7 @@ import { UserAnalyticsModule } from './modules/user-analytics/user-analytics.mod
     NotificationModule,
     SupportTicketsModule,
     UserAnalyticsModule,
+    LandAppraisalManagementModule,
   ],
   controllers: [AppController],
   providers: [

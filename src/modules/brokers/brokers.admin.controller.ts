@@ -11,21 +11,21 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { BrokerCertificatesService } from '../broker_certificates/broker_certificates.service';
 import { MinioClientService } from '../minio-client/minio-client.service';
 import { Roles } from '../shared/constant/meta-data';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BrokersService } from './brokers.service';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
 
 @Controller({
   path: 'admin/brokers',
   version: '1',
 })
 @ApiBearerAuth()
-@ApiTags('[ADMIN] Brokers')
+@ApiTags('ADMIN_Brokers')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
 export class BrokersAdminController {

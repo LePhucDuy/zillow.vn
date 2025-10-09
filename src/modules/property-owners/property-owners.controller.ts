@@ -1,17 +1,19 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
 } from '@nestjs/common';
-import { PropertyOwnersService } from './property-owners.service';
+import { ApiTags } from '@nestjs/swagger';
 import { CreatePropertyOwnerDto } from './dto/request/create-property-owner.dto';
 import { UpdatePropertyOwnerDto } from './dto/request/update-property-owner.dto';
+import { PropertyOwnersService } from './property-owners.service';
 
 @Controller('property-owners')
+@ApiTags('Property_Owner')
 export class PropertyOwnersController {
   constructor(private readonly propertyOwnersService: PropertyOwnersService) {}
 

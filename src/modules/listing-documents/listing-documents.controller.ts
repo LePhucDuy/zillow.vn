@@ -9,7 +9,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { MinioClientService } from '../minio-client/minio-client.service';
 import { CreateListingDocumentDto } from './dto/request/create-listing-document.dto';
@@ -18,6 +18,7 @@ import { UpdateListingDocumentDto } from './dto/request/update-listing-document.
 import { ListingDocumentsService } from './listing-documents.service';
 
 @Controller('listing-documents')
+@ApiTags('Listing_Documents')
 export class ListingDocumentsController {
   constructor(
     private readonly listingDocumentsService: ListingDocumentsService,

@@ -8,7 +8,7 @@ import { GeographyService } from './geography.service';
   path: 'provinces',
   version: '1',
 })
-@ApiTags('Geographic Data')
+@ApiTags('Geographic_Data')
 export class GeographyController {
   constructor(private readonly geographyService: GeographyService) {}
 

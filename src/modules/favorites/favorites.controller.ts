@@ -1,20 +1,20 @@
+import { CurrentUser } from '@/core/decorator/user.decorator';
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
   ParseIntPipe,
+  Post,
   UseGuards,
 } from '@nestjs/common';
-import { FavoritesService } from './favorites.service';
-import { CurrentUser } from '@/core/decorator/user.decorator';
-import { UserEntity } from '../users/entities/user.entity';
-import { FavoriteResponseDto } from './dto/response/favorite-response.dto';
-import { CreateFavoriteDto } from './dto/request/create-favorite.dto';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { UserEntity } from '../users/entities/user.entity';
+import { CreateFavoriteDto } from './dto/request/create-favorite.dto';
+import { FavoriteResponseDto } from './dto/response/favorite-response.dto';
+import { FavoritesService } from './favorites.service';
 
 @Controller({
   path: 'favorites',

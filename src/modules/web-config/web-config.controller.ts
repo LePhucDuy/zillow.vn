@@ -9,7 +9,7 @@ import { Public } from '../shared/constant/meta-data';
   version: '1',
 })
 @ApiBearerAuth()
-@ApiTags('Web Config')
+@ApiTags('Web_Config')
 export class WebConfigController {
   constructor(private readonly webConfigService: WebConfigService) {}
 
