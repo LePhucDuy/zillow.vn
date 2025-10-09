@@ -8,5 +8,12 @@ export class CountPropertiesDto {
   })
   @IsOptional()
   @IsNumberString()
-  year?: string;
+  year?: number;
+  @ApiProperty({
+    type: 'number',
+    required: false,
+  })
+  @IsOptional()
+  @IsNumberString()
+  month?: number;
 }

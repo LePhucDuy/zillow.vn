@@ -1,6 +1,10 @@
 export class CountListingsResponseDto {
-  month: number;
-  listingsReject: number;
-  listingsApprove: number;
-  total: number;
+  allTotal: number;
+  monthDetail: {
+    month: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+    monthTotal: number;
+  }[];
 }

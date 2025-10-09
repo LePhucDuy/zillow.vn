@@ -66,7 +66,7 @@ export class ListingsAdminController {
   @Get('count-listings')
   async countListings(
     @Query() countListingsDto: CountListingsDto,
-  ): Promise<CountListingsResponseDto[]> {
+  ): Promise<CountListingsResponseDto> {
     return await this.listingsService.countListings(countListingsDto);
   }
 

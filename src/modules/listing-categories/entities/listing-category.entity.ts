@@ -1,5 +1,6 @@
+import { ListingEntity } from '@/modules/listings/entities/listing.entity';
 import { ListingCategoryType } from '@/shared/enums/listing-category-type';
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'listing_categories' })
 export class ListingCategoryEntity {
@@ -17,4 +18,7 @@ export class ListingCategoryEntity {
 
   @Column()
   type: ListingCategoryType;
+
+  @OneToMany(() => ListingEntity, (listing) => listing.listingCategory)
+  listings: ListingEntity[];
 }

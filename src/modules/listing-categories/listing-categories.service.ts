@@ -4,11 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, Not, Repository } from 'typeorm';
 import { isValidSlug } from 'src/core/utils/slug.util';
-import { ListingCategoryEntity } from './entities/listing-category.entity';
+import { FindOptionsWhere, Not, Repository } from 'typeorm';
+import { CountListingsCategoryResponseDto } from '../listings/dto/response/count-listings-category-response-dto';
 import { CreateListingCategoryDto } from './dto/request/create-listing-category.dto';
 import { UpdateListingCategoryDto } from './dto/request/update-listing-category.dto';
+import { ListingCategoryEntity } from './entities/listing-category.entity';
 
 @Injectable()
 export class ListingCategoriesService {
@@ -93,6 +94,33 @@ export class ListingCategoriesService {
     }
     return await this.listingCategoryRepository.exists({
       where,
+    });
+  }
+
+  async countListingCategory(): Promise<CountListingsCategoryResponseDto[]> {
+    const result = await this.listingCategoryRepository
+      .createQueryBuilder('category')
+      .leftJoin('category.listings', 'listing')
+      .select('category.id', 'category_id')
+      .addSelect('category.name', 'category_name')
+      .addSelect('category.type', 'category_type')
+      .addSelect('COUNT(listing.id)', 'total')
+      .groupBy('category.id')
+      .addGroupBy('category.name')
+      .addGroupBy('category.type')
+      .orderBy('category.id', 'ASC')
+      .getRawMany();
+
+    return result.map((item) => {
+      const category = new ListingCategoryEntity();
+      category.id = Number(item.category_id);
+      category.name = item.category_name;
+      category.type = item.category_type;
+
+      return {
+        category,
+        total: Number(item.total),
+      };
     });
   }
 }
