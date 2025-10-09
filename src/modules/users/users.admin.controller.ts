@@ -17,8 +17,8 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { BrokersService } from '../brokers/brokers.service';
 import { Public, Roles } from '../shared/constant/meta-data';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
-import { CountUserDto } from './dto/request/analytics.dto';
 import { BrokerRejectedDto } from './dto/request/broker-rejected.dto';
+import { CountUserDto } from './dto/request/count-user.dto';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { CountUserResponseDto } from './dto/response/count-users.response.dto';
@@ -71,7 +71,7 @@ export class UsersAdminController {
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
   userCount(
     @Query() analyticsDto: CountUserDto,
-  ): Promise<CountUserResponseDto[]> {
+  ): Promise<CountUserResponseDto> {
     return this.usersService.userCount(analyticsDto);
   }
 

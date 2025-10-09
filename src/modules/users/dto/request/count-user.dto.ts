@@ -8,5 +8,5 @@ export class CountUserDto {
   })
   @IsOptional()
   @IsNumberString()
-  year?: string;
+  year?: number;
 }

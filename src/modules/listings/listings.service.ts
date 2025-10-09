@@ -72,53 +72,66 @@ export class ListingsService extends BaseService<ListingEntity> {
     super(listingRepository);
   }
 
-  async countListings(
-    countListingsDto: CountListingsDto,
-  ): Promise<CountListingsResponseDto[]> {
-    const { year } = countListingsDto;
-    const yearNumber = Number(year);
-
-    if (isNaN(yearNumber) || yearNumber < 1900 || yearNumber > 2100) {
+  async countListings({
+    month,
+    year,
+  }: CountListingsDto): Promise<CountListingsResponseDto> {
+    if (year === undefined || isNaN(year)) {
       throw new BadRequestException('Năm không hợp lệ.');
     }
 
     const now = new Date();
     const currentYear = now.getFullYear();
-    const currentMonth = currentYear === yearNumber ? now.getMonth() + 1 : 12;
 
-    const result: CountListingsResponseDto[] = [];
+    const endMonth = month
+      ? month
+      : currentYear === year
+        ? now.getMonth() + 1
+        : 12;
 
-    for (let month = 0; month < currentMonth; month++) {
-      const startOfMonth = new Date(yearNumber, month, 1, 0, 0, 0, 0);
-      const endOfMonth = new Date(yearNumber, month + 1, 0, 23, 59, 59, 999);
+    const months = month
+      ? [month]
+      : Array.from({ length: endMonth }, (_, i) => i + 1);
 
-      const [total, listingsApprove, listingsReject] = await Promise.all([
-        this.listingRepository.count({
-          where: { createdAt: Between(startOfMonth, endOfMonth) },
-        }),
-        this.listingRepository.count({
-          where: {
-            status: ListingStatus.APPROVED,
-            createdAt: Between(startOfMonth, endOfMonth),
-          },
-        }),
-        this.listingRepository.count({
-          where: {
-            status: ListingStatus.REJECTED,
-            createdAt: Between(startOfMonth, endOfMonth),
-          },
-        }),
-      ]);
+    const monthDetail = await Promise.all(
+      months.map(async (m) => {
+        const start = new Date(year, m - 1, 1, 0, 0, 0);
+        const end = new Date(year, m, 0, 23, 59, 59, 999);
 
-      result.push({
-        month: month + 1,
-        total,
-        listingsApprove,
-        listingsReject,
-      });
-    }
+        const [monthTotal, pending, approved, rejected] = await Promise.all([
+          this.listingRepository.count({
+            where: { createdAt: Between(start, end) },
+          }),
+          this.listingRepository.count({
+            where: {
+              status: ListingStatus.PENDING || ListingStatus.UPDATED_PENDING,
+              createdAt: Between(start, end),
+            },
+          }),
+          this.listingRepository.count({
+            where: {
+              status: ListingStatus.APPROVED,
+              createdAt: Between(start, end),
+            },
+          }),
+          this.listingRepository.count({
+            where: {
+              status: ListingStatus.REJECTED,
+              createdAt: Between(start, end),
+            },
+          }),
+        ]);
 
-    return result;
+        return { month: m, pending, approved, rejected, monthTotal };
+      }),
+    );
+
+    const allTotal = await this.listingRepository.count();
+
+    return {
+      allTotal,
+      monthDetail,
+    };
   }
 
   async executeWithTransaction<T = any>(

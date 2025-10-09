@@ -112,6 +112,8 @@ export class UserBasicDetailResponseDto
   phone?: string;
   @Expose()
   address?: string;
+  @Expose()
+  avatarUrl?: string;
 }
 
 @Exclude()

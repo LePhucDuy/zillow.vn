@@ -19,7 +19,7 @@ import { MinioClientService } from '../minio-client/minio-client.service';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
-import { CountUserDto } from './dto/request/analytics.dto';
+import { CountUserDto } from './dto/request/count-user.dto';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { CountUserResponseDto } from './dto/response/count-users.response.dto';
@@ -174,50 +174,33 @@ export class UsersService extends BaseService<UserEntity> {
       where: { phone },
     });
   }
-  async userCount(analyticsDto: CountUserDto): Promise<CountUserResponseDto[]> {
-    const { year } = analyticsDto;
-    const yearNumber = Number(year);
-
-    if (isNaN(yearNumber) || yearNumber < 1900 || yearNumber > 2100) {
+  async userCount({ year }: CountUserDto): Promise<CountUserResponseDto> {
+    if (year === undefined || isNaN(year)) {
       throw new BadRequestException('Năm không hợp lệ.');
     }
 
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = currentYear === yearNumber ? now.getMonth() + 1 : 12;
+    const allTotal = await this.userRepository.count();
+    const pending = await this.userRepository.count({
+      where: { brokerStatus: BrokerStatus.PENDING },
+    });
 
-    const result: CountUserResponseDto[] = [];
+    const monthDetail = await Promise.all(
+      Array.from({ length: 12 }, async (_, i) => {
+        const start = new Date(year, i, 1, 0, 0, 0);
+        const end = new Date(year, i + 1, 0, 23, 59, 59, 999);
 
-    for (let month = 0; month < currentMonth; month++) {
-      const startOfMonth = new Date(yearNumber, month, 1, 0, 0, 0, 0);
-      const endOfMonth = new Date(yearNumber, month + 1, 0, 23, 59, 59, 999);
+        const monthTotal = await this.userRepository.count({
+          where: { createdAt: Between(start, end) },
+        });
 
-      const [total, directListings, ownerListings] = await Promise.all([
-        this.userRepository.count({
-          where: { createdAt: Between(startOfMonth, endOfMonth) },
-        }),
-        this.userRepository.count({
-          where: {
-            brokerStatus: BrokerStatus.APPROVED,
-            createdAt: Between(startOfMonth, endOfMonth),
-          },
-        }),
-        this.userRepository.count({
-          where: {
-            brokerStatus: Not(BrokerStatus.APPROVED),
-            createdAt: Between(startOfMonth, endOfMonth),
-          },
-        }),
-      ]);
+        return { month: i + 1, monthTotal };
+      }),
+    );
 
-      result.push({
-        month: month + 1,
-        ownerListings,
-        directListings,
-        total,
-      });
-    }
-
-    return result;
+    return {
+      allTotal,
+      pending,
+      monthDetail,
+    };
   }
 }
