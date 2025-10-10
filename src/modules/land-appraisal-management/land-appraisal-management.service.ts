@@ -2,7 +2,8 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import FormData from 'form-data';
-import { firstValueFrom, map } from 'rxjs';
+import { firstValueFrom, map, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 const URI = 'ZILLOW_PROPERTY_APPRAISAL_URI';
 
@@ -79,7 +80,12 @@ export class LandAppraisalManagementService {
             },
           },
         )
-        .pipe(map((response) => response.data.data || response.data)),
+        .pipe(
+          map((response) => response.data.data || response.data),
+          catchError((error) => {
+            return throwError(() => error.response?.data || error);
+          }),
+        ),
     );
   }
 }
