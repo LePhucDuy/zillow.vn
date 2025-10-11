@@ -32,6 +32,7 @@ import { VerificationModule } from './modules/verification/verification.module';
 import { WebConfigModule } from './modules/web-config/web-config.module';
 import { LandAppraisalManagementModule } from './modules/land-appraisal-management/land-appraisal-management.module';
 
+import { VdtModule } from './modules/vdt/vdt.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -68,6 +69,7 @@ import { LandAppraisalManagementModule } from './modules/land-appraisal-manageme
     SupportTicketsModule,
     UserAnalyticsModule,
     LandAppraisalManagementModule,
+    VdtModule,
   ],
   controllers: [AppController],
   providers: [
