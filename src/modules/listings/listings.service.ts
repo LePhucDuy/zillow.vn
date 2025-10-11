@@ -1,16 +1,11 @@
 import { PropertyUtil } from '@/core/utils/property.util';
 import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import {
-  Between,
   DataSource,
   EntityManager,
   FindManyOptions,
@@ -27,7 +22,6 @@ import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-sna
 import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
 import { CreatePropertyDto } from '../properties/dto/request/create-property.dto';
 import { PropertyEntity } from '../properties/entities/property.entity';
-import { PropertiesService } from '../properties/properties.service';
 import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
 import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
 import { PropertyOwnersService } from '../property-owners/property-owners.service';
@@ -36,14 +30,12 @@ import { PaginationResult } from '../shared/interface/pagination-result.interfac
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
-import { CountListingsDto } from './dto/request/count-listings.dto';
 import { CreateListingDto } from './dto/request/create-listing.dto';
 import {
   ListingPaginateUserDto,
   ListingPaginateWithUserId,
 } from './dto/request/listing-paginate.dto';
 import { UpdateListingDto } from './dto/request/update-listing.dto';
-import { CountListingsResponseDto } from './dto/response/count-listings-response-dto';
 import { ListingEntity } from './entities/listing.entity';
 import { ListingsRegisteredEvent } from './events/listings-registered.event';
 import { ListingsRemovedEvent } from './events/listings-removed.event';
@@ -57,8 +49,6 @@ export class ListingsService extends BaseService<ListingEntity> {
     @InjectRepository(ListingEntity)
     private readonly listingRepository: Repository<ListingEntity>,
     @InjectRepository(PropertyOwnerPropertyEntity)
-    private readonly ownerPropertyRepo: Repository<PropertyOwnerPropertyEntity>,
-    private readonly propertiesService: PropertiesService,
     private readonly listingMediaService: ListingMediasService,
     private readonly listingMediaFilesService: ListingMediaFilesService,
     private readonly listingDocumentsService: ListingDocumentsService,
@@ -70,68 +60,6 @@ export class ListingsService extends BaseService<ListingEntity> {
     private readonly propertyOwnersService: PropertyOwnersService,
   ) {
     super(listingRepository);
-  }
-
-  async countListings({
-    month,
-    year,
-  }: CountListingsDto): Promise<CountListingsResponseDto> {
-    if (year === undefined || isNaN(year)) {
-      throw new BadRequestException('Năm không hợp lệ.');
-    }
-
-    const now = new Date();
-    const currentYear = now.getFullYear();
-
-    const endMonth = month
-      ? month
-      : currentYear === year
-        ? now.getMonth() + 1
-        : 12;
-
-    const months = month
-      ? [month]
-      : Array.from({ length: endMonth }, (_, i) => i + 1);
-
-    const monthDetail = await Promise.all(
-      months.map(async (m) => {
-        const start = new Date(year, m - 1, 1, 0, 0, 0);
-        const end = new Date(year, m, 0, 23, 59, 59, 999);
-
-        const [monthTotal, pending, approved, rejected] = await Promise.all([
-          this.listingRepository.count({
-            where: { createdAt: Between(start, end) },
-          }),
-          this.listingRepository.count({
-            where: {
-              status: ListingStatus.PENDING || ListingStatus.UPDATED_PENDING,
-              createdAt: Between(start, end),
-            },
-          }),
-          this.listingRepository.count({
-            where: {
-              status: ListingStatus.APPROVED,
-              createdAt: Between(start, end),
-            },
-          }),
-          this.listingRepository.count({
-            where: {
-              status: ListingStatus.REJECTED,
-              createdAt: Between(start, end),
-            },
-          }),
-        ]);
-
-        return { month: m, pending, approved, rejected, monthTotal };
-      }),
-    );
-
-    const allTotal = await this.listingRepository.count();
-
-    return {
-      allTotal,
-      monthDetail,
-    };
   }
 
   async executeWithTransaction<T = any>(

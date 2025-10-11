@@ -16,4 +16,8 @@ export class UserAnalyticsController {
   getListingCount(@CurrentUser() user: UserEntity) {
     return this.userAnalyticsService.getListingCount(user.id);
   }
+  @Get('listing-category-count')
+  getPropertiesCount(@CurrentUser() user: UserEntity) {
+    return this.userAnalyticsService.getListingCategoryCount(user.id);
+  }
 }

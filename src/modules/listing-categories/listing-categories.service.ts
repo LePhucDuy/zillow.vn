@@ -6,9 +6,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { isValidSlug } from 'src/core/utils/slug.util';
 import { FindOptionsWhere, Not, Repository } from 'typeorm';
-import { CountListingsCategoryResponseDto } from '../listings/dto/response/count-listings-category-response-dto';
 import { CreateListingCategoryDto } from './dto/request/create-listing-category.dto';
 import { UpdateListingCategoryDto } from './dto/request/update-listing-category.dto';
+import { CountListingsCategoryResponseDto } from './dto/response/count-listings-category-response-dto';
 import { ListingCategoryEntity } from './entities/listing-category.entity';
 
 @Injectable()
@@ -97,8 +97,10 @@ export class ListingCategoriesService {
     });
   }
 
-  async countListingCategory(): Promise<CountListingsCategoryResponseDto[]> {
-    const result = await this.listingCategoryRepository
+  async countListingByCategory(
+    userId?: number,
+  ): Promise<CountListingsCategoryResponseDto[]> {
+    const qb = this.listingCategoryRepository
       .createQueryBuilder('category')
       .leftJoin('category.listings', 'listing')
       .select('category.id', 'category_id')
@@ -108,8 +110,13 @@ export class ListingCategoriesService {
       .groupBy('category.id')
       .addGroupBy('category.name')
       .addGroupBy('category.type')
-      .orderBy('category.id', 'ASC')
-      .getRawMany();
+      .orderBy('category.id', 'ASC');
+
+    if (userId) {
+      qb.where('listing.user_id = :userId', { userId });
+    }
+
+    const result = await qb.getRawMany();
 
     return result.map((item) => {
       const category = new ListingCategoryEntity();

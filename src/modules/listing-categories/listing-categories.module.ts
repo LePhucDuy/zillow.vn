@@ -9,5 +9,6 @@ import { ListingCategoriesService } from './listing-categories.service';
   imports: [TypeOrmModule.forFeature([ListingCategoryEntity])],
   controllers: [ListingCategoriesController, ListingAdminCategoriesController],
   providers: [ListingCategoriesService],
+  exports: [ListingCategoriesService],
 })
 export class ListingCategoriesModule {}
