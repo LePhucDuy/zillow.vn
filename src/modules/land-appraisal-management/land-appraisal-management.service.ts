@@ -2,7 +2,8 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import FormData from 'form-data';
-import { firstValueFrom, map } from 'rxjs';
+import { firstValueFrom, map, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 const URI = 'ZILLOW_PROPERTY_APPRAISAL_URI';
 
@@ -28,6 +29,7 @@ export class LandAppraisalManagementService {
         .post(url, formData, {
           headers: {
             ...formData.getHeaders(),
+            apikey: this.configService.get<string>('ZILLOW_API_KEY'),
           },
           maxBodyLength: Infinity,
           maxContentLength: Infinity,
@@ -39,7 +41,11 @@ export class LandAppraisalManagementService {
   findAll() {
     return firstValueFrom(
       this.httpService
-        .get(this.configService.get<string>(URI) + '/land-appraisals')
+        .get(this.configService.get<string>(URI) + '/land-appraisals', {
+          headers: {
+            apikey: this.configService.get<string>('ZILLOW_API_KEY'),
+          },
+        })
         .pipe(map((response) => response.data.data || response.data)),
     );
   }
@@ -47,7 +53,11 @@ export class LandAppraisalManagementService {
   findOne(id: string) {
     return firstValueFrom(
       this.httpService
-        .get(this.configService.get<string>(URI) + `/land-appraisals/${id}`)
+        .get(this.configService.get<string>(URI) + `/land-appraisals/${id}`, {
+          headers: {
+            apikey: this.configService.get<string>('ZILLOW_API_KEY'),
+          },
+        })
         .pipe(map((response) => response.data.data || response.data)),
     );
   }
@@ -65,9 +75,17 @@ export class LandAppraisalManagementService {
           this.configService.get<string>(URI) + `/land-appraisals/matching`,
           {
             params,
+            headers: {
+              apikey: this.configService.get<string>('ZILLOW_API_KEY'),
+            },
           },
         )
-        .pipe(map((response) => response.data.data || response.data)),
+        .pipe(
+          map((response) => response.data.data || response.data),
+          catchError((error) => {
+            return throwError(() => error.response?.data || error);
+          }),
+        ),
     );
   }
 }

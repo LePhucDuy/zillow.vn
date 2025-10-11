@@ -33,6 +33,7 @@ import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { WebConfigModule } from './modules/web-config/web-config.module';
 
+import { VdtModule } from './modules/vdt/vdt.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -70,6 +71,7 @@ import { WebConfigModule } from './modules/web-config/web-config.module';
     UserAnalyticsModule,
     AdminAnalyticsModule,
     LandAppraisalManagementModule,
+    VdtModule,
   ],
   controllers: [AppController],
   providers: [
