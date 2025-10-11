@@ -7,11 +7,13 @@ import { AppService } from './app.service';
 import escoApiConfig from './config/esco-api.config';
 import minioConfig from './config/minio.config';
 import typeormConfig from './config/typeorm.config';
+import { AdminAnalyticsModule } from './modules/admin-analytics/admin-analytics.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BrokerCertificatesModule } from './modules/broker_certificates/broker_certificates.module';
 import { BrokersModule } from './modules/brokers/brokers.module';
 import { FavoritesModule } from './modules/favorites/favorites.module';
 import { GeographyModule } from './modules/geography/geography.module';
+import { LandAppraisalManagementModule } from './modules/land-appraisal-management/land-appraisal-management.module';
 import { ListingCategoriesModule } from './modules/listing-categories/listing-categories.module';
 import { ListingDocumentsModule } from './modules/listing-documents/listing-documents.module';
 import { ListingMediaModule } from './modules/listing-media/listing-media.module';
@@ -30,7 +32,6 @@ import { UserAnalyticsModule } from './modules/user-analytics/user-analytics.mod
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { WebConfigModule } from './modules/web-config/web-config.module';
-import { LandAppraisalManagementModule } from './modules/land-appraisal-management/land-appraisal-management.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { LandAppraisalManagementModule } from './modules/land-appraisal-manageme
     NotificationModule,
     SupportTicketsModule,
     UserAnalyticsModule,
+    AdminAnalyticsModule,
     LandAppraisalManagementModule,
   ],
   controllers: [AppController],

@@ -174,7 +174,7 @@ export class UsersService extends BaseService<UserEntity> {
       where: { phone },
     });
   }
-  async userCount({ year }: CountUserDto): Promise<CountUserResponseDto> {
+  async userCountByYear({ year }: CountUserDto): Promise<CountUserResponseDto> {
     if (year === undefined || isNaN(year)) {
       throw new BadRequestException('Năm không hợp lệ.');
     }

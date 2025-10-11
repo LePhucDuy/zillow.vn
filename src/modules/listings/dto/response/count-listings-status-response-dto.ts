@@ -1,4 +1,4 @@
-export class CountListingsResponseDto {
+export class CountListingsStatusResponseDto {
   allTotal: number;
   monthDetail: {
     month: number;

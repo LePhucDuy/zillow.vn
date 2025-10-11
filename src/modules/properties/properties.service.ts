@@ -145,13 +145,12 @@ export class PropertiesService extends BaseService<PropertyEntity> {
     ];
   }
 
-  async countProperties(): Promise<CountPropertiesResponseDto> {
+  async countAllProperties(): Promise<CountPropertiesResponseDto> {
     const total = await this.propertyRepository.count();
     return {
       total,
     };
   }
-
   async remove(id: number): Promise<void> {
     const result = await this.propertyRepository.delete(id);
     if (result.affected === 0) {
