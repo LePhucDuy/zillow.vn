@@ -17,6 +17,6 @@ export class ListingAdminCategoriesController {
 
   @Get('count-listings-category')
   async countListingCategory(): Promise<CountListingsCategoryResponseDto[]> {
-    return await this.ListingCategoryService.countListingCategory();
+    return await this.ListingCategoryService.countListingByCategory();
   }
 }
