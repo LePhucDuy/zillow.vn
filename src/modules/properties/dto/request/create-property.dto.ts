@@ -79,8 +79,8 @@ export class CreatePropertyDto {
   @IsOptional()
   @IsObject()
   multiPolygon?: {
-    type: 'Polygon';
-    coordinates: number[][][];
+    type: 'MultiPolygon';
+    coordinates: number[][][][];
   };
 
   @IsEnum(PropertyDirection)

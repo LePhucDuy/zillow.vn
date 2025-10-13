@@ -68,8 +68,8 @@ export class PropertyEntity {
   @Column({ name: 'multi_polygon', type: 'jsonb', nullable: true })
   @IsOptional()
   multiPolygon: {
-    type: 'Polygon';
-    coordinates: number[][][];
+    type: 'MultiPolygon';
+    coordinates: number[][][][];
   };
 
   @Column({ nullable: true })
