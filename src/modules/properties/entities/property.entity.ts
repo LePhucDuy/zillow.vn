@@ -65,6 +65,13 @@ export class PropertyEntity {
   @IsOptional()
   location: { type: 'Point'; coordinates: number[] };
 
+  @Column({ name: 'multi_polygon', type: 'jsonb', nullable: true })
+  @IsOptional()
+  multiPolygon: {
+    type: 'Polygon';
+    coordinates: number[][][];
+  };
+
   @Column({ nullable: true })
   @IsOptional()
   direction: PropertyDirection;
