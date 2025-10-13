@@ -7,6 +7,7 @@ import { UserEntity } from '@/modules/users/entities/user.entity';
 import { ListerType } from '@/shared/enums/lister-type.enum';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListingType } from '@/shared/enums/listing-type.enum';
+import { PriceUnit } from '@/shared/enums/price-unit.enun';
 import {
   Column,
   CreateDateColumn,
@@ -51,7 +52,7 @@ export class ListingEntity {
   price: number;
 
   @Column({ name: 'price_unit', nullable: true })
-  priceUnit: string;
+  priceUnit: PriceUnit;
 
   @Column({ nullable: true })
   description: string;

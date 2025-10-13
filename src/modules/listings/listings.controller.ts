@@ -35,6 +35,7 @@ import {
   CreateListingDto,
   CreateListingWithFilesDto,
 } from './dto/request/create-listing.dto';
+import { ListingsAnalyticsPriceDto } from './dto/request/listing-analytics-price.dto';
 import {
   ListingPaginateUserDto,
   ListingPaginateWithUserId,
@@ -43,11 +44,13 @@ import {
   UpdateListingDto,
   UpdateListingWithFilesDto,
 } from './dto/request/update-listing.dto';
+import { ListingAnalyticsPriceResponseDto } from './dto/response/listing-analytics-price-response.dto';
 import {
   ListingDetailResponseDto,
   ListingHistoryResponseDto,
   ListingListResponseDto,
 } from './dto/response/listing-response.dto';
+import { ListingsAnalyticsService } from './listings-analytics.service';
 import { ListingsService } from './listings.service';
 
 @Controller({
@@ -58,7 +61,10 @@ import { ListingsService } from './listings.service';
 @ApiTags('Listings')
 @UseGuards(JwtAuthGuard)
 export class ListingsController {
-  constructor(private readonly listingsService: ListingsService) {}
+  constructor(
+    private readonly listingsService: ListingsService,
+    private readonly listingsAnalyticsService: ListingsAnalyticsService,
+  ) {}
 
   @Post()
   @ApiConsumes('multipart/form-data')
@@ -121,6 +127,13 @@ export class ListingsController {
       result: ListingListResponseDto.fromEntities(result),
       meta,
     };
+  }
+  @Get('listings-price-analysis')
+  @Public()
+  async listingsPriceAnalysis(
+    @Query() filter: ListingsAnalyticsPriceDto,
+  ): Promise<ListingAnalyticsPriceResponseDto> {
+    return await this.listingsAnalyticsService.getListingsPriceAnalysis(filter);
   }
 
   @Get('my-listings')

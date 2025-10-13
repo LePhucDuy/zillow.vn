@@ -13,6 +13,10 @@ import {
   ListingMediaListResponseDto,
   ListingMediaResponseDto,
 } from '@/modules/listing-media/dto/response/listing-media-response.dto';
+import {
+  IListingSnapshotResponseDto,
+  ListingSnapshotResponseDto,
+} from '@/modules/listing-snapshots/dto/response/listing-snapshot-response.dto';
 import type { IPropertyResponseDto } from '@/modules/properties/dto/response/properties-response.dto';
 import {
   PropertyBasicDetailResponseDto,
@@ -20,10 +24,6 @@ import {
   PropertyResponseDto,
 } from '@/modules/properties/dto/response/properties-response.dto';
 import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
-import {
-  IListingSnapshotResponseDto,
-  ListingSnapshotResponseDto,
-} from '@/modules/listing-snapshots/dto/response/listing-snapshot-response.dto';
 import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
 import {
   UserBasicDetailResponseDto,
