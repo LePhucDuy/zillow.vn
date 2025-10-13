@@ -15,7 +15,7 @@ import { ListingsService } from './listings.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ListingEntity, PropertyOwnerPropertyEntity]),
+    TypeOrmModule.forFeature([ListingEntity]),
     PropertiesModule,
     forwardRef(() => ListingMediaModule),
     forwardRef(() => ListingDocumentsModule),
