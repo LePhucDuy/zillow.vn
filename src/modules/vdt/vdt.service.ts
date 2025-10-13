@@ -34,7 +34,6 @@ export class VdtService {
       throw new InternalServerErrorException('VDT Base URL not configured');
     try {
       const finalUrl = withoutSlash ? `${baseUrl}${url}` : `${baseUrl}/${url}`;
-      console.log(finalUrl);
       const response = await lastValueFrom(
         this.httpService.get<T>(finalUrl, { headers: this.getApiKeyHeaders() }),
       );

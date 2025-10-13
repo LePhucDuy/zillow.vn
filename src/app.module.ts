@@ -32,8 +32,9 @@ import { UserAnalyticsModule } from './modules/user-analytics/user-analytics.mod
 import { UsersModule } from './modules/users/users.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { WebConfigModule } from './modules/web-config/web-config.module';
-
+import { PublicAnalyticsModule } from './modules/public-analytics/public-analytics.module';
 import { VdtModule } from './modules/vdt/vdt.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -72,6 +73,7 @@ import { VdtModule } from './modules/vdt/vdt.module';
     AdminAnalyticsModule,
     LandAppraisalManagementModule,
     VdtModule,
+    PublicAnalyticsModule,
   ],
   controllers: [AppController],
   providers: [
