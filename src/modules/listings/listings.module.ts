@@ -7,6 +7,7 @@ import { PropertiesModule } from '../properties/properties.module';
 import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
 import { PropertyOwnersModule } from '../property-owners/property-owners.module';
 import { ListingEntity } from './entities/listing.entity';
+import { ListingsAnalyticsController } from './listings-analytics.controller';
 import { ListingsAnalyticsService } from './listings-analytics.service';
 import { ListingsAdminController } from './listings.admin.controller';
 import { ListingsController } from './listings.controller';
@@ -21,7 +22,11 @@ import { ListingsService } from './listings.service';
     ListingSnapshotsModule,
     PropertyOwnersModule,
   ],
-  controllers: [ListingsController, ListingsAdminController],
+  controllers: [
+    ListingsController,
+    ListingsAdminController,
+    ListingsAnalyticsController,
+  ],
   providers: [ListingsService, ListingsAnalyticsService],
   exports: [ListingsService, ListingsAnalyticsService],
 })
