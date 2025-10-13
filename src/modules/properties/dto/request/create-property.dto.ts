@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   MaxLength,
@@ -73,6 +74,14 @@ export class CreatePropertyDto {
     return value;
   })
   location?: LocationDto;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsObject()
+  multiPolygon?: {
+    type: 'MultiPolygon';
+    coordinates: number[][][][];
+  };
 
   @IsEnum(PropertyDirection)
   @IsNotEmpty()

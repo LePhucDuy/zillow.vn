@@ -24,6 +24,7 @@ export interface IPropertyResponseDto {
   provinceCode?: string;
   wardCode?: string;
   location?: LocationResponseDto;
+  multiPolygon?: any;
   direction?: PropertyDirection;
   numberOfFloors?: number;
   numberOfBedrooms?: number;
@@ -114,6 +115,8 @@ export class PropertyBasicDetailResponseDto
   )
   location?: LocationResponseDto;
 
+  @Expose() multiPolygon?: any;
+
   @Expose() direction?: PropertyDirection;
 
   @Expose()
@@ -153,6 +156,7 @@ export class PropertyDetailResponseDto
   )
   location?: LocationResponseDto;
 
+  @Expose() multiPolygon?: any;
   @Expose() direction?: PropertyDirection;
   @Expose() numberOfFloors?: number;
   @Expose() numberOfBedrooms?: number;

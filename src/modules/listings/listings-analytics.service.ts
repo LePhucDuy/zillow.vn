@@ -97,6 +97,45 @@ export class ListingsAnalyticsService {
     };
   }
 
+  async getPriceHistories(listingId: number, listingType: ListingType) {
+    const listing = await this.listingRepository.findOne({
+      where: { id: listingId },
+      relations: ['property'],
+    });
+
+    const query = `
+      select
+        p.unique_identifier as sheet_plot,
+        extract(year from l.updated_at) as year,
+        round (
+          AVG(
+            case
+              when l.price_unit = 'billion' then l.price * 1000
+              when l.price_unit = 'million_per_m2' then (l.price * p.area) 
+              else l.price
+            end
+          )::numeric, 2
+        ) as avg_price
+      from
+        properties p
+      inner join 
+        listings l on
+        l.property_id = p.id
+      where
+        l.status = 'approved'
+        and l.listing_type = '${listingType}'
+        and p.unique_identifier = '${listing?.property.uniqueIdentifier}'
+      group by
+        p.unique_identifier,
+        year
+      order by
+        year,
+        sheet_plot
+    `;
+    const result = await this.listingRepository.query(query);
+    return result;
+  }
+
   async getListingsPriceAnalysis(
     filter: ListingsAnalyticsPriceDto,
   ): Promise<ListingAnalyticsPriceResponseDto> {
