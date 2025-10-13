@@ -22,6 +22,7 @@ import { WardEntity } from '../geography/entities/ward.entity';
 import { ListingDocumentFileService } from '../listing-documents/listing-document-file.service';
 import { ListingDocumentsService } from '../listing-documents/listing-documents.service';
 import { ListingMediaFilesService } from '../listing-media/listing-media-files.service';
+import { ListingMediasService } from '../listing-media/listing-media.service';
 import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
 import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
 import { CreatePropertyDto } from '../properties/dto/request/create-property.dto';
@@ -46,7 +47,6 @@ import { ListingsRemovedEvent } from './events/listings-removed.event';
 import { ListingStatusEvent } from './events/listings-status.event';
 import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
-import { ListingMediasService } from '../listing-media/listing-media.service';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
