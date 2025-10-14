@@ -12,7 +12,7 @@ import { AnalyticsDto } from './dto/response/analytics-response.dto';
 @Injectable()
 export class PublicAnalyticsService {
   constructor(private readonly dataSource: DataSource) {}
-  
+
   async getAnalyticsCount(): Promise<AnalyticsDto> {
     const propertyCount = await this.dataSource
       .getRepository(PropertyEntity)
@@ -25,7 +25,6 @@ export class PublicAnalyticsService {
     const brokerIndividualCount =
       (await this.dataSource.getRepository(BrokerEntity).countBy({
         brokerType: BrokerType.INDIVIDUAL,
-        ekybStatus: Status.VERIFIED,
       })) || 0;
     const listingCountOfOwner =
       (await this.dataSource.getRepository(ListingEntity).countBy({

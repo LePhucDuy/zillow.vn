@@ -40,14 +40,14 @@ export class CreateWebConfigTable1757557358751 implements MigrationInterface {
       (1,
         '{
           "phone": "088 888 2468",
-          "email": "info@zilow.vn",
+          "email": "info@zillow.vn",
           "company": {
             "name": "Công Ty Trách Nhiệm Hữu Hạn Dữ Liệu Khoa Học VDT",
             "tax_code": "0317765230",
             "issue_date": "03/04/2023",
             "issue_place": "Sở Kế Hoạch và Đầu Tư TP.HCM",
             "address": "241 Chu Văn An, Phường Bình Thạnh, TP. Hồ Chí Minh",
-            "website": "https://zilow.vn"
+            "website": "https://zillow.vn"
           }
         }',
         '{
