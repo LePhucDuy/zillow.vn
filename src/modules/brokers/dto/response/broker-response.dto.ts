@@ -12,6 +12,7 @@ export interface IBrokerResponseDto {
   companyName?: string;
   businessLicenseUrl?: string;
   ekybStatus?: Status;
+  rejectedReason: string;
 }
 @Exclude()
 export class BrokerResponseDto
@@ -25,4 +26,5 @@ export class BrokerResponseDto
   @Expose() companyName?: string;
   @Expose() businessLicenseUrl?: string;
   @Expose() ekybStatus?: Status;
+  @Expose() rejectedReason: string;
 }
