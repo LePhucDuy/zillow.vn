@@ -3,7 +3,7 @@
 ## Requirements
 
 - NodeJS version 20
-- PostgreSQL
+- Postgis
 - Minio
 
 ## Libs
