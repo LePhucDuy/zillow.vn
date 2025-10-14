@@ -15,7 +15,7 @@ export class ListingRemovedListener {
       this.logger.log(
         `Start listing removed event for listing ID: ${event.listingId}`,
       );
-      await this.minioClientService.removeFolder(
+      await this.minioClientService.deleteFolder(
         `listings/${event.listingId}/`,
       );
     } catch (error) {

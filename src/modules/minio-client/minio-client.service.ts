@@ -1,12 +1,31 @@
+import { MINIO_POLICIES } from '@/config/minio.config';
 import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Client } from 'minio';
+
 import { MINIO_CONNECTION } from 'nestjs-minio';
 
 @Injectable()
 export class MinioClientService {
   bucketName = 'zillowvn';
+  private readonly baseUrl: string;
 
-  constructor(@Inject(MINIO_CONNECTION) private readonly minioClient: Client) {}
+  constructor(
+    @Inject(MINIO_CONNECTION) private readonly minioClient: Client,
+    private readonly configService: ConfigService,
+  ) {
+    const endpoint = this.configService.get<string>('minio.endpoint');
+    const port = this.configService.get<string>('minio.port');
+    const useSSL = this.configService.get<string>('minio.useSSL') === 'true';
+    const protocol = useSSL ? 'https' : 'http';
+    this.baseUrl = `${protocol}://${endpoint}:${port}/${this.bucketName}`;
+    this.createBucketIfNotExists().then(() => {
+      this.minioClient.setBucketPolicy(
+        this.bucketName,
+        JSON.stringify(MINIO_POLICIES),
+      );
+    });
+  }
 
   async createBucketIfNotExists() {
     const bucketExists = await this.minioClient.bucketExists(this.bucketName);
@@ -17,10 +36,8 @@ export class MinioClientService {
   }
 
   async upload(file: Express.Multer.File, fileName: string, path = '') {
-    await this.createBucketIfNotExists();
-
     const metaData = {
-      'Content-Type': file.mimetype, // This is the crucial part!
+      'Content-Type': file.mimetype,
     };
 
     const fullPath = `${path}/${fileName}`;
@@ -58,7 +75,7 @@ export class MinioClientService {
     return presignedUrl;
   }
 
-  async removeFolder(path: string) {
+  async deleteFolder(path: string) {
     if (!path) return;
 
     // Ensure path ends with a slash
@@ -76,5 +93,99 @@ export class MinioClientService {
     if (objectsList.length > 0) {
       await this.minioClient.removeObjects(this.bucketName, objectsList);
     }
+  }
+
+  async createFolder(folderPath: string): Promise<void> {
+    if (!folderPath.endsWith('/')) {
+      folderPath += '/';
+    }
+
+    await this.minioClient.putObject(
+      this.bucketName,
+      folderPath + '.folder',
+      Buffer.from(''),
+      0,
+    );
+  }
+
+  async listFolders(prefix: string = ''): Promise<string[]> {
+    const folders = new Set<string>();
+
+    // Ensure prefix ends with a slash if not empty
+    if (prefix && !prefix.endsWith('/')) {
+      prefix += '/';
+    }
+
+    // List all objects with the given prefix
+    const stream = this.minioClient.listObjects(this.bucketName, prefix, true);
+
+    return new Promise((resolve, reject) => {
+      stream.on('data', (obj) => {
+        // Extract folder path from object name
+        const name = obj.name;
+        if (name !== prefix) {
+          // Get folder path by removing the prefix and taking everything up to the next slash
+          const relativePath = name?.slice(prefix.length);
+          const parts = relativePath?.split('/');
+
+          if (parts && parts.length > 1) {
+            // This is an object within a subfolder
+            folders.add(parts[0]);
+          }
+        }
+      });
+
+      stream.on('error', reject);
+
+      stream.on('end', () => {
+        resolve(Array.from(folders));
+      });
+    });
+  }
+
+  async listFiles(prefix: string = ''): Promise<any[]> {
+    const files: any[] = [];
+
+    // Ensure prefix ends with a slash if not empty
+    if (prefix && !prefix.endsWith('/')) {
+      prefix += '/';
+    }
+
+    // List all objects with the given prefix
+    const stream = this.minioClient.listObjects(this.bucketName, prefix, false);
+
+    return new Promise((resolve, reject) => {
+      stream.on('data', (obj) => {
+        // Skip folder markers
+        if (obj.name?.endsWith('.folder') || obj.name?.endsWith('/')) {
+          return;
+        }
+
+        // Skip if this is not directly in the current folder
+        if (prefix) {
+          const relativePath = obj.name?.slice(prefix.length);
+          if (relativePath?.includes('/')) {
+            return;
+          }
+        } else if (obj.name?.includes('/')) {
+          return;
+        }
+
+        // Add file info
+        files.push({
+          name: obj.name?.split('/').pop(),
+          path: obj.name,
+          url: `${this.baseUrl}/${obj.name}`,
+          size: obj.size,
+          lastModified: obj.lastModified,
+        });
+      });
+
+      stream.on('error', reject);
+
+      stream.on('end', () => {
+        resolve(files);
+      });
+    });
   }
 }

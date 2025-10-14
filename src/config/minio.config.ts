@@ -14,3 +14,31 @@ const config = {
 };
 
 export default registerAs('minio', () => config);
+
+export const MINIO_POLICIES = {
+  Version: '2012-10-17',
+  Statement: [
+    {
+      Effect: 'Allow',
+      Principal: '*',
+      Action: [
+        's3:GetBucketLocation',
+        's3:ListBucket',
+        's3:ListBucketMultipartUploads',
+      ],
+      Resource: ['arn:aws:s3:::zillowvn'],
+    },
+    {
+      Effect: 'Deny',
+      Principal: '*',
+      Action: ['s3:GetObject'],
+      Resource: ['arn:aws:s3:::zillowvn/brokers/*'],
+    },
+    {
+      Effect: 'Allow',
+      Principal: '*',
+      Action: ['s3:GetObject'],
+      Resource: ['arn:aws:s3:::zillowvn/*'],
+    },
+  ],
+};

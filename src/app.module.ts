@@ -34,6 +34,7 @@ import { VerificationModule } from './modules/verification/verification.module';
 import { WebConfigModule } from './modules/web-config/web-config.module';
 import { PublicAnalyticsModule } from './modules/public-analytics/public-analytics.module';
 import { VdtModule } from './modules/vdt/vdt.module';
+import { MediaModule } from './modules/media/media.module';
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { VdtModule } from './modules/vdt/vdt.module';
     LandAppraisalManagementModule,
     VdtModule,
     PublicAnalyticsModule,
+    MediaModule,
   ],
   controllers: [AppController],
   providers: [

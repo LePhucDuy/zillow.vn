@@ -15,7 +15,7 @@ export class BrokerRemovedListener {
       this.logger.log(
         `Start broker removed event for broker ID: ${event.brokerId}`,
       );
-      await this.minioClientService.removeFolder(`brokers/${event.brokerId}/`);
+      await this.minioClientService.deleteFolder(`brokers/${event.brokerId}/`);
     } catch (error) {
       this.logger.error(`Failed to remove broker folder: ${error.message}`);
     }
