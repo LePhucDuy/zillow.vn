@@ -223,8 +223,13 @@ export class ListingsController {
   }
 
   @Patch('mark-listing-finished/:id')
-  approve(@Param('id') id: number) {
+  finished(@Param('id') id: number) {
     return this.listingsService.updateStatus(id, ListingStatus.FINISHED);
+  }
+
+  @Patch('mark-listing-canceled/:id')
+  cancel(@Param('id') id: number) {
+    return this.listingsService.updateStatus(id, ListingStatus.CANCELED);
   }
 
   @Delete(':id')

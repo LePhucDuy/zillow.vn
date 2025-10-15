@@ -468,6 +468,13 @@ export class ListingsService extends BaseService<ListingEntity> {
         return this.markAsApproved(snapshot);
       } else if (status === ListingStatus.REJECTED) {
         return this.markAsRejected(listing, rejectedReason || '');
+      } else if (
+        status === ListingStatus.FINISHED &&
+        listing.status !== ListingStatus.APPROVED
+      ) {
+        throw new NotFoundException(
+          'Chỉ có tin đăng đã được duyệt mới được hoàn thành',
+        );
       } else {
         listing.status = status;
         return manager.getRepository(ListingEntity).save(listing);
