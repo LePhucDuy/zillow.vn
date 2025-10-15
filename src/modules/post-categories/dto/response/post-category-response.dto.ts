@@ -6,4 +6,6 @@ export class PostCategoryResponseDto {
   id: number;
   @Expose()
   name: string;
+  @Expose()
+  slug: string;
 }

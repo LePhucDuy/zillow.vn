@@ -26,14 +26,16 @@ export class PostCategoriesService {
   }
 
   async create(input: CreatePostCategoryDto) {
+    if (!input.slug) {
+      input.slug = StringUtil.generateSlug(input.name);
+    }
+
     if (input.slug) {
       const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
 
       if (!isSlugUnique) {
-        throw new ConflictException('Slug đã tồn tại');
+        throw new ConflictException(`Slug: ${input.slug} đã tồn tại`);
       }
-    } else {
-      input.slug = StringUtil.generateSlug(input.name);
     }
 
     const newCategory = this.postCategoryRepository.create(input);
@@ -69,19 +71,19 @@ export class PostCategoriesService {
   }
 
   async update(id: number, input: UpdatePostCategoryDto) {
-    if (input.slug) {
-      const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
-
-      if (!isSlugUnique) {
-        throw new ConflictException('Slug đã tồn tại');
-      }
-    } else {
+    if (!input.slug) {
       input.slug = StringUtil.generateSlug(input.name);
+    }
+
+    const isSlugUnique = await this.ensureSlugIsUnique(input.slug, id);
+
+    if (!isSlugUnique) {
+      throw new ConflictException(`Slug: ${input.slug} đã tồn tại`);
     }
 
     const category = await this.findOne(id);
     category.name = input.name;
-    category.slug = input.slug || category.slug;
+    category.slug = input.slug;
 
     return this.postCategoryRepository.save(category);
   }
