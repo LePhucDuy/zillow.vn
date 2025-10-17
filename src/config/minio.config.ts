@@ -18,6 +18,7 @@ export default registerAs('minio', () => config);
 export const MINIO_POLICIES = {
   Version: '2012-10-17',
   Statement: [
+    // staging, dev
     {
       Effect: 'Allow',
       Principal: '*',
@@ -39,6 +40,29 @@ export const MINIO_POLICIES = {
       Principal: '*',
       Action: ['s3:GetObject'],
       Resource: ['arn:aws:s3:::zillowvn/*'],
+    },
+    // production
+    {
+      Effect: 'Allow',
+      Principal: '*',
+      Action: [
+        's3:GetBucketLocation',
+        's3:ListBucket',
+        's3:ListBucketMultipartUploads',
+      ],
+      Resource: ['arn:aws:s3:::pzillowvn'],
+    },
+    {
+      Effect: 'Deny',
+      Principal: '*',
+      Action: ['s3:GetObject'],
+      Resource: ['arn:aws:s3:::pzillowvn/brokers/*'],
+    },
+    {
+      Effect: 'Allow',
+      Principal: '*',
+      Action: ['s3:GetObject'],
+      Resource: ['arn:aws:s3:::pzillowvn/*'],
     },
   ],
 };
