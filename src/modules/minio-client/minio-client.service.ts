@@ -1,4 +1,4 @@
-import { MINIO_POLICIES } from '@/config/minio.config';
+import { buildBucketPolicy } from '@/config/minio.config';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client } from 'minio';
@@ -7,7 +7,7 @@ import { MINIO_CONNECTION } from 'nestjs-minio';
 
 @Injectable()
 export class MinioClientService {
-  bucketName = 'zillowvn';
+  bucketName = process.env.MINIO_BUCKET || 'zillowvn';
   private readonly baseUrl: string;
 
   constructor(
@@ -19,11 +19,15 @@ export class MinioClientService {
     const useSSL = this.configService.get<string>('minio.useSSL') === 'true';
     const protocol = useSSL ? 'https' : 'http';
     this.baseUrl = `${protocol}://${endpoint}:${port}/${this.bucketName}`;
+    // this.createBucketIfNotExists().then(() => {
+    //   this.minioClient.setBucketPolicy(
+    //     this.bucketName,
+    //     JSON.stringify(MINIO_POLICIES),
+    //   );
+    // });
+    const policy = buildBucketPolicy(this.bucketName);
     this.createBucketIfNotExists().then(() => {
-      this.minioClient.setBucketPolicy(
-        this.bucketName,
-        JSON.stringify(MINIO_POLICIES),
-      );
+      this.minioClient.setBucketPolicy(this.bucketName, JSON.stringify(policy));
     });
   }
 

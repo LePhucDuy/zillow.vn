@@ -15,10 +15,40 @@ const config = {
 
 export default registerAs('minio', () => config);
 
-export const MINIO_POLICIES = {
+// export const MINIO_POLICIES = {
+//   Version: '2012-10-17',
+//   Statement: [
+//     {
+//       Effect: 'Allow',
+//       Principal: '*',
+//       Action: [
+//         's3:GetBucketLocation',
+//         's3:ListBucket',
+//         's3:ListBucketMultipartUploads',
+//       ],
+//       Resource: ['arn:aws:s3:::zillowvn', 'arn:aws:s3:::pzillowvn'],
+//     },
+//     {
+//       Effect: 'Allow',
+//       Principal: '*',
+//       Action: ['s3:GetObject'],
+//       Resource: ['arn:aws:s3:::zillowvn/*', 'arn:aws:s3:::pzillowvn/*'],
+//     },
+//     {
+//       Effect: 'Deny',
+//       Principal: '*',
+//       Action: ['s3:GetObject'],
+//       Resource: [
+//         'arn:aws:s3:::zillowvn/brokers/*',
+//         'arn:aws:s3:::pzillowvn/brokers/*',
+//       ],
+//     },
+//   ],
+// };
+
+export const buildBucketPolicy = (bucketName: string) => ({
   Version: '2012-10-17',
   Statement: [
-    // staging, dev
     {
       Effect: 'Allow',
       Principal: '*',
@@ -27,42 +57,19 @@ export const MINIO_POLICIES = {
         's3:ListBucket',
         's3:ListBucketMultipartUploads',
       ],
-      Resource: ['arn:aws:s3:::zillowvn'],
+      Resource: [`arn:aws:s3:::${bucketName}`],
+    },
+    {
+      Effect: 'Allow',
+      Principal: '*',
+      Action: ['s3:GetObject'],
+      Resource: [`arn:aws:s3:::${bucketName}/*`],
     },
     {
       Effect: 'Deny',
       Principal: '*',
       Action: ['s3:GetObject'],
-      Resource: ['arn:aws:s3:::zillowvn/brokers/*'],
-    },
-    {
-      Effect: 'Allow',
-      Principal: '*',
-      Action: ['s3:GetObject'],
-      Resource: ['arn:aws:s3:::zillowvn/*'],
-    },
-    // production
-    {
-      Effect: 'Allow',
-      Principal: '*',
-      Action: [
-        's3:GetBucketLocation',
-        's3:ListBucket',
-        's3:ListBucketMultipartUploads',
-      ],
-      Resource: ['arn:aws:s3:::pzillowvn'],
-    },
-    {
-      Effect: 'Deny',
-      Principal: '*',
-      Action: ['s3:GetObject'],
-      Resource: ['arn:aws:s3:::pzillowvn/brokers/*'],
-    },
-    {
-      Effect: 'Allow',
-      Principal: '*',
-      Action: ['s3:GetObject'],
-      Resource: ['arn:aws:s3:::pzillowvn/*'],
+      Resource: [`arn:aws:s3:::${bucketName}/brokers/*`],
     },
   ],
-};
+});
