@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { ChatController } from './chat.controller';
-import { ChatGateway } from '../gateways/chat.gateway';
+import { ChatGateway } from './gateways/chat.gateway';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ChatRoomEntity } from './entities/chat-room.entity';
 import { MessageEntity } from './entities/message.entity';
