@@ -134,4 +134,13 @@ export class CreateListingWithFilesDto extends CreateListingDto {
   })
   @IsOptional()
   legalDocument?: any;
+
+  @ApiProperty({
+    required: false,
+    type: 'string',
+    format: 'binary',
+    description: 'Listing Featured Image',
+  })
+  @IsOptional()
+  featuredMedia?: any;
 }

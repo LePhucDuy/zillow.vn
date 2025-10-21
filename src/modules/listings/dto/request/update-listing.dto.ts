@@ -123,4 +123,13 @@ export class UpdateListingWithFilesDto extends UpdateListingDto {
     description: 'Legal document file',
   })
   legalDocument?: any;
+
+  @ApiProperty({
+    required: false,
+    type: 'string',
+    format: 'binary',
+    description: 'Listing Featured Image',
+  })
+  @IsOptional()
+  featuredMedia?: any;
 }

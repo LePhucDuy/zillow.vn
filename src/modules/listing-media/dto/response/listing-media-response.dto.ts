@@ -1,10 +1,6 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
-import { Exclude, Expose, Type } from 'class-transformer';
+import { Exclude, Expose } from 'class-transformer';
 import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
-import {
-  IListingResponseDto,
-  ListingResponseDto,
-} from '@/modules/listings/dto/response/listing-response.dto';
 
 export interface IListingMediaResponseDto {
   id?: number;
@@ -14,6 +10,7 @@ export interface IListingMediaResponseDto {
   originalName?: string;
   mimeType?: string;
   size?: number;
+  isFeatured?: boolean;
 }
 
 export class ListingMediaResponseDto
@@ -27,6 +24,7 @@ export class ListingMediaResponseDto
   originalName?: string;
   mimeType?: string;
   size?: number;
+  isFeatured?: boolean;
 }
 
 @Exclude()
@@ -45,6 +43,9 @@ export class ListingMediaListResponseDto
 
   @Expose()
   mimeType?: string;
+
+  @Expose()
+  isFeatured?: boolean;
 }
 
 export class ListingMediaPaginationResponseDto
