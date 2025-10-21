@@ -50,17 +50,59 @@ export class ListingMediasService {
       mimeType: string;
       size: number;
       type: ListingMediaType;
+      isFeatured?: boolean;
     }>,
     entityManager?: EntityManager,
   ) {
-    const medias: CreateListingMediaDto[] = uploadedFiles.map((file) => ({
+    const repo = entityManager
+      ? entityManager.getRepository(ListingMediaEntity)
+      : this.listingMediaRepository;
+
+    const uniqueFilesMap = new Map<string, (typeof uploadedFiles)[0]>();
+    uploadedFiles.forEach((file) => {
+      if (!uniqueFilesMap.has(file.url)) {
+        uniqueFilesMap.set(file.url, {
+          ...file,
+          isFeatured: !!file.isFeatured,
+        });
+      } else if (file.isFeatured) {
+        uniqueFilesMap.get(file.url)!.isFeatured = true;
+      }
+    });
+
+    const medias: CreateListingMediaDto[] = Array.from(
+      uniqueFilesMap.values(),
+    ).map((file) => ({
       listingId: listing.id,
       url: file.url,
       originalName: file.originalName,
       mimeType: file.mimeType,
       size: file.size,
       type: file.type,
+      isFeatured: !!file.isFeatured,
     }));
+
+    const newFeatured = medias.find((m) => m.isFeatured);
+
+    if (newFeatured) {
+      const oldFeatured = await repo.findOne({
+        where: { listing: { id: listing.id }, isFeatured: true },
+      });
+
+      if (oldFeatured && oldFeatured.url !== newFeatured.url) {
+        await repo.delete({ id: oldFeatured.id });
+
+        try {
+          await this.minioClientService.deleteFile(oldFeatured.url);
+        } catch (err) {
+          console.warn('Không thể xoá ảnh featured cũ:', err.message);
+        }
+      }
+
+      medias.forEach((m) => {
+        if (m.url !== newFeatured.url) m.isFeatured = false;
+      });
+    }
 
     return this.createMany(listing.id, medias, entityManager);
   }
@@ -77,6 +119,7 @@ export class ListingMediasService {
       mimeType: dto.mimeType,
       size: dto.size,
       listing: { id: listingId },
+      isFeatured: dto.isFeatured,
     }));
 
     if (entityManager) {

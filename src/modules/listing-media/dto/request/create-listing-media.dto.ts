@@ -1,6 +1,6 @@
 import { ListingMediaType } from '@/shared/enums/listing-media-type.enum';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsNumber, IsString } from 'class-validator';
 
 export class CreateListingMediaDto {
   @IsNumber()
@@ -32,4 +32,8 @@ export class CreateListingMediaDto {
   @IsNotEmpty()
   @ApiProperty()
   size: number;
+
+  @IsBoolean()
+  @ApiProperty()
+  isFeatured: boolean;
 }

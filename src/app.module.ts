@@ -35,6 +35,7 @@ import { WebConfigModule } from './modules/web-config/web-config.module';
 import { PublicAnalyticsModule } from './modules/public-analytics/public-analytics.module';
 import { VdtModule } from './modules/vdt/vdt.module';
 import { MediaModule } from './modules/media/media.module';
+import { ChatModule } from './modules/chat/chat.module';
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { MediaModule } from './modules/media/media.module';
     VdtModule,
     PublicAnalyticsModule,
     MediaModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [

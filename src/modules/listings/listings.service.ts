@@ -93,11 +93,13 @@ export class ListingsService extends BaseService<ListingEntity> {
     files: Array<Express.Multer.File>,
     authorizationDocument?: Express.Multer.File,
     legalDocument?: Express.Multer.File,
+    featuredMedia?: Express.Multer.File,
     rawListingData?: any,
   ): Promise<ListingEntity> {
     return this.executeWithTransaction(async (manager: EntityManager) => {
       const listingRepo = manager.getRepository(ListingEntity);
       const { property, ...listingData } = createListingDto;
+
       const listingInstance = listingRepo.create({
         ...listingData,
         user: { id: user.id },
@@ -107,10 +109,17 @@ export class ListingsService extends BaseService<ListingEntity> {
       });
 
       const listing = await listingRepo.save(listingInstance);
+
+      const mergedFiles = [
+        ...files,
+        ...(featuredMedia ? [{ ...featuredMedia, isFeatured: true }] : []),
+      ];
+
       const uploadedFiles = await this.listingMediaFilesService.uploadFile(
-        files,
+        mergedFiles,
         listing,
       );
+
       await this.listingMediaService.createAfterUploadedFiles(
         listing,
         uploadedFiles,
@@ -126,12 +135,11 @@ export class ListingsService extends BaseService<ListingEntity> {
           );
         rawListingData = {
           ...rawListingData,
-          authorizationDocument: {
-            fileName: docFile.fileName,
-          },
+          authorizationDocument: { fileName: docFile.fileName },
         };
       }
 
+      // 📜 Upload giấy tờ pháp lý
       if (legalDocument) {
         const docFile =
           await this.listingDocumentFilesService.uploadDocumentFile(
@@ -141,11 +149,10 @@ export class ListingsService extends BaseService<ListingEntity> {
           );
         rawListingData = {
           ...rawListingData,
-          legalDocument: {
-            fileName: docFile.fileName,
-          },
+          legalDocument: { fileName: docFile.fileName },
         };
       }
+
       return listing;
     }).then((listing) => {
       this.eventEmitter.emit(
@@ -279,6 +286,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     files: Array<Express.Multer.File>,
     authorizationDocument?: Express.Multer.File,
     legalDocument?: Express.Multer.File,
+    featuredMedia?: Express.Multer.File,
     rawListingData?: any,
   ) {
     return this.executeWithTransaction(async (manager) => {
@@ -299,8 +307,17 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       listing = await repo.save(listing);
 
+      const filteredFiles = files.filter(
+        (f) => !featuredMedia || f.originalname !== featuredMedia.originalname,
+      );
+
+      const mergedFiles = [
+        ...filteredFiles,
+        ...(featuredMedia ? [{ ...featuredMedia, isFeatured: true }] : []),
+      ];
+
       const uploadedFiles = await this.listingMediaFilesService.uploadFile(
-        files,
+        mergedFiles,
         listing,
       );
 

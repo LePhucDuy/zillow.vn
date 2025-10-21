@@ -30,6 +30,9 @@ export class ListingMediaEntity {
   @Column()
   size: number;
 
+  @Column({ name: 'is_featured', type: 'boolean', default: false })
+  isFeatured: boolean;
+
   @ManyToOne(() => ListingEntity, (listing) => listing.medias, {
     onDelete: 'CASCADE',
   })
