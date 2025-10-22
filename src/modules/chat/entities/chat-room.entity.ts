@@ -17,9 +17,11 @@ export class ChatRoomEntity {
   })
   members: {
     userId: number;
+    fullName: string;
     joinedAt: string;
     lastMessage: string | null;
     lastMessageAt: string;
+    lastReadAt?: string | null;
   }[];
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

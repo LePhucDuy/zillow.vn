@@ -5,10 +5,10 @@ import {
   OnGatewayDisconnect,
   WebSocketServer,
   WsException,
+  MessageBody,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from '../chat.service';
-import { Logger } from '@nestjs/common';
 
 @WebSocketGateway({
   cors: {
@@ -31,9 +31,17 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     // Logger.log(`Client disconnected: ${client.id}`);
   }
 
+  /** Khi client join room */
   @SubscribeMessage('join_room')
   handleJoinRoom(client: Socket, roomId: string) {
     client.join(roomId);
+  }
+
+  @SubscribeMessage('join_user')
+  handleJoinUser(client: Socket, userId: number) {
+    if (userId) {
+      client.join(`user_${userId}`);
+    }
   }
 
   @SubscribeMessage('send_message')
@@ -43,15 +51,43 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {
     const { roomId, senderId, content } = payload;
 
-    if (!roomId || !senderId || !content) {
-      throw new WsException('Missing required fields');
-    }
-
-    const message = await this.chatService.sendMessage(
+    const message = await this.chatService.storeMessage(
       roomId,
       senderId,
       content,
     );
+
+    // Gửi cho tất cả, bao gồm sender
     this.server.to(roomId).emit('new_message', message);
+
+    const updatedRoom = await this.chatService.getRoomById(roomId);
+    this.server.to(roomId).emit('update_room_list', {
+      ...updatedRoom,
+      senderId,
+    });
+
+    const receiver = updatedRoom.members?.find((m) => m.userId !== senderId);
+
+    if (receiver) {
+      this.server.to(`user_${receiver.userId}`).emit('unread_message', {
+        roomId,
+        senderId,
+      });
+    }
+
+    // Gửi lại cho sender để sync UI
+    client.emit('update_room_list', { ...updatedRoom, senderId });
+  }
+
+  @SubscribeMessage('mark_as_read')
+  async handleMarkAsRead(
+    @MessageBody() payload: { roomId: string; userId: number },
+  ) {
+    await this.chatService.markRoomAsRead(payload.roomId, payload.userId);
+
+    this.server.to(payload.roomId).emit('room_read', {
+      roomId: payload.roomId,
+      userId: payload.userId,
+    });
   }
 }

@@ -1,12 +1,5 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
 
-export interface IChatRoomResponseDto {
-  id?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  members?: ChatMemberDto[];
-}
-
 class ChatMemberDto {
   userId: number;
   fullName: string;
@@ -14,7 +7,9 @@ class ChatMemberDto {
   lastMessage: string | null;
   lastMessageAt: string | null;
 }
-
-export class ChatRoomResponseDto
-  extends BaseResponseDto
-  implements IChatRoomResponseDto {}
+export class ChatRoomResponseDto extends BaseResponseDto {
+  id?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  members?: ChatMemberDto[];
+}

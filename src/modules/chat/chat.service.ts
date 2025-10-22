@@ -1,8 +1,12 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ChatRoomEntity } from './entities/chat-room.entity';
 import { MessageEntity } from './entities/message.entity';
-import { DeepPartial, Repository } from 'typeorm';
+import { DeepPartial, MoreThan, Not, Repository } from 'typeorm';
 import { UsersService } from '../users/users.service';
 import { ChatRoomResponseDto } from './dto/response/chat-room-response.dto';
 
@@ -20,6 +24,7 @@ export class ChatService {
       throw new BadRequestException('Không thể nhắn với chính mình');
     }
 
+    // 🔍 Kiểm tra xem room giữa 2 user đã tồn tại chưa
     const room = await this.roomRepo
       .createQueryBuilder('room')
       .where(
@@ -37,12 +42,37 @@ export class ChatService {
 
     if (room) return room;
 
+    // 🧠 Lấy thông tin chi tiết của 2 user
+    const [user1, user2] = await Promise.all([
+      this.userService.findOneById(user1Id, {
+        select: ['id', 'fullName', 'avatar'],
+      }),
+      this.userService.findOneById(user2Id, {
+        select: ['id', 'fullName', 'avatar'],
+      }),
+    ]);
+
+    if (!user1 || !user2) {
+      throw new NotFoundException('Không tìm thấy thông tin người dùng');
+    }
+
     const now = new Date().toISOString();
 
+    // 🧩 Tạo room mới có đầy đủ thông tin user
     const newRoom = this.roomRepo.create({
       members: [
-        { userId: user1Id, joinedAt: now, lastMessage: null },
-        { userId: user2Id, joinedAt: now, lastMessage: null },
+        {
+          userId: user1.id,
+          fullName: user1.fullName,
+          joinedAt: now,
+          lastMessage: null,
+        },
+        {
+          userId: user2.id,
+          fullName: user2.fullName,
+          joinedAt: now,
+          lastMessage: null,
+        },
       ],
     } as DeepPartial<ChatRoomEntity>);
 
@@ -50,7 +80,7 @@ export class ChatService {
     return newRoom;
   }
 
-  async sendMessage(roomId: string, senderId: number, content: string) {
+  async storeMessage(roomId: string, senderId: number, content: string) {
     const room = await this.roomRepo.findOne({
       where: { id: roomId },
     });
@@ -59,7 +89,10 @@ export class ChatService {
       throw new BadRequestException('Không tìm thấy phòng');
     }
 
-    const sender = await this.userService.findOneById(senderId);
+    const sender = await this.userService.findOneById(senderId, {
+      select: ['id', 'fullName', 'avatar'],
+    });
+
     if (!sender) throw new BadRequestException('Không tìm thấy người gửi');
 
     const msg = this.msgRepo.create({
@@ -78,6 +111,16 @@ export class ChatService {
     return this.msgRepo.find({
       where: { room: { id: roomId } },
       relations: ['sender'],
+      select: {
+        id: true,
+        content: true,
+        createdAt: true,
+        sender: {
+          id: true,
+          fullName: true,
+          avatar: true,
+        },
+      },
       order: { createdAt: 'ASC' },
     });
   }
@@ -108,19 +151,100 @@ export class ChatService {
               avatar: user?.avatar ?? null,
               lastMessage: m.lastMessage ?? null,
               lastMessageAt: m.lastMessageAt ?? null,
+              lastReadAt: m.lastReadAt ?? null,
             };
           }),
         );
+
+        const me = room.members.find((m) => m.userId === userId);
+        const isUnread =
+          me?.lastMessageAt &&
+          (!me?.lastReadAt ||
+            new Date(me.lastReadAt) < new Date(me.lastMessageAt));
+
+        const unreadCount = isUnread
+          ? await this.countUnreadMessages(room.id, userId)
+          : 0;
 
         return {
           id: room.id,
           createdAt: room.createdAt.toISOString(),
           updatedAt: room.updatedAt.toISOString(),
           members: memberDetails,
+          isUnread,
+          unreadCount,
         };
       }),
     );
 
     return result;
+  }
+
+  async deleteRoomById(id: string): Promise<{ message: string }> {
+    const room = await this.roomRepo.findOne({ where: { id } });
+
+    if (!room) {
+      throw new NotFoundException(`Chat room với id ${id} không tồn tại`);
+    }
+
+    await this.roomRepo.remove(room);
+
+    return { message: `Chat room #${id} đã được xóa thành công` };
+  }
+
+  async markRoomAsRead(roomId: string, userId: number): Promise<void> {
+    const now = new Date().toISOString();
+    await this.roomRepo.query(
+      `
+      UPDATE chat_rooms
+      SET members = (
+        SELECT jsonb_agg(
+          CASE
+            WHEN (m->>'userId')::int = $2
+              THEN jsonb_set(m, '{lastReadAt}', to_jsonb($3::text), true)
+            ELSE m
+          END
+        )
+        FROM jsonb_array_elements(members) AS m
+      )
+      WHERE id = $1
+    `,
+      [roomId, userId, now],
+    );
+  }
+
+  async getRoomById(roomId: string): Promise<ChatRoomResponseDto> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) throw new NotFoundException(`Room ${roomId} không tồn tại`);
+    return {
+      id: room.id,
+      members: room.members.map((m) => ({
+        userId: m.userId,
+        fullName: m.fullName,
+        avatar: null,
+        lastMessage: m.lastMessage,
+        lastMessageAt: m.lastMessageAt,
+      })),
+      createdAt: room.createdAt?.toISOString(),
+      updatedAt: room.updatedAt?.toISOString(),
+    };
+  }
+
+  async countUnreadMessages(roomId: string, userId: number): Promise<number> {
+    const room = await this.roomRepo.findOne({ where: { id: roomId } });
+    if (!room) return 0;
+
+    const me = room.members.find((m) => m.userId === userId);
+    if (!me?.lastReadAt) return 0;
+
+    const count = await this.msgRepo.count({
+      where: {
+        room: { id: roomId },
+        createdAt: MoreThan(new Date(me.lastReadAt)),
+        sender: { id: Not(userId) },
+      },
+    });
+
+    return count;
   }
 }
