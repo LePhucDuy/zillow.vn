@@ -1,21 +1,25 @@
+version: '3.9'
+
 services:
   zillow_api:
     build:
       context: .
       dockerfile: ./.docker/Dockerfile
-      target: production # Specify the production build stage
+      target: production
     ports:
-      - '${DOCKER_PORT}:3000' # Map host port 3000 to container port 3000
+      - '${DOCKER_PORT}:3000'
     environment:
-      - NODE_ENV=production # Set the environment to production inside the container
-      # You can also define specific environment variables here if you don't want to rely solely on .env
-      # API_KEY=your_production_api_key
+      - NODE_ENV=production
     env_file:
       - .env
-    restart: always # Automatically restart the container if it crashes
+    restart: always
     networks:
       - db-net
+      - app-net # <-- Thêm network này để API và Web cùng nói chuyện
 
 networks:
   db-net:
+    external: true
+  app-net:
+    name: app-net # <-- đảm bảo cùng tên network giữa 2 compose file
     external: true
