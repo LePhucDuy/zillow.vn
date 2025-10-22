@@ -61,11 +61,23 @@ export class UsersService extends BaseService<UserEntity> {
     );
   }
 
-  async findOneById(id: number): Promise<UserEntity> {
-    const user = await this.userRepository.findOne({
+  async findOneById(
+    id: number,
+    options?: {
+      select?: (keyof UserEntity)[];
+      relations?: string[];
+    },
+  ): Promise<UserEntity> {
+    const queryOptions: any = {
       where: { id },
-      relations: ['broker'],
-    });
+      relations: options?.relations ?? ['broker'],
+    };
+
+    if (options?.select) {
+      queryOptions.select = options.select;
+    }
+
+    const user = await this.userRepository.findOne(queryOptions);
 
     if (!user) {
       throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
