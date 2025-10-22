@@ -10,9 +10,13 @@ import {
 import { Server, Socket } from 'socket.io';
 import { ChatService } from '../chat.service';
 
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',')
+  : ['http://localhost:7001'];
+
 @WebSocketGateway({
   cors: {
-    origin: ['http://localhost:2010'],
+    origin: allowedOrigins,
     methods: ['GET', 'POST'],
     credentials: true,
   },
