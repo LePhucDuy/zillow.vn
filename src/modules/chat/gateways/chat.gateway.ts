@@ -9,6 +9,7 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from '../chat.service';
+import { generatePublicImageUrl } from '@/core/utils/image.util';
 
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',')
@@ -56,9 +57,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('send_message')
   async handleSendMessage(
     client: Socket,
-    payload: { roomId: string; senderId: number; content: string },
+    payload: {
+      roomId: string;
+      senderId: number;
+      content: string;
+      avatar: string;
+    },
   ) {
-    const { roomId, senderId, content } = payload;
+    const { roomId, senderId, content, avatar } = payload;
+
+    await this.chatService.updateMemberAvatar(
+      senderId,
+      generatePublicImageUrl(avatar),
+    );
 
     const message = await this.chatService.storeMessage(
       roomId,
@@ -67,9 +78,21 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     );
 
     // Gửi cho tất cả, bao gồm sender
-    this.server.to(roomId).emit('new_message', message);
+    this.server.to(roomId).emit('new_message', {
+      ...message,
+      sender: {
+        ...message.sender,
+        avatarUrl: generatePublicImageUrl(avatar),
+      },
+    });
 
     const updatedRoom = await this.chatService.getRoomById(roomId);
+
+    updatedRoom.members = updatedRoom.members?.map((m) => ({
+      ...m,
+      avatar: m.avatar ? generatePublicImageUrl(m.avatar) : null,
+    }));
+
     this.server.to(roomId).emit('update_room_list', {
       ...updatedRoom,
       senderId,
@@ -78,9 +101,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const receiver = updatedRoom.members?.find((m) => m.userId !== senderId);
 
     if (receiver) {
-      this.server.to(`user_${receiver.userId}`).emit('unread_message', {
+      // 🔹 Cập nhật số lượng tin chưa đọc của người nhận
+      const unreadCount = await this.chatService.countUnreadRoomsByUser(
+        receiver.userId,
+      );
+
+      // Gửi event riêng cho user nhận
+      this.server.to(`user_${receiver.userId}`).emit('update_unread_count', {
+        userId: receiver.userId,
+        unreadCount,
         roomId,
-        senderId,
       });
     }
 

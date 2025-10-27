@@ -6,6 +6,7 @@ import {
   Param,
   UseGuards,
   Delete,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { CurrentUser } from '@/core/decorator/user.decorator';
@@ -54,6 +55,12 @@ export class ChatController {
   async getChatRooms(@CurrentUser() userId: UserEntity) {
     const rooms = await this.chatService.getChatRoomsForUser(userId.id);
     return rooms;
+  }
+
+  @Get('/count-unread/:userId')
+  async getUnreadCount(@Param('userId', ParseIntPipe) userId: number) {
+    const count = await this.chatService.countUnreadRoomsByUser(userId);
+    return { userId, unreadCount: count };
   }
 
   @Delete(':id')
