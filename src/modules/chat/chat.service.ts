@@ -9,6 +9,7 @@ import { MessageEntity } from './entities/message.entity';
 import { DeepPartial, MoreThan, Not, Repository } from 'typeorm';
 import { UsersService } from '../users/users.service';
 import { ChatRoomResponseDto } from './dto/response/chat-room-response.dto';
+import { generatePublicImageUrl } from '@/core/utils/image.util';
 
 @Injectable()
 export class ChatService {
@@ -64,12 +65,14 @@ export class ChatService {
         {
           userId: user1.id,
           fullName: user1.fullName,
+          avatar: generatePublicImageUrl(user1.avatarUrl || ''),
           joinedAt: now,
           lastMessage: null,
         },
         {
           userId: user2.id,
           fullName: user2.fullName,
+          avatar: generatePublicImageUrl(user2.avatarUrl || ''),
           joinedAt: now,
           lastMessage: null,
         },
@@ -148,7 +151,7 @@ export class ChatService {
             return {
               userId: m.userId,
               fullName: user?.fullName ?? '',
-              avatar: user?.avatar ?? null,
+              avatar: generatePublicImageUrl(user?.avatar) ?? null,
               lastMessage: m.lastMessage ?? null,
               lastMessageAt: m.lastMessageAt ?? null,
               lastReadAt: m.lastReadAt ?? null,
@@ -162,17 +165,12 @@ export class ChatService {
           (!me?.lastReadAt ||
             new Date(me.lastReadAt) < new Date(me.lastMessageAt));
 
-        const unreadCount = isUnread
-          ? await this.countUnreadMessages(room.id, userId)
-          : 0;
-
         return {
           id: room.id,
           createdAt: room.createdAt.toISOString(),
           updatedAt: room.updatedAt.toISOString(),
           members: memberDetails,
           isUnread,
-          unreadCount,
         };
       }),
     );
@@ -221,7 +219,7 @@ export class ChatService {
       members: room.members.map((m) => ({
         userId: m.userId,
         fullName: m.fullName,
-        avatar: null,
+        avatar: m.avatar,
         lastMessage: m.lastMessage,
         lastMessageAt: m.lastMessageAt,
       })),
@@ -230,21 +228,42 @@ export class ChatService {
     };
   }
 
-  async countUnreadMessages(roomId: string, userId: number): Promise<number> {
-    const room = await this.roomRepo.findOne({ where: { id: roomId } });
-    if (!room) return 0;
+  async updateMemberAvatar(userId: number, newAvatar: string) {
+    const rooms = await this.roomRepo
+      .createQueryBuilder('room')
+      .where(`members @> :member`, { member: JSON.stringify([{ userId }]) })
+      .getMany();
 
-    const me = room.members.find((m) => m.userId === userId);
-    if (!me?.lastReadAt) return 0;
+    if (!rooms.length)
+      return { success: true, message: 'Không có room nào để cập nhật' };
 
-    const count = await this.msgRepo.count({
-      where: {
-        room: { id: roomId },
-        createdAt: MoreThan(new Date(me.lastReadAt)),
-        sender: { id: Not(userId) },
-      },
-    });
+    for (const room of rooms) {
+      const updatedMembers = room.members.map((m) =>
+        m.userId === userId ? { ...m, avatar: newAvatar } : m,
+      );
 
-    return count;
+      await this.roomRepo.update(room.id, { members: updatedMembers });
+    }
+
+    return { success: true, updatedRooms: rooms.length };
+  }
+
+  async countUnreadRoomsByUser(userId: number): Promise<number> {
+    const result = await this.roomRepo.query(
+      `
+    SELECT COUNT(*)::int AS unread_count
+    FROM chat_rooms r,
+         jsonb_array_elements(r.members) AS m
+    WHERE (m->>'userId')::int = $1
+      AND (m->>'lastMessageAt') IS NOT NULL
+      AND (
+        (m->>'lastReadAt') IS NULL
+        OR (m->>'lastReadAt')::timestamptz < (m->>'lastMessageAt')::timestamptz
+      );
+    `,
+      [userId],
+    );
+
+    return result[0]?.unread_count ?? 0;
   }
 }

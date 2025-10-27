@@ -18,6 +18,7 @@ export class ChatRoomEntity {
   members: {
     userId: number;
     fullName: string;
+    avatar: string;
     joinedAt: string;
     lastMessage: string | null;
     lastMessageAt: string;
