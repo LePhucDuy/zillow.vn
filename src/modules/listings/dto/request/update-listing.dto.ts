@@ -1,5 +1,10 @@
+import { CreatePropertyDto } from '@/modules/properties/dto/request/create-property.dto';
+import { CreatePropertyOwnerDto } from '@/modules/property-owners/dto/request/create-property-owner.dto';
+import { ListerType } from '@/shared/enums/lister-type.enum';
+import { ListingType } from '@/shared/enums/listing-type.enum';
+import { PriceUnit } from '@/shared/enums/price-unit.enun';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type, Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsDateString,
@@ -7,11 +12,6 @@ import {
   IsNumber,
   IsOptional,
 } from 'class-validator';
-import { CreatePropertyDto } from '@/modules/properties/dto/request/create-property.dto';
-import { CreatePropertyOwnerDto } from '@/modules/property-owners/dto/request/create-property-owner.dto';
-import { ListerType } from '@/shared/enums/lister-type.enum';
-import { ListingType } from '@/shared/enums/listing-type.enum';
-import { PriceUnit } from '@/shared/enums/price-unit.enun';
 
 export class UpdateListingDto {
   @IsOptional()
@@ -50,6 +50,20 @@ export class UpdateListingDto {
     return value;
   })
   tags?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ApiProperty({
+    type: [String],
+    required: false,
+  })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map((v) => v.trim());
+    }
+    return value;
+  })
+  videoLinks?: string[];
 
   @IsOptional()
   @IsEnum(ListingType)
