@@ -43,6 +43,7 @@ export interface IListingResponseDto {
   priceUnit?: string;
   description?: string;
   tags?: string[];
+  videoLinks?: string[];
   listingType?: ListingType;
   listingCategory?: IListingCategoryResponseDto;
   isFirstListing?: boolean;
@@ -70,6 +71,7 @@ export class ListingResponseDto
   priceUnit?: string;
   description?: string;
   tags?: string[];
+  videoLinks?: string[];
   listingType?: ListingType;
   isFirstListing?: boolean;
   isFeatured?: boolean;
@@ -185,6 +187,9 @@ export class ListingDetailResponseDto
 
   @Expose()
   description?: string;
+
+  @Expose()
+  videoLinks?: string[];
 
   @Expose()
   status?: ListingStatus;

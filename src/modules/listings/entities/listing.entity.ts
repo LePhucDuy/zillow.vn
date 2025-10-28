@@ -60,6 +60,9 @@ export class ListingEntity {
   @Column('text', { array: true, nullable: true })
   tags: string[];
 
+  @Column({ type: 'text', name: 'video_links', array: true, nullable: true })
+  videoLinks: string[];
+
   @Column({ name: 'listing_type' })
   listingType: ListingType;
 
