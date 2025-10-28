@@ -518,8 +518,6 @@ export class ListingsService extends BaseService<ListingEntity> {
 
     const point = `SRID=4326;POINT(${lng} ${lat})`;
 
-    console.log(point);
-
     const listing = await this.listingRepository
       .createQueryBuilder('listing')
       .leftJoinAndSelect('listing.property', 'property')
@@ -561,7 +559,6 @@ export class ListingsService extends BaseService<ListingEntity> {
           `${wardCode}_${uniqueIdentifier}`,
         );
       } catch (e) {
-        console.log('findListingByUniqueIdentifier error');
         if (!(e instanceof NotFoundException)) throw e;
       }
     }
@@ -574,7 +571,6 @@ export class ListingsService extends BaseService<ListingEntity> {
           streetName,
         );
       } catch (e) {
-        console.log('findListingByAddress error');
         if (!(e instanceof NotFoundException)) throw e;
       }
     }
@@ -583,7 +579,6 @@ export class ListingsService extends BaseService<ListingEntity> {
       try {
         return await this.findListingByLocationGeometry(lat, lng);
       } catch (e) {
-        console.log('findListingByLocationGeometry error');
         if (!(e instanceof NotFoundException)) throw e;
       }
     }
