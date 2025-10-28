@@ -84,6 +84,7 @@ export class ListingsController {
       (f) => f.fieldname === 'authorizationDocument',
     );
     const legalDocument = files?.find((f) => f.fieldname === 'legalDocument');
+    const featuredMedia = files?.find((f) => f.fieldname === 'featuredMedia');
     const otherFiles = files?.filter(
       (f) =>
         f.fieldname !== 'authorizationDocument' &&
@@ -113,6 +114,7 @@ export class ListingsController {
       otherFiles,
       authorizationDocument,
       legalDocument,
+      featuredMedia,
       rawListingData,
     );
   }
@@ -211,6 +213,8 @@ export class ListingsController {
       (f) => f.fieldname === 'authorizationDocument',
     );
     const legalDocument = files?.find((f) => f.fieldname === 'legalDocument');
+    const featuredMedia = files?.find((f) => f.fieldname === 'featuredMedia');
+
     const otherFiles = files?.filter(
       (f) =>
         f.fieldname !== 'authorizationDocument' &&
@@ -231,6 +235,7 @@ export class ListingsController {
       otherFiles,
       authorizationDocument,
       legalDocument,
+      featuredMedia,
       rawListingData,
     );
   }

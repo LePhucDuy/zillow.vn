@@ -64,6 +64,20 @@ export class CreateListingDto {
   })
   tags?: string[];
 
+  @IsOptional()
+  @IsArray()
+  @ApiProperty({
+    type: [String],
+    required: false,
+  })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map((v) => v.trim());
+    }
+    return value;
+  })
+  videoLinks?: string[];
+
   @IsEnum(ListingType)
   @ApiProperty({ enum: ListingType })
   listingType: ListingType;
@@ -134,4 +148,13 @@ export class CreateListingWithFilesDto extends CreateListingDto {
   })
   @IsOptional()
   legalDocument?: any;
+
+  @ApiProperty({
+    required: false,
+    type: 'string',
+    format: 'binary',
+    description: 'Listing Featured Image',
+  })
+  @IsOptional()
+  featuredMedia?: any;
 }

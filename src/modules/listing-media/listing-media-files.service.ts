@@ -17,6 +17,7 @@ export class ListingMediaFilesService {
       mimeType: string;
       size: number;
       type: ListingMediaType;
+      isFeatured: boolean;
     }[] = [];
 
     for (const file of files) {
@@ -39,6 +40,7 @@ export class ListingMediaFilesService {
         mimeType: file.mimetype,
         size: file.size,
         type: ListingMediaType.IMAGE,
+        isFeatured: (file as any).isFeatured || false,
       });
     }
 
