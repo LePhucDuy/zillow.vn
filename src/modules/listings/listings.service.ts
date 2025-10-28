@@ -26,6 +26,7 @@ import { ListingMediasService } from '../listing-media/listing-media.service';
 import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
 import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
 import { CreatePropertyDto } from '../properties/dto/request/create-property.dto';
+import { PropertyInformationQueryDto } from '../properties/dto/request/property-information-query.dto';
 import { PropertyEntity } from '../properties/entities/property.entity';
 import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
 import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
@@ -434,6 +435,145 @@ export class ListingsService extends BaseService<ListingEntity> {
     }
 
     return listings;
+  }
+
+  async findListingByUniqueIdentifier(
+    uniqueIdentifier: string,
+  ): Promise<ListingEntity> {
+    const listing = await this.listingRepository.findOne({
+      relations: [
+        'property',
+        'user',
+        'user.broker',
+        'medias',
+        'listingCategory',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
+      ],
+      where: { property: { uniqueIdentifier: uniqueIdentifier } },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!listing) {
+      throw new NotFoundException(
+        `Không tìm thấy listing nào cho tờ thửa "${uniqueIdentifier}"`,
+      );
+    }
+
+    return listing;
+  }
+
+  async findListingByAddress(
+    provinceCode: string,
+    wardCode: string,
+    streetName: string,
+  ) {
+    const listing = await this.listingRepository.findOne({
+      relations: [
+        'property',
+        'user',
+        'user.broker',
+        'medias',
+        'listingCategory',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
+      ],
+      where: {
+        property: {
+          province: { code: provinceCode },
+          ward: { code: wardCode },
+          address: streetName,
+        },
+      },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!listing) {
+      throw new NotFoundException(
+        `Không tìm thấy listing nào với thông tin mã tỉnh "${provinceCode}", mã quận "${wardCode}", tên đường "${streetName}"`,
+      );
+    }
+    return listing;
+  }
+
+  async findListingByLocationGeometry(lat: number, lng: number) {
+    const radius = 10; // meters
+
+    const point = `SRID=4326;POINT(${lng} ${lat})`;
+
+    console.log(point);
+
+    const listing = await this.listingRepository
+      .createQueryBuilder('listing')
+      .leftJoinAndSelect('listing.property', 'property')
+      .leftJoinAndSelect('listing.user', 'user')
+      .leftJoinAndSelect('user.broker', 'broker')
+      .leftJoinAndSelect('listing.medias', 'medias')
+      .leftJoinAndSelect('listing.listingCategory', 'listingCategory')
+      .leftJoinAndSelect('property.ownerConnections', 'ownerConnections')
+      .leftJoinAndSelect('ownerConnections.owner', 'owner')
+      .where(
+        `ST_DWithin(
+         property.location::geography,
+         ST_GeomFromText(:point, 4326)::geography,
+         :radius
+       )`,
+        { point, radius },
+      )
+      .orderBy('listing.createdAt', 'DESC')
+      .getOne();
+
+    if (!listing) {
+      throw new NotFoundException(
+        `Không tìm thấy tin đăng nào với tọa độ [${lat}, ${lng}]`,
+      );
+    }
+
+    return listing;
+  }
+
+  async findFeatureListingByPropertyInformation(
+    propertyInformationDto: PropertyInformationQueryDto,
+  ) {
+    const { uniqueIdentifier, provinceCode, wardCode, streetName, lat, lng } =
+      propertyInformationDto;
+
+    if (uniqueIdentifier && wardCode) {
+      try {
+        return await this.findListingByUniqueIdentifier(
+          `${wardCode}_${uniqueIdentifier}`,
+        );
+      } catch (e) {
+        console.log('findListingByUniqueIdentifier error');
+        if (!(e instanceof NotFoundException)) throw e;
+      }
+    }
+
+    if (provinceCode && wardCode && streetName) {
+      try {
+        return await this.findListingByAddress(
+          provinceCode,
+          wardCode,
+          streetName,
+        );
+      } catch (e) {
+        console.log('findListingByAddress error');
+        if (!(e instanceof NotFoundException)) throw e;
+      }
+    }
+
+    if (lat && lng) {
+      try {
+        return await this.findListingByLocationGeometry(lat, lng);
+      } catch (e) {
+        console.log('findListingByLocationGeometry error');
+        if (!(e instanceof NotFoundException)) throw e;
+      }
+    }
+
+    throw new NotFoundException(
+      `Không tìm thấy tin đăng nào với thông tin cung cấp.`,
+    );
   }
 
   async paginateListingsBySlug(

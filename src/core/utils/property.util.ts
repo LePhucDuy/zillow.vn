@@ -9,7 +9,7 @@ export class PropertyUtil {
     province: ProvinceEntity,
     ward: WardEntity,
   ) {
-    const uniqueIdentifier = `${province.code}_${dto.uniqueIdentifier}`;
+    const uniqueIdentifier = `${ward.code}_${dto.uniqueIdentifier}`;
     const title = `${dto.address}, ${ward.name}, ${province.name}`;
     const slug = StringUtil.generateSlug(title) + '-' + uniqueIdentifier;
 
