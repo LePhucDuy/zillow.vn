@@ -89,6 +89,7 @@ export class AuthService {
         province: true,
         ward: true,
         broker: true,
+        pointWallet: true,
       },
       loadEagerRelations: false,
     });

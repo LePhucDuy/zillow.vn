@@ -11,6 +11,7 @@ import {
   IWardResponseDto,
   WardResponseDto,
 } from '@/modules/geography/dto/ward-response.dto';
+import { PointWalletResponseDto } from '@/modules/point-wallets/dto/reponse/point-wallet-response.dto';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
@@ -40,6 +41,7 @@ export interface IUserResponseDto {
   avatar?: string;
   avatarUrl?: string | null;
   broker?: IBrokerResponseDto;
+  pointWallet?: PointWalletResponseDto;
 }
 
 export class UserResponseDto
@@ -95,6 +97,8 @@ export class UserWithoutPassResponseDto
   avatarUrl?: string | null;
   @Expose()
   broker?: BrokerResponseDto;
+  @Expose()
+  pointWallet?: PointWalletResponseDto;
 }
 
 @Exclude()

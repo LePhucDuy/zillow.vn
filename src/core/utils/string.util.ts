@@ -1,3 +1,5 @@
+import { randomBytes } from 'crypto';
+
 export const removeVietnameseTones = (str: string): string => {
   const accentsMap: { [key: string]: string } = {
     a: 'áàảãạâấầẩẫậăắằẳẵặ',
@@ -17,4 +19,17 @@ export const removeVietnameseTones = (str: string): string => {
   }
 
   return result;
+};
+
+export const generateReferralCode = (
+  opts: { length?: number; prefix?: string } = {},
+): string => {
+  const { length = 8, prefix = 'ZIL' } = opts;
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = randomBytes(length);
+  let code = '';
+  for (let i = 0; i < length; i++) {
+    code += alphabet[bytes[i] % alphabet.length];
+  }
+  return prefix ? `${prefix.toUpperCase()}-${code}` : code;
 };

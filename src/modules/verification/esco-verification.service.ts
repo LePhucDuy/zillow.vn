@@ -234,6 +234,7 @@ export class EscoVerificationService {
         ),
         citizenIdIssuePlace: ocrData.issued_at,
       } as UpdateUserDto);
+      this.usersService.kycSuccess(user.id);
     } else {
       await this.usersService.markStatusAsVerifiedFailed(user.id);
     }
