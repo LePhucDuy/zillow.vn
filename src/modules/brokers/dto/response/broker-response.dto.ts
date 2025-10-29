@@ -1,12 +1,11 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
+import type { IBrokerProfileResponseDto } from '@/modules/broker-profiles/dto/response/broker-profile-response.dto';
 import { BrokerProfileResponseDto } from '@/modules/broker-profiles/dto/response/broker-profile-response.dto';
+import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
+import { UserBrokerResponseDto } from '@/modules/users/dto/response/user-response.dto';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { Exclude, Expose, Type } from 'class-transformer';
-import type { IBrokerProfileResponseDto } from '@/modules/broker-profiles/dto/response/broker-profile-response.dto';
-import { UserBrokerResponseDto } from '@/modules/users/dto/response/user-response.dto';
-import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
-('typeorm');
 
 export interface IBrokerResponseDto {
   id?: number;

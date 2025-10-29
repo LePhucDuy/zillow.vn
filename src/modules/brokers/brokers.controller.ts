@@ -15,23 +15,22 @@ import {
   UploadedFiles,
   UseGuards,
   UseInterceptors,
-  ValidationPipe,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Public } from '../shared/constant/meta-data';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
+import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
 import { UserEntity } from '../users/entities/user.entity';
 import { BrokersService } from './brokers.service';
 import {
   CreateBrokerDto,
   CreateBrokerWithFilesDto,
 } from './dto/request/create-broker.dto';
+import { FiltersBrokerPaginateDto } from './dto/request/filter-broker.dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
-import { Public } from '../shared/constant/meta-data';
-import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BrokerListResponseDto } from './dto/response/broker-response.dto';
-import { PaginationResult } from '../shared/interface/pagination-result.interface';
 
 @Controller({
   path: 'brokers',
@@ -66,11 +65,12 @@ export class BrokersController {
   }
 
   @Get()
+  @Public()
   async paginate(
-    @Query() paginationQuery: PaginationQueryDto,
+    @Query() filter: FiltersBrokerPaginateDto,
   ): Promise<PaginationResult<BrokerListResponseDto>> {
     const { meta, result } =
-      await this.brokersService.paginatePublicBrokers(paginationQuery);
+      await this.brokersService.paginatePublicBrokers(filter);
     return {
       result: BrokerListResponseDto.fromEntities(result),
       meta,
