@@ -17,6 +17,9 @@ export class BrokerEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
+  @Column({ name: 'is_public', type: 'boolean', default: false })
+  isPublic: boolean;
+
   @Column({ name: 'user_id' })
   userId: number;
 

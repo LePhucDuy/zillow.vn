@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
   ParseIntPipe,
   Post,
@@ -13,7 +14,10 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UserEntity } from '../users/entities/user.entity';
 import { BrokerFavoritesService } from './broker-favorites.service';
 import { CreateBrokerFavoriteDto } from './dto/request/create-broker-favorite.dto';
-import { BrokerFavoriteResponseDto } from './dto/response/favorite-response.dto';
+import {
+  BrokerFavoriteResponseDto,
+  BrokerFavoriteSimpleResponseDto,
+} from './dto/response/favorite-response.dto';
 
 @Controller({
   path: 'broker-favorites',
@@ -43,5 +47,13 @@ export class BrokerFavoritesController {
   ) {
     await this.brokerFavoritesService.removeFromFavorites(user, brokerId);
     return { success: true };
+  }
+
+  @Get()
+  async list(
+    @CurrentUser() user: UserEntity,
+  ): Promise<BrokerFavoriteSimpleResponseDto[]> {
+    const favs = await this.brokerFavoritesService.listFavorites(user.id);
+    return BrokerFavoriteSimpleResponseDto.fromEntities(favs);
   }
 }

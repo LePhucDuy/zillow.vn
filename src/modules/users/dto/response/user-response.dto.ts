@@ -16,7 +16,7 @@ import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
-import { Exclude, Expose } from 'class-transformer';
+import { Exclude, Expose, Transform } from 'class-transformer';
 
 export interface IUserResponseDto {
   id?: number;
@@ -127,7 +127,16 @@ export class UserBrokerResponseDto
 {
   @Expose() id: number;
   @Expose() fullName: string;
-  @Expose() phone: string;
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    if (value.length <= 3) return value;
+    return value.slice(0, -3) + '***';
+  })
+  phone: string;
+
+  @Expose()
+  province?: ProvinceResponseDto;
 
   @Expose()
   broker?: BrokerResponseDto;

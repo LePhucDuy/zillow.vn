@@ -11,9 +11,11 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
+  ValidationPipe,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
@@ -27,6 +29,9 @@ import {
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { Public } from '../shared/constant/meta-data';
 import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
+import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
+import { BrokerListResponseDto } from './dto/response/broker-response.dto';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
 
 @Controller({
   path: 'brokers',
@@ -60,9 +65,16 @@ export class BrokersController {
     return this.brokersService.createEnterPrise(user, body, files);
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: number) {
-    return await this.brokersService.findOne({ where: { id } });
+  @Get()
+  async paginate(
+    @Query() paginationQuery: PaginationQueryDto,
+  ): Promise<PaginationResult<BrokerListResponseDto>> {
+    const { meta, result } =
+      await this.brokersService.paginatePublicBrokers(paginationQuery);
+    return {
+      result: BrokerListResponseDto.fromEntities(result),
+      meta,
+    };
   }
 
   @Get('by-property/:propertyId')
@@ -75,6 +87,11 @@ export class BrokersController {
         propertyId,
       );
     return UserBrokerResponseDto.fromEntities(brokers);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: number) {
+    return await this.brokersService.findOne({ where: { id } });
   }
 
   @Patch()
