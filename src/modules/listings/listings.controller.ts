@@ -28,6 +28,7 @@ import {
 } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PropertyInformationQueryDto } from '../properties/dto/request/property-information-query.dto';
 import { Public } from '../shared/constant/meta-data';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { UserEntity } from '../users/entities/user.entity';
@@ -149,6 +150,18 @@ export class ListingsController {
       result: ListingListResponseDto.fromEntities(result),
       meta,
     };
+  }
+
+  @Get('by-property-information')
+  @Public()
+  async getListingsByPropertyInformation(
+    @Query() propertyInformationDto: PropertyInformationQueryDto,
+  ): Promise<ListingListResponseDto> {
+    const result =
+      await this.listingsService.findFeatureListingByPropertyInformation(
+        propertyInformationDto,
+      );
+    return ListingListResponseDto.fromEntity(result);
   }
 
   @Get(':id')
