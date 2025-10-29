@@ -728,7 +728,7 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       await propertyRepo.upsert(propertyData, ['uniqueIdentifier']);
 
-      const identifier = `${propertyDto.provinceCode}_${propertyDto.uniqueIdentifier}`;
+      const identifier = `${propertyDto.wardCode}_${propertyDto.uniqueIdentifier}`;
 
       const property = await propertyRepo.findOneOrFail({
         where: { uniqueIdentifier: identifier },
