@@ -102,4 +102,18 @@ export class CreateUserDto {
   })
   @IsOptional()
   wardCode?: string;
+
+  // added Tue 28 Oct 2025
+  @ApiProperty({
+    required: false,
+    default: null,
+  })
+  @IsOptional()
+  referredCode?: string;
+
+  @IsOptional()
+  referralCode?: string;
+
+  @IsOptional()
+  referredByUserId?: number;
 }

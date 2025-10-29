@@ -36,6 +36,9 @@ import { PublicAnalyticsModule } from './modules/public-analytics/public-analyti
 import { VdtModule } from './modules/vdt/vdt.module';
 import { MediaModule } from './modules/media/media.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { ReferralModule } from './modules/referral/referral.module';
+import { PointWalletsModule } from './modules/point-wallets/point-wallets.module';
+import { ServiceFeesModule } from './modules/service-fees/service-fees.module';
 
 @Module({
   imports: [
@@ -78,6 +81,9 @@ import { ChatModule } from './modules/chat/chat.module';
     PublicAnalyticsModule,
     MediaModule,
     ChatModule,
+    ReferralModule,
+    PointWalletsModule,
+    ServiceFeesModule,
   ],
   controllers: [AppController],
   providers: [
