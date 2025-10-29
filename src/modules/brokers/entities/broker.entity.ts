@@ -1,3 +1,4 @@
+import { BrokerFavoriteEntity } from '@/modules/broker-favorites/entities/broker-favorite.entity';
 import { BrokerCertificate } from '@/modules/broker_certificates/entities/broker_certificate.entity';
 import { UserEntity } from '@/modules/users/entities/user.entity';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
@@ -52,4 +53,7 @@ export class BrokerEntity {
     (brokerCertificate) => brokerCertificate.broker,
   )
   brokerCertificates?: BrokerCertificate[];
+
+  @OneToMany(() => BrokerFavoriteEntity, (fav) => fav.broker)
+  brokerFavorites: BrokerFavoriteEntity[];
 }

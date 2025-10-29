@@ -1,3 +1,4 @@
+import { BrokerFavoriteEntity } from '@/modules/broker-favorites/entities/broker-favorite.entity';
 import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
 import { PointWalletEntity } from '@/modules/point-wallets/entities/point-wallet.entity';
@@ -152,6 +153,9 @@ export class UserEntity {
 
   @OneToMany(() => FavoriteEntity, (fav) => fav.user)
   favorites: FavoriteEntity[];
+
+  @OneToMany(() => BrokerFavoriteEntity, (brokerfav) => brokerfav.user)
+  brokerFavorites: BrokerFavoriteEntity[];
 
   @OneToMany(() => SupportTicketEntity, (ticket) => ticket.responsedBy)
   supportTickets: SupportTicketEntity[];

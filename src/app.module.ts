@@ -39,6 +39,7 @@ import { ChatModule } from './modules/chat/chat.module';
 import { ReferralModule } from './modules/referral/referral.module';
 import { PointWalletsModule } from './modules/point-wallets/point-wallets.module';
 import { ServiceFeesModule } from './modules/service-fees/service-fees.module';
+import { BrokerFavoritesModule } from './modules/broker-favorites/broker-favorites.module';
 
 @Module({
   imports: [
@@ -84,6 +85,7 @@ import { ServiceFeesModule } from './modules/service-fees/service-fees.module';
     ReferralModule,
     PointWalletsModule,
     ServiceFeesModule,
+    BrokerFavoritesModule,
   ],
   controllers: [AppController],
   providers: [
