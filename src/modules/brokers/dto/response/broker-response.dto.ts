@@ -1,7 +1,9 @@
 import { BaseResponseDto } from '@/core/interfaces/base.dto';
+import { BrokerProfileResponseDto } from '@/modules/broker-profiles/dto/response/broker-profile-response.dto';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import { Status } from '@/shared/enums/status.enum';
-import { Exclude, Expose } from 'class-transformer';
+import { Exclude, Expose, Type } from 'class-transformer';
+import type { IBrokerProfileResponseDto } from '@/modules/broker-profiles/dto/response/broker-profile-response.dto';
 ('typeorm');
 
 export interface IBrokerResponseDto {
@@ -13,6 +15,8 @@ export interface IBrokerResponseDto {
   businessLicenseUrl?: string;
   ekybStatus?: Status;
   rejectedReason: string;
+  isPublic?: boolean;
+  brokerProfile?: IBrokerProfileResponseDto;
 }
 @Exclude()
 export class BrokerResponseDto
@@ -27,4 +31,8 @@ export class BrokerResponseDto
   @Expose() businessLicenseUrl?: string;
   @Expose() ekybStatus?: Status;
   @Expose() rejectedReason: string;
+  @Expose() isPublic?: boolean;
+  @Expose()
+  @Type(() => BrokerProfileResponseDto)
+  brokerProfile?: IBrokerProfileResponseDto;
 }

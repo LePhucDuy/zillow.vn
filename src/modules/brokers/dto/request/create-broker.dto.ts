@@ -13,6 +13,13 @@ export class CreateBrokerDto {
 
   @ApiProperty({
     required: false,
+    default: false,
+  })
+  @IsOptional()
+  isPublic?: boolean;
+
+  @ApiProperty({
+    required: false,
     nullable: true,
     default: null,
   })
