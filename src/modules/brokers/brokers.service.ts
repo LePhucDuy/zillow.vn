@@ -199,6 +199,18 @@ export class BrokersService extends BaseService<BrokerEntity> {
     );
   }
 
+  async paginatePublicBrokers(paginationQuery: PaginationQueryDto) {
+    return this.paginationService.paginate(
+      this.brokerRepository,
+      paginationQuery,
+      {
+        where: { isPublic: true },
+        relations: ['user'],
+        order: { id: 'DESC' },
+      },
+    );
+  }
+
   async remove(id: number): Promise<void> {
     return this.dataSource
       .transaction(async (entityManager) => {

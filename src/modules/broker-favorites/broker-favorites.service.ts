@@ -45,4 +45,18 @@ export class BrokerFavoritesService {
     if (!fav) throw new NotFoundException('Không tìm thấy mục yêu thích');
     await this.brokerFavoriteRepo.remove(fav);
   }
+
+  async listFavorites(userId: number) {
+    const favorites = await this.brokerFavoriteRepo.find({
+      where: { user: { id: userId } },
+      relations: ['broker'],
+      order: { createdAt: 'DESC' },
+    });
+
+    return favorites.map((fav) => ({
+      id: fav.id,
+      createdAt: fav.createdAt,
+      brokerId: fav.broker?.id,
+    }));
+  }
 }
