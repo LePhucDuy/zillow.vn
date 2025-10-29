@@ -33,13 +33,7 @@ async function bootstrap() {
   app.use(bodyParser.json({ limit: '100mb' }));
   app.use(bodyParser.urlencoded({ limit: '100mb', extended: true }));
 
-  app.enableCors({
-    origin: process.env.CORS_ORIGIN,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    credentials: true,
-  });
-
-  await app.listen(3000, '0.0.0.0');
+  await app.listen(3000);
   Logger.log(`Application is running on: ${await app.getUrl()}`);
   Logger.log(`API Docs: ${await app.getUrl()}/api-docs`);
 }
