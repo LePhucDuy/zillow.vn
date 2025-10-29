@@ -141,3 +141,31 @@ export class UserBrokerResponseDto
   @Expose()
   broker?: BrokerResponseDto;
 }
+
+@Exclude()
+export class UserBrokerDetailResponseDto
+  extends BaseResponseDto
+  implements IUserResponseDto
+{
+  @Expose() id: number;
+  @Expose() fullName: string;
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    if (value.length <= 3) return value;
+    return value.slice(0, -3) + '***';
+  })
+  phone: string;
+
+  @Expose()
+  address?: string;
+
+  @Expose()
+  avatarUrl?: string;
+
+  @Expose()
+  province?: ProvinceResponseDto;
+
+  @Expose()
+  broker?: BrokerResponseDto;
+}

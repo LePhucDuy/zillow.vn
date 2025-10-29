@@ -18,6 +18,10 @@ export class CreateBrokerDto {
   @IsOptional()
   isPublic?: boolean;
 
+  @ApiProperty()
+  @IsOptional()
+  slug?: string;
+
   @ApiProperty({
     required: false,
     nullable: true,

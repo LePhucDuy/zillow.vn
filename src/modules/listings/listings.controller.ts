@@ -47,6 +47,7 @@ import {
 } from './dto/request/update-listing.dto';
 import { ListingAnalyticsPriceResponseDto } from './dto/response/listing-analytics-price-response.dto';
 import {
+  ListingBrokerResponseDto,
   ListingDetailResponseDto,
   ListingHistoryResponseDto,
   ListingListResponseDto,
@@ -162,6 +163,23 @@ export class ListingsController {
         propertyInformationDto,
       );
     return ListingListResponseDto.fromEntity(result);
+  }
+
+  @Get('by-user/:userId')
+  @Public()
+  async paginateListingBroker(
+    @Query() filters: ListingPaginateWithUserId,
+    @Param('userId') userId: number,
+  ): Promise<PaginationResult<ListingBrokerResponseDto>> {
+    filters.userId = userId;
+    const { meta, result } = await this.listingsService.paginatePublicListing(
+      filters,
+      'all',
+    );
+    return {
+      result: ListingBrokerResponseDto.fromEntities(result),
+      meta,
+    };
   }
 
   @Get(':id')

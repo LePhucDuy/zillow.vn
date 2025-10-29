@@ -8,6 +8,7 @@ import { BrokersController } from './brokers.controller';
 import { BrokersService } from './brokers.service';
 import { BrokerEntity } from './entities/broker.entity';
 import { ListingsModule } from '../listings/listings.module';
+import { BrokerProfilesModule } from '../broker-profiles/broker-profiles.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ListingsModule } from '../listings/listings.module';
     forwardRef(() => UsersModule),
     BrokerCertificatesModule,
     ListingsModule,
+    forwardRef(() => BrokerProfilesModule),
   ],
   controllers: [BrokersController, BrokersAdminController],
   providers: [BrokersService],

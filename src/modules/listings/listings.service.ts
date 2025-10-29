@@ -255,13 +255,15 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async paginatePublicListing(
     filters: ListingPaginateWithUserId,
+    type?: 'all',
   ): Promise<PaginationResult<ListingEntity>> {
     const findOpts = this.buildPaginationOptions(filters);
-    findOpts.where = {
-      ...findOpts.where,
-      status: ListingStatus.APPROVED,
-    };
-
+    if (type !== 'all') {
+      findOpts.where = {
+        ...findOpts.where,
+        status: ListingStatus.APPROVED,
+      };
+    }
     return this.paginateService.paginate(
       this.listingRepository,
       filters,

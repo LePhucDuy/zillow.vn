@@ -15,7 +15,6 @@ import {
   UploadedFiles,
   UseGuards,
   UseInterceptors,
-  ValidationPipe,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
@@ -30,7 +29,10 @@ import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { Public } from '../shared/constant/meta-data';
 import { UserBrokerResponseDto } from '../users/dto/response/user-response.dto';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
-import { BrokerListResponseDto } from './dto/response/broker-response.dto';
+import {
+  BrokerDetailResponseDto,
+  BrokerListResponseDto,
+} from './dto/response/broker-response.dto';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 
 @Controller({
@@ -87,6 +89,15 @@ export class BrokersController {
         propertyId,
       );
     return UserBrokerResponseDto.fromEntities(brokers);
+  }
+
+  @Get('by-slug/:slug')
+  @Public()
+  async findOneBySlug(
+    @Param('slug') slug: string,
+  ): Promise<BrokerDetailResponseDto> {
+    const broker = await this.brokersService.findOneBySlug(slug);
+    return BrokerDetailResponseDto.fromEntity(broker);
   }
 
   @Get(':id')
