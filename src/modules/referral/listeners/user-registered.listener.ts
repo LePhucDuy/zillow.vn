@@ -20,7 +20,10 @@ export class UserRegisteredListener {
   ) {}
 
   @OnEvent(UserRegisteredEvent.eventName)
-  async handleUserRegisteredEvent(event: UserRegisteredEvent) {
+  @OnEvent('point-wallet.created')
+  async handleUserRegisteredEvent(
+    event: UserRegisteredEvent | { userId: number; referredByUserId?: number },
+  ) {
     const { userId, referredByUserId } = event;
     const serviceFee = await this.serviceFeesService.findOneByCode(
       this.serviceCode,

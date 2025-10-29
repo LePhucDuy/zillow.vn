@@ -48,8 +48,8 @@ export class CreatePointTransactionsTable1761620342583
           },
           {
             name: 'created_at',
-            type: 'timestamp',
-            default: 'now()',
+            type: 'timestamptz',
+            default: 'CURRENT_TIMESTAMP',
           },
         ],
         foreignKeys: [
