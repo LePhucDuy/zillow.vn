@@ -1,13 +1,12 @@
+import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import {
-  Entity,
-  PrimaryGeneratedColumn,
-  ManyToOne,
-  JoinColumn,
   CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
 } from 'typeorm';
 import { UserEntity } from '../../users/entities/user.entity';
-import { PropertyEntity } from '../../properties/entities/property.entity';
-import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 
 @Entity({ name: 'broker_favorites' })
 export class BrokerFavoriteEntity {
