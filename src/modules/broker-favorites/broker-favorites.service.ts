@@ -4,10 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, MoreThanOrEqual, Raw, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { BrokersService } from '../brokers/brokers.service';
-import { FiltersBrokerPaginateDto } from '../brokers/dto/request/filter-broker.dto';
-import { BrokerEntity } from '../brokers/entities/broker.entity';
 import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
 import { CreateBrokerFavoriteDto } from './dto/request/create-broker-favorite.dto';
@@ -50,37 +48,17 @@ export class BrokerFavoritesService {
     await this.brokerFavoriteRepo.remove(fav);
   }
 
-  async listFavorites(userId: number, filter: FiltersBrokerPaginateDto) {
-    const { keyword, provinceCode, rating, page, perPage } = filter;
+  async listFavorites(userId: number) {
+    const favorites = await this.brokerFavoriteRepo.find({
+      where: { user: { id: userId } },
+      relations: ['broker'],
+      order: { createdAt: 'DESC' },
+    });
 
-    const brokerWhere: FindOptionsWhere<BrokerEntity> = {
-      ...(provinceCode ? { user: { provinceCode } } : {}),
-      ...(rating ? { rating: MoreThanOrEqual(rating) } : {}),
-    };
-
-    if (keyword) {
-      brokerWhere.user = {
-        ...(brokerWhere.user as object),
-        fullName: Raw(
-          (alias) =>
-            `unaccent(lower(${alias})) ILIKE unaccent(lower('%${keyword}%'))`,
-        ),
-      };
-    }
-
-    const where: FindOptionsWhere<BrokerFavoriteEntity> = {
-      user: { id: userId },
-      broker: brokerWhere,
-    };
-
-    return this.paginationService.paginate(
-      this.brokerFavoriteRepo,
-      { page, perPage },
-      {
-        where,
-        relations: ['user'],
-        order: { id: 'DESC' },
-      },
-    );
+    return favorites.map((fav) => ({
+      id: fav.id,
+      createdAt: fav.createdAt,
+      brokerId: fav.broker?.id,
+    }));
   }
 }

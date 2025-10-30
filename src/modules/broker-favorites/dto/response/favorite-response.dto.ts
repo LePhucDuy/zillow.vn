@@ -18,5 +18,4 @@ export class BrokerFavoriteSimpleResponseDto
   id?: number;
   createdAt?: Date;
   brokerId?: number;
-  rating?: number;
 }

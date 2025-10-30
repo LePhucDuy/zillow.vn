@@ -29,6 +29,7 @@ import {
   CreateBrokerWithFilesDto,
 } from './dto/request/create-broker.dto';
 import { FiltersBrokerPaginateDto } from './dto/request/filter-broker.dto';
+import { UpdateBrokerRatingDto } from './dto/request/update-broker-rating-dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import {
   BrokerDetailResponseDto,
@@ -104,6 +105,14 @@ export class BrokersController {
   @Get(':id')
   async findOne(@Param('id') id: number) {
     return await this.brokersService.findOne({ where: { id } });
+  }
+
+  @Patch(':id/rating')
+  async updateRating(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateBrokerRatingDto,
+  ) {
+    return await this.brokersService.updateBrokerRating(id, dto.rating);
   }
 
   @Patch()

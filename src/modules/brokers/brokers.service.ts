@@ -1,3 +1,5 @@
+import { generateBrokerSlug } from '@/core/utils/string.util';
+import { BrokerSort } from '@/shared/enums/broker-sort.enum';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import { Status } from '@/shared/enums/status.enum';
@@ -29,7 +31,6 @@ import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { BrokerEntity } from './entities/broker.entity';
 import { BrokerRegisteredEvent } from './events/broker-registered.event';
 import { BrokerRemovedEvent } from './events/broker-removed.event';
-import { generateBrokerSlug } from '@/core/utils/string.util';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
@@ -207,6 +208,18 @@ export class BrokersService extends BaseService<BrokerEntity> {
     return this.brokerRepository.save(broker);
   }
 
+  async updateBrokerRating(brokerId: number, rating: number) {
+    const broker = await this.brokerRepository.findOne({
+      where: { id: brokerId },
+      relations: ['user'],
+    });
+
+    if (!broker) throw new NotFoundException();
+
+    broker.rating = rating || 0;
+    return this.brokerRepository.save(broker);
+  }
+
   async paginate(paginationQuery: PaginationQueryDto) {
     return this.paginationService.paginate(
       this.brokerRepository,
@@ -214,7 +227,7 @@ export class BrokersService extends BaseService<BrokerEntity> {
     );
   }
   async paginatePublicBrokers(filters: FiltersBrokerPaginateDto) {
-    const { keyword, provinceCode, rating, page, perPage } = filters;
+    const { keyword, provinceCode, rating, sortBy, page, perPage } = filters;
 
     const where: FindOptionsWhere<BrokerEntity> = {
       isPublic: true,
@@ -232,13 +245,21 @@ export class BrokersService extends BaseService<BrokerEntity> {
       };
     }
 
+    const order: Record<string, 'DESC'> = {};
+
+    if (sortBy === BrokerSort.RATING) {
+      order.rating = 'DESC';
+    } else {
+      order.id = 'DESC';
+    }
+
     return this.paginationService.paginate(
       this.brokerRepository,
       { page, perPage },
       {
         where,
         relations: ['user'],
-        order: { id: 'DESC' },
+        order,
       },
     );
   }
