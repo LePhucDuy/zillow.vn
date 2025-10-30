@@ -68,6 +68,7 @@ export class BrokersController {
   }
 
   @Get()
+  @Public()
   async paginate(
     @Query() paginationQuery: PaginationQueryDto,
   ): Promise<PaginationResult<BrokerListResponseDto>> {

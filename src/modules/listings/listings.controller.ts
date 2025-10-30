@@ -172,10 +172,8 @@ export class ListingsController {
     @Param('userId') userId: number,
   ): Promise<PaginationResult<ListingBrokerResponseDto>> {
     filters.userId = userId;
-    const { meta, result } = await this.listingsService.paginatePublicListing(
-      filters,
-      'all',
-    );
+    const { meta, result } =
+      await this.listingsService.paginatePublicListing(filters);
     return {
       result: ListingBrokerResponseDto.fromEntities(result),
       meta,

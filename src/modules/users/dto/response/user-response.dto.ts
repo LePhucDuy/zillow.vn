@@ -127,6 +127,7 @@ export class UserBrokerResponseDto
 {
   @Expose() id: number;
   @Expose() fullName: string;
+  @Expose() avatarUrl?: string;
   @Expose()
   @Transform(({ value }) => {
     if (!value) return value;
