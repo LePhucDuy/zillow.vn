@@ -1,24 +1,50 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBrokerProfileDto } from './dto/request/create-broker-profile.dto';
 import { UpdateBrokerProfileDto } from './dto/request/update-broker-profile.dto';
 import { BaseService } from '../shared/service/base.service';
 import { BrokerProfileEntity } from './entities/broker-profile.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { BrokersService } from '../brokers/brokers.service';
 
 @Injectable()
 export class BrokerProfilesService extends BaseService<BrokerProfileEntity> {
-  create(createBrokerProfileDto: CreateBrokerProfileDto) {
-    return 'This action adds a new brokerProfile';
+  constructor(
+    @InjectRepository(BrokerProfileEntity)
+    private readonly brokerProfileRepository: Repository<BrokerProfileEntity>,
+    private readonly brokerService: BrokersService,
+  ) {
+    super(brokerProfileRepository);
+  }
+  async create(dto: CreateBrokerProfileDto) {
+    const broker = await this.brokerService.findOne({
+      where: { id: dto.brokerId },
+    });
+    if (!broker) throw new NotFoundException('Broker not found');
+
+    const profile = this.brokerProfileRepository.create(dto);
+    await this.brokerProfileRepository.save(profile);
+
+    return profile;
   }
 
   findAll() {
-    return `This action returns all brokerProfiles`;
+    return this.brokerProfileRepository.find({ relations: ['broker'] });
   }
 
-  update(id: number, updateBrokerProfileDto: UpdateBrokerProfileDto) {
-    return `This action updates a #${id} brokerProfile`;
+  async update(id: number, dto: UpdateBrokerProfileDto) {
+    const profile = await this.brokerProfileRepository.findOneBy({ id });
+    if (!profile) throw new NotFoundException('Broker profile not found');
+
+    Object.assign(profile, dto);
+    return this.brokerProfileRepository.save(profile);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} brokerProfile`;
+  async remove(id: number) {
+    const profile = await this.brokerProfileRepository.findOneBy({ id });
+    if (!profile) throw new NotFoundException('Broker profile not found');
+
+    await this.brokerProfileRepository.remove(profile);
+    return { message: 'Broker profile removed successfully' };
   }
 }

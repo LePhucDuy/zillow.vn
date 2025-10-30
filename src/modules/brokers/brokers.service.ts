@@ -29,6 +29,7 @@ import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { BrokerEntity } from './entities/broker.entity';
 import { BrokerRegisteredEvent } from './events/broker-registered.event';
 import { BrokerRemovedEvent } from './events/broker-removed.event';
+import { generateBrokerSlug } from '@/core/utils/string.util';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
@@ -161,7 +162,7 @@ export class BrokersService extends BaseService<BrokerEntity> {
   async approve(brokerId: number) {
     const broker = await this.brokerRepository.findOne({
       where: { id: brokerId },
-      relations: ['user'],
+      relations: ['user', 'brokerProfile'],
     });
     if (!broker) throw new NotFoundException();
 
@@ -171,6 +172,14 @@ export class BrokersService extends BaseService<BrokerEntity> {
 
     const { user } = broker;
     user.brokerStatus = BrokerStatus.APPROVED;
+
+    broker.slug = generateBrokerSlug(
+      user.fullName,
+      brokerId,
+      broker.brokerProfile.id,
+    );
+    broker.isPublic = true;
+
     await this.userRepository.save(user);
 
     broker.rejectedReason = null;
@@ -283,5 +292,17 @@ export class BrokersService extends BaseService<BrokerEntity> {
     );
 
     return uniqueUsers;
+  }
+
+  async findOneBySlug(slug: string): Promise<BrokerEntity> {
+    const broker = await this.brokerRepository.findOne({
+      where: { slug },
+      relations: ['user', 'brokerProfile'],
+    });
+    if (!broker) {
+      throw new NotFoundException(`Môi giới với slug ${slug} không tồn tại`);
+    }
+
+    return broker;
   }
 }

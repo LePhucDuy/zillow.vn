@@ -30,7 +30,10 @@ import {
 } from './dto/request/create-broker.dto';
 import { FiltersBrokerPaginateDto } from './dto/request/filter-broker.dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
-import { BrokerListResponseDto } from './dto/response/broker-response.dto';
+import {
+  BrokerDetailResponseDto,
+  BrokerListResponseDto,
+} from './dto/response/broker-response.dto';
 
 @Controller({
   path: 'brokers',
@@ -87,6 +90,15 @@ export class BrokersController {
         propertyId,
       );
     return UserBrokerResponseDto.fromEntities(brokers);
+  }
+
+  @Get('by-slug/:slug')
+  @Public()
+  async findOneBySlug(
+    @Param('slug') slug: string,
+  ): Promise<BrokerDetailResponseDto> {
+    const broker = await this.brokersService.findOneBySlug(slug);
+    return BrokerDetailResponseDto.fromEntity(broker);
   }
 
   @Get(':id')

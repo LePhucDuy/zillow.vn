@@ -23,7 +23,9 @@ export class BrokerProfileEntity {
   @Column({ name: 'broker_id', unsigned: true })
   brokerId: number;
 
-  @OneToOne(() => BrokerEntity, { onDelete: 'CASCADE' })
+  @OneToOne(() => BrokerEntity, (broker) => broker.brokerProfile, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'broker_id' })
   broker: BrokerEntity;
 
