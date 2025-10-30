@@ -8,20 +8,27 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import {
+  DataSource,
+  FindOptionsWhere,
+  MoreThanOrEqual,
+  Raw,
+  Repository,
+} from 'typeorm';
 import { BrokerCertificateFilesService } from '../broker_certificates/broker-certificate-files.service';
 import { BrokerCertificatesService } from '../broker_certificates/broker_certificates.service';
+import { ListingsService } from '../listings/listings.service';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { CreateBrokerDto } from './dto/request/create-broker.dto';
+import { FiltersBrokerPaginateDto } from './dto/request/filter-broker.dto';
 import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { BrokerEntity } from './entities/broker.entity';
 import { BrokerRegisteredEvent } from './events/broker-registered.event';
 import { BrokerRemovedEvent } from './events/broker-removed.event';
-import { ListingsService } from '../listings/listings.service';
 import { generateBrokerSlug } from '@/core/utils/string.util';
 
 @Injectable()
@@ -206,13 +213,30 @@ export class BrokersService extends BaseService<BrokerEntity> {
       paginationQuery,
     );
   }
+  async paginatePublicBrokers(filters: FiltersBrokerPaginateDto) {
+    const { keyword, provinceCode, rating, page, perPage } = filters;
 
-  async paginatePublicBrokers(paginationQuery: PaginationQueryDto) {
+    const where: FindOptionsWhere<BrokerEntity> = {
+      isPublic: true,
+      ...(provinceCode ? { user: { provinceCode } } : {}),
+      ...(rating ? { rating: MoreThanOrEqual(rating) } : {}),
+    };
+
+    if (keyword) {
+      where.user = {
+        ...(where.user as object),
+        fullName: Raw(
+          (alias) =>
+            `unaccent(lower(${alias})) ILIKE unaccent(lower('%${keyword}%'))`,
+        ),
+      };
+    }
+
     return this.paginationService.paginate(
       this.brokerRepository,
-      paginationQuery,
+      { page, perPage },
       {
-        where: { isPublic: true },
+        where,
         relations: ['user'],
         order: { id: 'DESC' },
       },

@@ -7,10 +7,13 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FiltersBrokerPaginateDto } from '../brokers/dto/request/filter-broker.dto';
+import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { UserEntity } from '../users/entities/user.entity';
 import { BrokerFavoritesService } from './broker-favorites.service';
 import { CreateBrokerFavoriteDto } from './dto/request/create-broker-favorite.dto';
@@ -52,8 +55,15 @@ export class BrokerFavoritesController {
   @Get()
   async list(
     @CurrentUser() user: UserEntity,
-  ): Promise<BrokerFavoriteSimpleResponseDto[]> {
-    const favs = await this.brokerFavoritesService.listFavorites(user.id);
-    return BrokerFavoriteSimpleResponseDto.fromEntities(favs);
+    @Query() filter: FiltersBrokerPaginateDto,
+  ): Promise<PaginationResult<BrokerFavoriteSimpleResponseDto>> {
+    const { meta, result } = await this.brokerFavoritesService.listFavorites(
+      user.id,
+      filter,
+    );
+    return {
+      result: BrokerFavoriteSimpleResponseDto.fromEntities(result),
+      meta,
+    };
   }
 }
