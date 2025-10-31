@@ -5,16 +5,18 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserEntity } from '../users/entities/user.entity';
-import { BrokerFavoriteEntity } from './entities/broker-favorite.entity';
 import { BrokersService } from '../brokers/brokers.service';
+import { PaginationService } from '../shared/service/pagination.service';
+import { UserEntity } from '../users/entities/user.entity';
 import { CreateBrokerFavoriteDto } from './dto/request/create-broker-favorite.dto';
+import { BrokerFavoriteEntity } from './entities/broker-favorite.entity';
 
 @Injectable()
 export class BrokerFavoritesService {
   constructor(
     @InjectRepository(BrokerFavoriteEntity)
     private readonly brokerFavoriteRepo: Repository<BrokerFavoriteEntity>,
+    private readonly paginationService: PaginationService,
 
     private readonly brokerService: BrokersService,
   ) {}
