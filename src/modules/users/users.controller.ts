@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UsersService } from './users.service';
@@ -14,5 +14,10 @@ export class UsersController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(+id, updateUserDto);
+  }
+
+  @Get(':cccd')
+  findOneById(@Param('cccd') id: string) {
+    return this.usersService.findUserByCitizenId(id);
   }
 }

@@ -48,6 +48,7 @@ import { ListingsRemovedEvent } from './events/listings-removed.event';
 import { ListingStatusEvent } from './events/listings-status.event';
 import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -64,6 +65,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     private readonly paginateService: PaginationService,
     private readonly listingSnapshotsService: ListingSnapshotsService,
     private readonly propertyOwnersService: PropertyOwnersService,
+    private readonly userService: UsersService,
   ) {
     super(listingRepository);
   }
@@ -932,7 +934,7 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async getListingByBroker(
     userId: number,
-    propertyId: number,
+    propertyId?: number,
   ): Promise<ListingEntity | null> {
     return this.findOne({
       where: {
@@ -942,5 +944,13 @@ export class ListingsService extends BaseService<ListingEntity> {
       },
       relations: ['property', 'user'],
     });
+  }
+
+  async findOneByOwner(cccd: string) {
+    const user = await this.userService.findUserByCitizenId(cccd);
+
+    const listing = this.getListingByBroker(user.id);
+
+    return listing;
   }
 }

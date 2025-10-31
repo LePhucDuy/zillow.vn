@@ -307,4 +307,13 @@ export class ListingsController {
     );
     return ListingDetailResponseDto.fromEntity(entity);
   }
+
+  @Get('by-owner/:cccd')
+  @Public()
+  async getListingByOwner(
+    @Param('cccd') cccd: string,
+  ): Promise<ListingDetailResponseDto> {
+    const entity = await this.listingsService.findOneByOwner(cccd);
+    return ListingDetailResponseDto.fromEntity(entity);
+  }
 }

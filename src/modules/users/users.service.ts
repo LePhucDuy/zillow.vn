@@ -202,6 +202,7 @@ export class UsersService extends BaseService<UserEntity> {
 
     return !!existsUser;
   }
+
   private async findUserById(id: number): Promise<UserEntity> {
     const user = await this.findOne({ where: { id } });
     if (!user) {
@@ -259,5 +260,23 @@ export class UsersService extends BaseService<UserEntity> {
       UserEkycVerifiedEvent.eventName,
       new UserEkycVerifiedEvent(userId),
     );
+  }
+
+  async findUserByCitizenId(citizenId: string): Promise<UserEntity> {
+    const where: FindOptionsWhere<UserEntity> = {};
+
+    where.citizenId = citizenId;
+
+    const existsUser = await this.findOne({
+      where,
+    });
+
+    if (!existsUser) {
+      throw new NotFoundException(
+        `Không thấy người dùng với số cccd: ${citizenId}`,
+      );
+    }
+
+    return existsUser;
   }
 }
