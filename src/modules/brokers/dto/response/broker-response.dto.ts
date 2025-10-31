@@ -52,6 +52,8 @@ export class BrokerListResponseDto
 {
   @Expose() id?: number;
   @Expose() isPublic?: boolean;
+  @Expose() brokerType?: BrokerType;
+  @Expose() companyName?: string;
   @Expose() rating?: number;
   @Expose() slug?: string;
   @Expose()

@@ -184,6 +184,15 @@ export class BrokersService extends BaseService<BrokerEntity> {
         );
       }
 
+      const user = await this.userService.findOne({ where: { id: userId } });
+      if (!broker.slug) {
+        broker.slug = generateBrokerSlug(
+          user!.fullName,
+          broker.id,
+          broker.brokerProfile.id,
+        );
+      }
+
       manager.merge(BrokerEntity, broker, dto);
       const updatedBroker = await manager.save(broker);
 
