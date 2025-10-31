@@ -11,12 +11,15 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query,
+  Req,
+  UploadedFile,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import { AnyFilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Public } from '../shared/constant/meta-data';
@@ -68,6 +71,18 @@ export class BrokersController {
     return this.brokersService.createEnterPrise(user, body, files);
   }
 
+  @Patch('update')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(AnyFilesInterceptor())
+  async updateBroker(
+    @UploadedFiles() files: Array<Express.Multer.File>,
+    @CurrentUser() user?: UserEntity,
+    @Body() body?: UpdateBrokerDto,
+  ) {
+    const banner = files?.find((f) => f.fieldname === 'banner');
+    return this.brokersService.updateBroker(user?.id!, body!, banner);
+  }
+
   @Get()
   @Public()
   async paginate(
@@ -102,6 +117,30 @@ export class BrokersController {
     return BrokerDetailResponseDto.fromEntity(broker);
   }
 
+  @Get('by-user')
+  async findOneByUser(
+    @CurrentUser() user: UserEntity,
+  ): Promise<BrokerDetailResponseDto> {
+    const broker = await this.brokersService.findOneByUserId(user.id);
+    return BrokerDetailResponseDto.fromEntity(broker);
+  }
+
+  @Patch(':id/public')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        isPublic: { type: 'boolean', example: true },
+      },
+    },
+  })
+  async markIsPublic(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('isPublic') isPublic: boolean,
+  ) {
+    return this.brokersService.markIsPublic(id, isPublic);
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: number) {
     return await this.brokersService.findOne({ where: { id } });
@@ -113,27 +152,5 @@ export class BrokersController {
     @Body() dto: UpdateBrokerRatingDto,
   ) {
     return await this.brokersService.updateBrokerRating(id, dto.rating);
-  }
-
-  @Patch()
-  async update(
-    @CurrentUser() user: UserEntity,
-    @Body() updateBrokerDto: UpdateBrokerDto,
-  ) {
-    if (updateBrokerDto.brokerType === BrokerType.INDIVIDUAL) {
-      return await this.brokersService.updateIndividualBroker(
-        user.id,
-        updateBrokerDto,
-      );
-    }
-    return await this.brokersService.updateEnterpriseBroker(
-      user.id,
-      updateBrokerDto,
-    );
-  }
-
-  @Delete(':id')
-  async remove(@Param('id') id: number) {
-    return await this.brokersService.remove(id);
   }
 }

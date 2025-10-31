@@ -31,6 +31,9 @@ import { UpdateBrokerDto } from './dto/request/update-broker.dto';
 import { BrokerEntity } from './entities/broker.entity';
 import { BrokerRegisteredEvent } from './events/broker-registered.event';
 import { BrokerRemovedEvent } from './events/broker-removed.event';
+import { BrokerProfilesService } from '../broker-profiles/broker-profiles.service';
+import { MinioClientService } from '../minio-client/minio-client.service';
+import { generatePublicImageUrl } from '@/core/utils/image.util';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
@@ -44,8 +47,10 @@ export class BrokersService extends BaseService<BrokerEntity> {
     private readonly paginationService: PaginationService,
     private readonly brokerCertificatesService: BrokerCertificatesService,
     private readonly brokerCertificateFilesService: BrokerCertificateFilesService,
+    private readonly brokerProfileService: BrokerProfilesService,
     private readonly listingService: ListingsService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly minioClientService: MinioClientService,
   ) {
     super(brokerRepository);
   }
@@ -53,12 +58,11 @@ export class BrokersService extends BaseService<BrokerEntity> {
   async findOneByUserId(userId: number): Promise<BrokerEntity> {
     const broker = await this.brokerRepository.findOne({
       where: { userId },
+      relations: ['brokerProfile'],
     });
 
     if (!broker) {
-      throw new NotFoundException(
-        `Môi giới với userId ${userId} không tồn tại`,
-      );
+      throw new NotFoundException(`Mô giới với userId ${userId} không tồn tại`);
     }
 
     return broker;
@@ -122,32 +126,95 @@ export class BrokersService extends BaseService<BrokerEntity> {
       });
   }
 
-  async updateIndividualBroker(brokerId: number, dto: UpdateBrokerDto) {
-    const broker = await this.brokerRepository.findOne({
-      where: { id: brokerId },
+  async updateIndividualBroker(userId: number, dto: UpdateBrokerDto) {
+    return this.dataSource.transaction(async (manager) => {
+      const broker = await manager.findOne(BrokerEntity, { where: { userId } });
+      if (!broker) {
+        throw new NotFoundException(
+          `Mô giới với user id ${userId} không tồn tại`,
+        );
+      }
+      manager.merge(BrokerEntity, broker, dto);
+      const updatedBroker = await manager.save(broker);
+      if (dto.brokerProfile) {
+        await this.brokerProfileService.update(
+          broker.brokerProfile.id,
+          dto.brokerProfile,
+          manager,
+        );
+      }
+      return updatedBroker;
     });
-
-    if (!broker) {
-      throw new NotFoundException(`Môi giới với id ${brokerId} không tồn tại`);
-    }
-
-    const updatedBroker = this.brokerRepository.merge(broker, dto);
-
-    return await this.brokerRepository.save(updatedBroker);
+  }
+  async updateEnterpriseBroker(userId: number, dto: UpdateBrokerDto) {
+    return this.dataSource.transaction(async (manager) => {
+      const broker = await manager.findOne(BrokerEntity, { where: { userId } });
+      if (!broker) {
+        throw new NotFoundException(
+          `Mô giới với user id ${userId} không tồn tại`,
+        );
+      }
+      manager.merge(BrokerEntity, broker, dto);
+      const updatedBroker = await manager.save(broker);
+      if (dto.brokerProfile) {
+        await this.brokerProfileService.update(
+          broker.brokerProfile.id,
+          dto.brokerProfile,
+          manager,
+        );
+      }
+      return updatedBroker;
+    });
   }
 
-  async updateEnterpriseBroker(brokerId: number, dto: UpdateBrokerDto) {
-    const broker = await this.brokerRepository.findOne({
-      where: { id: brokerId },
+  async updateBroker(
+    userId: number,
+    dto: UpdateBrokerDto,
+    banner?: Express.Multer.File,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      const broker = await manager.findOne(BrokerEntity, {
+        where: { userId },
+        relations: ['brokerProfile'],
+      });
+
+      if (!broker) {
+        throw new NotFoundException(
+          `Môi giới với user id ${userId} không tồn tại`,
+        );
+      }
+
+      manager.merge(BrokerEntity, broker, dto);
+      const updatedBroker = await manager.save(broker);
+
+      if (banner) {
+        const currentBanner = broker.brokerProfile?.banner;
+        if (currentBanner) {
+          await this.minioClientService.deleteFile(currentBanner);
+        }
+
+        const uploadedBanner = await this.minioClientService.upload(
+          banner,
+          banner.originalname,
+          `banners/${broker.id}`,
+        );
+
+        dto.brokerProfile = {
+          ...dto.brokerProfile,
+          banner: uploadedBanner.fileName,
+        };
+      }
+
+      if (dto.brokerProfile) {
+        const profile = await this.brokerProfileService.update(
+          broker.id,
+          dto.brokerProfile,
+          manager,
+        );
+      }
+
+      return updatedBroker;
     });
-
-    if (!broker) {
-      throw new NotFoundException(`Môi giới với id ${brokerId} không tồn tại`);
-    }
-
-    const updatedBroker = this.brokerRepository.merge(broker, dto);
-
-    return await this.brokerRepository.save(updatedBroker);
   }
 
   async ensureNotRegisterBroker(id: number): Promise<boolean> {
@@ -278,7 +345,7 @@ export class BrokersService extends BaseService<BrokerEntity> {
         );
 
         if (result.affected === 0) {
-          throw new NotFoundException(`Môi giới với id ${id} không tồn tại`);
+          throw new NotFoundException(`Mô giới với id ${id} không tồn tại`);
         }
       })
       .then(() => {
@@ -317,13 +384,29 @@ export class BrokersService extends BaseService<BrokerEntity> {
 
   async findOneBySlug(slug: string): Promise<BrokerEntity> {
     const broker = await this.brokerRepository.findOne({
-      where: { slug },
+      where: { slug, isPublic: true },
       relations: ['user', 'brokerProfile'],
     });
     if (!broker) {
-      throw new NotFoundException(`Môi giới với slug ${slug} không tồn tại`);
+      throw new NotFoundException(`Mô giới với slug ${slug} không tồn tại`);
     }
 
+    broker.brokerProfile.banner = generatePublicImageUrl(
+      broker.brokerProfile.banner || '',
+    );
+
     return broker;
+  }
+
+  async markIsPublic(brokerId: number, isPublic: boolean) {
+    const broker = await this.brokerRepository.findOne({
+      where: { id: brokerId },
+    });
+
+    if (!broker) {
+      throw new NotFoundException(`Mô giới với id ${brokerId} không tồn tại`);
+    }
+    broker.isPublic = isPublic;
+    return this.brokerRepository.save(broker);
   }
 }

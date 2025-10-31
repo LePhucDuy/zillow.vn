@@ -18,6 +18,7 @@ export interface IBrokerResponseDto {
   companyName?: string;
   address?: string;
   businessLicenseUrl?: string;
+  taxCode?: string;
   ekybStatus?: Status;
   rejectedReason?: string;
   isPublic?: boolean;
@@ -70,6 +71,7 @@ export class BrokerDetailResponseDto
   @Expose() isPublic?: boolean;
   @Expose() rating?: number;
   @Expose() slug?: string;
+  @Expose() taxCode?: string;
   @Expose()
   @Type(() => UserBrokerDetailResponseDto)
   user?: IUserResponseDto;

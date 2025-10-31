@@ -1,10 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateBrokerProfileDto } from './dto/request/create-broker-profile.dto';
 import { UpdateBrokerProfileDto } from './dto/request/update-broker-profile.dto';
 import { BaseService } from '../shared/service/base.service';
 import { BrokerProfileEntity } from './entities/broker-profile.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { BrokersService } from '../brokers/brokers.service';
 
 @Injectable()
@@ -12,6 +17,8 @@ export class BrokerProfilesService extends BaseService<BrokerProfileEntity> {
   constructor(
     @InjectRepository(BrokerProfileEntity)
     private readonly brokerProfileRepository: Repository<BrokerProfileEntity>,
+
+    @Inject(forwardRef(() => BrokersService))
     private readonly brokerService: BrokersService,
   ) {
     super(brokerProfileRepository);
@@ -32,12 +39,27 @@ export class BrokerProfilesService extends BaseService<BrokerProfileEntity> {
     return this.brokerProfileRepository.find({ relations: ['broker'] });
   }
 
-  async update(id: number, dto: UpdateBrokerProfileDto) {
-    const profile = await this.brokerProfileRepository.findOneBy({ id });
-    if (!profile) throw new NotFoundException('Broker profile not found');
+  async update(
+    brokerId: number,
+    dto: UpdateBrokerProfileDto,
+    manager?: EntityManager,
+  ): Promise<BrokerProfileEntity> {
+    const repo = manager
+      ? manager.getRepository(BrokerProfileEntity)
+      : this.brokerProfileRepository;
 
-    Object.assign(profile, dto);
-    return this.brokerProfileRepository.save(profile);
+    let profile = await repo.findOne({ where: { brokerId } });
+
+    if (!profile) {
+      profile = repo.create({
+        ...dto,
+        brokerId,
+      });
+    } else {
+      repo.merge(profile, dto);
+    }
+
+    return repo.save(profile);
   }
 
   async remove(id: number) {
