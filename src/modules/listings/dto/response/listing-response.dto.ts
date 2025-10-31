@@ -234,5 +234,24 @@ export class ListingHistoryResponseDto
   property?: IPropertyResponseDto;
 }
 
+@Exclude()
+export class ListingBrokerResponseDto
+  extends BaseResponseDto
+  implements IListingResponseDto
+{
+  @Expose()
+  id?: number;
+
+  @Expose()
+  price?: number;
+
+  @Expose()
+  priceUnit?: string;
+
+  @Expose()
+  @Type(() => PropertyDetailResponseDto)
+  property?: IPropertyResponseDto;
+}
+
 export class ListingPaginationResponseDto
   implements Partial<PaginationResult<ListingListResponseDto>> {}

@@ -18,6 +18,10 @@ export class CreateBrokerDto {
   @IsOptional()
   isPublic?: boolean;
 
+  @ApiProperty()
+  @IsOptional()
+  slug?: string;
+
   @ApiProperty({
     required: false,
     nullable: true,
@@ -61,6 +65,13 @@ export class CreateBrokerDto {
     typeof value === 'string' ? value.split(',').map((v) => v.trim()) : value,
   )
   certificatesMetadata: BrokerDocumentType[];
+
+  @ApiProperty({ type: 'string', format: 'binary', required: false })
+  @IsNotEmpty()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',').map((v) => v.trim()) : value,
+  )
+  banner?: any;
 }
 
 export class CreateBrokerWithFilesDto extends CreateBrokerDto {
