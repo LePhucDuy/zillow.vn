@@ -1,19 +1,18 @@
+import { generatePublicImageUrl } from '@/core/utils/image.util';
 import {
-  WebSocketGateway,
-  SubscribeMessage,
+  MessageBody,
   OnGatewayConnection,
   OnGatewayDisconnect,
+  SubscribeMessage,
+  WebSocketGateway,
   WebSocketServer,
-  WsException,
-  MessageBody,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from '../chat.service';
-import { generatePublicImageUrl } from '@/core/utils/image.util';
 
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',')
-  : ['http://localhost:7001'];
+  : ['*'];
 
 @WebSocketGateway({
   cors: {
