@@ -10,6 +10,7 @@ import { UserPointWalletController } from './user-point-wallet.controller';
 import { UsersAdminController } from './users.admin.controller';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { PropertyOwnersModule } from '../property-owners/property-owners.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { UsersService } from './users.service';
     forwardRef(() => BrokersModule),
     forwardRef(() => ReferralModule),
     forwardRef(() => PointWalletsModule),
+    forwardRef(() => PropertyOwnersModule),
   ],
   controllers: [
     UsersController,

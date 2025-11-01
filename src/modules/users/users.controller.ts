@@ -17,7 +17,12 @@ export class UsersController {
   }
 
   @Get('/verify-owner/:cccd')
-  findOneById(@Param('cccd') id: string) {
-    return this.usersService.findUserByCitizenId(id);
+  findOneById(@Param('cccd') cccd: string) {
+    return this.usersService.findUserByCitizenId(cccd);
+  }
+
+  @Get('/verify-owners/:propertyId')
+  findAllByPropertyId(@Param('propertyId') propertyId: number) {
+    return this.usersService.findUsersByProperty(propertyId);
   }
 }
