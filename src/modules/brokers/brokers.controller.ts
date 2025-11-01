@@ -153,4 +153,10 @@ export class BrokersController {
   ) {
     return await this.brokersService.updateBrokerRating(id, dto.rating);
   }
+
+  @Post('initial-broker-profile')
+  @Public()
+  async initializeMissingProfiles() {
+    return await this.brokersService.initializeMissingProfiles();
+  }
 }
