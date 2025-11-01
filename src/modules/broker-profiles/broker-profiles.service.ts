@@ -35,6 +35,11 @@ export class BrokerProfilesService extends BaseService<BrokerProfileEntity> {
     return profile;
   }
 
+  async createMany(dtos: CreateBrokerProfileDto[]) {
+    const profiles = this.brokerProfileRepository.create(dtos);
+    return await this.brokerProfileRepository.save(profiles);
+  }
+
   findAll() {
     return this.brokerProfileRepository.find({ relations: ['broker'] });
   }

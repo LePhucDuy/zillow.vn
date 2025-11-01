@@ -14,6 +14,7 @@ import {
   Between,
   DataSource,
   FindOptionsWhere,
+  In,
   Not,
   Repository,
 } from 'typeorm';
@@ -29,6 +30,7 @@ import { CountUserResponseDto } from './dto/response/count-users.response.dto';
 import { UserEntity } from './entities/user.entity';
 import { UserEkycVerifiedEvent } from './events/user-ekyc-verified.event';
 import { UserRegisteredEvent } from './events/user-registered.event';
+import { PropertyOwnersService } from '../property-owners/property-owners.service';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
@@ -42,6 +44,7 @@ export class UsersService extends BaseService<UserEntity> {
     private readonly minioClientService: MinioClientService,
     private readonly referralService: ReferralService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly propertyOwnersService: PropertyOwnersService,
   ) {
     super(userRepository);
   }
@@ -202,6 +205,7 @@ export class UsersService extends BaseService<UserEntity> {
 
     return !!existsUser;
   }
+
   private async findUserById(id: number): Promise<UserEntity> {
     const user = await this.findOne({ where: { id } });
     if (!user) {
@@ -259,5 +263,46 @@ export class UsersService extends BaseService<UserEntity> {
       UserEkycVerifiedEvent.eventName,
       new UserEkycVerifiedEvent(userId),
     );
+  }
+
+  async findUserByCitizenId(citizenId: string): Promise<UserEntity> {
+    const where: FindOptionsWhere<UserEntity> = {};
+
+    where.citizenId = citizenId;
+
+    const existsUser = await this.findOne({
+      where,
+    });
+
+    if (!existsUser) {
+      throw new NotFoundException(
+        `Không thấy người dùng với số cccd: ${citizenId}`,
+      );
+    }
+
+    return existsUser;
+  }
+
+  async findUsersByCitizenIds(citizenIds: string[]) {
+    if (!citizenIds || citizenIds.length === 0) return [];
+    return this.userRepository.find({
+      where: { citizenId: In(citizenIds) },
+    });
+  }
+
+  async findUsersByProperty(propertyId: number) {
+    const owners =
+      await this.propertyOwnersService.findOwnerByProperty(propertyId);
+    if (!owners.length) return [];
+
+    const citizenIds = owners
+      .map((o) => o.cccd)
+      .filter((id): id is string => !!id);
+
+    if (citizenIds.length === 0) return [];
+
+    const users = await this.findUsersByCitizenIds(citizenIds);
+
+    return users;
   }
 }

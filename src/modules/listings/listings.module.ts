@@ -11,6 +11,7 @@ import { ListingsAnalyticsService } from './listings-analytics.service';
 import { ListingsAdminController } from './listings.admin.controller';
 import { ListingsController } from './listings.controller';
 import { ListingsService } from './listings.service';
+import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ListingsService } from './listings.service';
     forwardRef(() => ListingDocumentsModule),
     ListingSnapshotsModule,
     PropertyOwnersModule,
+    forwardRef(() => UsersModule),
   ],
   controllers: [
     ListingsController,

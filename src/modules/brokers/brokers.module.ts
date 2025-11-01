@@ -15,7 +15,7 @@ import { BrokerProfilesModule } from '../broker-profiles/broker-profiles.module'
     TypeOrmModule.forFeature([BrokerEntity, UserEntity]),
     forwardRef(() => UsersModule),
     BrokerCertificatesModule,
-    ListingsModule,
+    forwardRef(() => ListingsModule),
     forwardRef(() => BrokerProfilesModule),
   ],
   controllers: [BrokersController, BrokersAdminController],
