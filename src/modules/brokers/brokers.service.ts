@@ -426,7 +426,6 @@ export class BrokersService extends BaseService<BrokerEntity> {
     });
 
     const missingBrokers = brokers.filter((b) => !b.brokerProfile);
-
     if (!missingBrokers.length) return 0;
 
     const dtos = missingBrokers.map((broker) => ({
@@ -435,8 +434,23 @@ export class BrokersService extends BaseService<BrokerEntity> {
       description: '',
     }));
 
-    await this.brokerProfileService.createMany(dtos);
+    const createdProfiles = await this.brokerProfileService.createMany(dtos);
 
-    return dtos.length;
+    for (let i = 0; i < missingBrokers.length; i++) {
+      const broker = missingBrokers[i];
+      const profile = createdProfiles[i];
+
+      const user = await this.userService.findOne({
+        where: { id: broker.userId },
+      });
+
+      if (!broker.slug) {
+        const slug = generateBrokerSlug(user!.fullName, broker.id, profile.id);
+        broker.isPublic == true;
+        await this.brokerRepository.update(broker.id, { slug });
+      }
+    }
+
+    return createdProfiles.length;
   }
 }
