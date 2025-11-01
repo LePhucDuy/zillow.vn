@@ -154,4 +154,14 @@ export class PropertyOwnersService extends BaseService<PropertyOwnerEntity> {
       throw new NotFoundException(`Chủ sở hữu với id ${id} không tồn tại`);
     }
   }
+
+  async findOwnerByProperty(propertyId: number) {
+    return this.propertyOwnerRepository.find({
+      where: { propertyConnections: { propertyId } },
+      select: {
+        cccd: true,
+        fullName: true,
+      },
+    });
+  }
 }

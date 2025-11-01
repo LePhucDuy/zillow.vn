@@ -5,17 +5,21 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   Between,
   DataSource,
   FindOptionsWhere,
+  In,
   Not,
   Repository,
 } from 'typeorm';
 import { MinioClientService } from '../minio-client/minio-client.service';
+import { ReferralService } from '../referral/referral.service';
 import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
@@ -24,25 +28,60 @@ import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { CountUserResponseDto } from './dto/response/count-users.response.dto';
 import { UserEntity } from './entities/user.entity';
+import { UserEkycVerifiedEvent } from './events/user-ekyc-verified.event';
+import { UserRegisteredEvent } from './events/user-registered.event';
+import { PropertyOwnersService } from '../property-owners/property-owners.service';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
+  private logger = new Logger(UsersService.name);
+
   constructor(
     private readonly dataSource: DataSource,
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
     private readonly paginationService: PaginationService,
     private readonly minioClientService: MinioClientService,
+    private readonly referralService: ReferralService,
+    private readonly eventEmitter: EventEmitter2,
+    private readonly propertyOwnersService: PropertyOwnersService,
   ) {
     super(userRepository);
   }
+
+  private async ensureReferralCodeIsValid(code: string): Promise<number> {
+    const referringUser = await this.referralService.validateReferralCode(code);
+    if (!referringUser) {
+      throw new BadRequestException('Mã giới thiệu không hợp lệ');
+    }
+
+    return referringUser.id;
+  }
+
   async create(createUserDto: CreateUserDto): Promise<UserEntity> {
     createUserDto.password = await PasswordUtil.hash(createUserDto.password);
+    createUserDto.referralCode =
+      await this.referralService.generateNewReferralCode();
 
-    if (await this.isUserExist(createUserDto.email, createUserDto.phone))
+    if (createUserDto.referredCode) {
+      createUserDto.referredByUserId = await this.ensureReferralCodeIsValid(
+        createUserDto.referredCode,
+      );
+    }
+
+    if (await this.isUserExist(createUserDto.email, createUserDto.phone)) {
       throw new ConflictException('Email hoặc số điện thoại đã đăng kí');
+    }
 
-    return await this.userRepository.save(createUserDto);
+    const user = await this.userRepository.save(createUserDto);
+    this.eventEmitter.emit(
+      UserRegisteredEvent.eventName,
+      new UserRegisteredEvent(user.id, user.referredByUserId),
+    );
+
+    this.logger.log(`User registered: ${user.id}`);
+
+    return user;
   }
 
   private async isUserExist(email: string, phone: string): Promise<boolean> {
@@ -50,6 +89,7 @@ export class UsersService extends BaseService<UserEntity> {
       where: [{ email }, { phone }],
     });
   }
+
   async findAll(paginationQuery: PaginationQueryDto) {
     return this.paginationService.paginate(
       this.userRepository,
@@ -61,11 +101,23 @@ export class UsersService extends BaseService<UserEntity> {
     );
   }
 
-  async findOneById(id: number): Promise<UserEntity> {
-    const user = await this.userRepository.findOne({
+  async findOneById(
+    id: number,
+    options?: {
+      select?: (keyof UserEntity)[];
+      relations?: string[];
+    },
+  ): Promise<UserEntity> {
+    const queryOptions: any = {
       where: { id },
-      relations: ['broker'],
-    });
+      relations: options?.relations ?? ['broker'],
+    };
+
+    if (options?.select) {
+      queryOptions.select = options.select;
+    }
+
+    const user = await this.userRepository.findOne(queryOptions);
 
     if (!user) {
       throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
@@ -153,6 +205,7 @@ export class UsersService extends BaseService<UserEntity> {
 
     return !!existsUser;
   }
+
   private async findUserById(id: number): Promise<UserEntity> {
     const user = await this.findOne({ where: { id } });
     if (!user) {
@@ -202,5 +255,54 @@ export class UsersService extends BaseService<UserEntity> {
       pending,
       monthDetail,
     };
+  }
+
+  kycSuccess(userId: number): void {
+    this.logger.log(`KYC verification successful for user ID: ${userId}`);
+    this.eventEmitter.emit(
+      UserEkycVerifiedEvent.eventName,
+      new UserEkycVerifiedEvent(userId),
+    );
+  }
+
+  async findUserByCitizenId(citizenId: string): Promise<UserEntity> {
+    const where: FindOptionsWhere<UserEntity> = {};
+
+    where.citizenId = citizenId;
+
+    const existsUser = await this.findOne({
+      where,
+    });
+
+    if (!existsUser) {
+      throw new NotFoundException(
+        `Không thấy người dùng với số cccd: ${citizenId}`,
+      );
+    }
+
+    return existsUser;
+  }
+
+  async findUsersByCitizenIds(citizenIds: string[]) {
+    if (!citizenIds || citizenIds.length === 0) return [];
+    return this.userRepository.find({
+      where: { citizenId: In(citizenIds) },
+    });
+  }
+
+  async findUsersByProperty(propertyId: number) {
+    const owners =
+      await this.propertyOwnersService.findOwnerByProperty(propertyId);
+    if (!owners.length) return [];
+
+    const citizenIds = owners
+      .map((o) => o.cccd)
+      .filter((id): id is string => !!id);
+
+    if (citizenIds.length === 0) return [];
+
+    const users = await this.findUsersByCitizenIds(citizenIds);
+
+    return users;
   }
 }

@@ -43,6 +43,7 @@ export interface IListingResponseDto {
   priceUnit?: string;
   description?: string;
   tags?: string[];
+  videoLinks?: string[];
   listingType?: ListingType;
   listingCategory?: IListingCategoryResponseDto;
   isFirstListing?: boolean;
@@ -70,6 +71,7 @@ export class ListingResponseDto
   priceUnit?: string;
   description?: string;
   tags?: string[];
+  videoLinks?: string[];
   listingType?: ListingType;
   isFirstListing?: boolean;
   isFeatured?: boolean;
@@ -187,6 +189,9 @@ export class ListingDetailResponseDto
   description?: string;
 
   @Expose()
+  videoLinks?: string[];
+
+  @Expose()
   status?: ListingStatus;
 
   @Expose()
@@ -223,6 +228,25 @@ export class ListingHistoryResponseDto
   @Expose()
   @Type(() => UserBrokerResponseDto)
   user?: IUserResponseDto;
+
+  @Expose()
+  @Type(() => PropertyDetailResponseDto)
+  property?: IPropertyResponseDto;
+}
+
+@Exclude()
+export class ListingBrokerResponseDto
+  extends BaseResponseDto
+  implements IListingResponseDto
+{
+  @Expose()
+  id?: number;
+
+  @Expose()
+  price?: number;
+
+  @Expose()
+  priceUnit?: string;
 
   @Expose()
   @Type(() => PropertyDetailResponseDto)

@@ -26,6 +26,7 @@ import { ListingMediasService } from '../listing-media/listing-media.service';
 import { ListingSnapshotEntity } from '../listing-snapshots/entities/listing-snapshot.entity';
 import { ListingSnapshotsService } from '../listing-snapshots/listing-snapshots.service';
 import { CreatePropertyDto } from '../properties/dto/request/create-property.dto';
+import { PropertyInformationQueryDto } from '../properties/dto/request/property-information-query.dto';
 import { PropertyEntity } from '../properties/entities/property.entity';
 import { CreatePropertyOwnerDto } from '../property-owners/dto/request/create-property-owner.dto';
 import { PropertyOwnerPropertyEntity } from '../property-owners/entities/property-owner-properties.entity';
@@ -47,6 +48,7 @@ import { ListingsRemovedEvent } from './events/listings-removed.event';
 import { ListingStatusEvent } from './events/listings-status.event';
 import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -63,6 +65,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     private readonly paginateService: PaginationService,
     private readonly listingSnapshotsService: ListingSnapshotsService,
     private readonly propertyOwnersService: PropertyOwnersService,
+    private readonly userService: UsersService,
   ) {
     super(listingRepository);
   }
@@ -93,11 +96,13 @@ export class ListingsService extends BaseService<ListingEntity> {
     files: Array<Express.Multer.File>,
     authorizationDocument?: Express.Multer.File,
     legalDocument?: Express.Multer.File,
+    featuredMedia?: Express.Multer.File,
     rawListingData?: any,
   ): Promise<ListingEntity> {
     return this.executeWithTransaction(async (manager: EntityManager) => {
       const listingRepo = manager.getRepository(ListingEntity);
       const { property, ...listingData } = createListingDto;
+
       const listingInstance = listingRepo.create({
         ...listingData,
         user: { id: user.id },
@@ -107,10 +112,17 @@ export class ListingsService extends BaseService<ListingEntity> {
       });
 
       const listing = await listingRepo.save(listingInstance);
+
+      const mergedFiles = [
+        ...files,
+        ...(featuredMedia ? [{ ...featuredMedia, isFeatured: true }] : []),
+      ];
+
       const uploadedFiles = await this.listingMediaFilesService.uploadFile(
-        files,
+        mergedFiles,
         listing,
       );
+
       await this.listingMediaService.createAfterUploadedFiles(
         listing,
         uploadedFiles,
@@ -126,12 +138,11 @@ export class ListingsService extends BaseService<ListingEntity> {
           );
         rawListingData = {
           ...rawListingData,
-          authorizationDocument: {
-            fileName: docFile.fileName,
-          },
+          authorizationDocument: { fileName: docFile.fileName },
         };
       }
 
+      // 📜 Upload giấy tờ pháp lý
       if (legalDocument) {
         const docFile =
           await this.listingDocumentFilesService.uploadDocumentFile(
@@ -141,11 +152,10 @@ export class ListingsService extends BaseService<ListingEntity> {
           );
         rawListingData = {
           ...rawListingData,
-          legalDocument: {
-            fileName: docFile.fileName,
-          },
+          legalDocument: { fileName: docFile.fileName },
         };
       }
+
       return listing;
     }).then((listing) => {
       this.eventEmitter.emit(
@@ -247,13 +257,15 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async paginatePublicListing(
     filters: ListingPaginateWithUserId,
+    type?: 'all',
   ): Promise<PaginationResult<ListingEntity>> {
     const findOpts = this.buildPaginationOptions(filters);
-    findOpts.where = {
-      ...findOpts.where,
-      status: ListingStatus.APPROVED,
-    };
-
+    if (type !== 'all') {
+      findOpts.where = {
+        ...findOpts.where,
+        status: ListingStatus.APPROVED,
+      };
+    }
     return this.paginateService.paginate(
       this.listingRepository,
       filters,
@@ -279,6 +291,7 @@ export class ListingsService extends BaseService<ListingEntity> {
     files: Array<Express.Multer.File>,
     authorizationDocument?: Express.Multer.File,
     legalDocument?: Express.Multer.File,
+    featuredMedia?: Express.Multer.File,
     rawListingData?: any,
   ) {
     return this.executeWithTransaction(async (manager) => {
@@ -299,8 +312,17 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       listing = await repo.save(listing);
 
+      const filteredFiles = files.filter(
+        (f) => !featuredMedia || f.originalname !== featuredMedia.originalname,
+      );
+
+      const mergedFiles = [
+        ...filteredFiles,
+        ...(featuredMedia ? [{ ...featuredMedia, isFeatured: true }] : []),
+      ];
+
       const uploadedFiles = await this.listingMediaFilesService.uploadFile(
-        files,
+        mergedFiles,
         listing,
       );
 
@@ -434,6 +456,140 @@ export class ListingsService extends BaseService<ListingEntity> {
     }
 
     return listings;
+  }
+
+  async findListingByUniqueIdentifier(
+    uniqueIdentifier: string,
+  ): Promise<ListingEntity> {
+    const listing = await this.listingRepository.findOne({
+      relations: [
+        'property',
+        'user',
+        'user.broker',
+        'medias',
+        'listingCategory',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
+      ],
+      where: { property: { uniqueIdentifier: uniqueIdentifier } },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!listing) {
+      throw new NotFoundException(
+        `Không tìm thấy listing nào cho tờ thửa "${uniqueIdentifier}"`,
+      );
+    }
+
+    return listing;
+  }
+
+  async findListingByAddress(
+    provinceCode: string,
+    wardCode: string,
+    streetName: string,
+  ) {
+    const listing = await this.listingRepository.findOne({
+      relations: [
+        'property',
+        'user',
+        'user.broker',
+        'medias',
+        'listingCategory',
+        'property.ownerConnections',
+        'property.ownerConnections.owner',
+      ],
+      where: {
+        property: {
+          province: { code: provinceCode },
+          ward: { code: wardCode },
+          address: streetName,
+        },
+      },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!listing) {
+      throw new NotFoundException(
+        `Không tìm thấy listing nào với thông tin mã tỉnh "${provinceCode}", mã quận "${wardCode}", tên đường "${streetName}"`,
+      );
+    }
+    return listing;
+  }
+
+  async findListingByLocationGeometry(lat: number, lng: number) {
+    const radius = 10; // meters
+
+    const point = `SRID=4326;POINT(${lng} ${lat})`;
+
+    const listing = await this.listingRepository
+      .createQueryBuilder('listing')
+      .leftJoinAndSelect('listing.property', 'property')
+      .leftJoinAndSelect('listing.user', 'user')
+      .leftJoinAndSelect('user.broker', 'broker')
+      .leftJoinAndSelect('listing.medias', 'medias')
+      .leftJoinAndSelect('listing.listingCategory', 'listingCategory')
+      .leftJoinAndSelect('property.ownerConnections', 'ownerConnections')
+      .leftJoinAndSelect('ownerConnections.owner', 'owner')
+      .where(
+        `ST_DWithin(
+         property.location::geography,
+         ST_GeomFromText(:point, 4326)::geography,
+         :radius
+       )`,
+        { point, radius },
+      )
+      .orderBy('listing.createdAt', 'DESC')
+      .getOne();
+
+    if (!listing) {
+      throw new NotFoundException(
+        `Không tìm thấy tin đăng nào với tọa độ [${lat}, ${lng}]`,
+      );
+    }
+
+    return listing;
+  }
+
+  async findFeatureListingByPropertyInformation(
+    propertyInformationDto: PropertyInformationQueryDto,
+  ) {
+    const { uniqueIdentifier, provinceCode, wardCode, streetName, lat, lng } =
+      propertyInformationDto;
+
+    if (uniqueIdentifier && wardCode) {
+      try {
+        return await this.findListingByUniqueIdentifier(
+          `${wardCode}_${uniqueIdentifier}`,
+        );
+      } catch (e) {
+        if (!(e instanceof NotFoundException)) throw e;
+      }
+    }
+
+    if (provinceCode && wardCode && streetName) {
+      try {
+        return await this.findListingByAddress(
+          provinceCode,
+          wardCode,
+          streetName,
+        );
+      } catch (e) {
+        if (!(e instanceof NotFoundException)) throw e;
+      }
+    }
+
+    if (lat && lng) {
+      try {
+        return await this.findListingByLocationGeometry(lat, lng);
+      } catch (e) {
+        if (!(e instanceof NotFoundException)) throw e;
+      }
+    }
+
+    throw new NotFoundException(
+      `Không tìm thấy tin đăng nào với thông tin cung cấp.`,
+    );
   }
 
   async paginateListingsBySlug(
@@ -576,7 +732,7 @@ export class ListingsService extends BaseService<ListingEntity> {
 
       await propertyRepo.upsert(propertyData, ['uniqueIdentifier']);
 
-      const identifier = `${propertyDto.provinceCode}_${propertyDto.uniqueIdentifier}`;
+      const identifier = `${propertyDto.wardCode}_${propertyDto.uniqueIdentifier}`;
 
       const property = await propertyRepo.findOneOrFail({
         where: { uniqueIdentifier: identifier },
@@ -778,7 +934,7 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async getListingByBroker(
     userId: number,
-    propertyId: number,
+    propertyId?: number,
   ): Promise<ListingEntity | null> {
     return this.findOne({
       where: {
@@ -788,5 +944,13 @@ export class ListingsService extends BaseService<ListingEntity> {
       },
       relations: ['property', 'user'],
     });
+  }
+
+  async findOneByOwner(cccd: string) {
+    const user = await this.userService.findUserByCitizenId(cccd);
+
+    const listing = this.getListingByBroker(user.id);
+
+    return listing;
   }
 }

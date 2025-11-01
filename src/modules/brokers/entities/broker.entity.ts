@@ -1,3 +1,5 @@
+import { BrokerFavoriteEntity } from '@/modules/broker-favorites/entities/broker-favorite.entity';
+import { BrokerProfileEntity } from '@/modules/broker-profiles/entities/broker-profile.entity';
 import { BrokerCertificate } from '@/modules/broker_certificates/entities/broker_certificate.entity';
 import { UserEntity } from '@/modules/users/entities/user.entity';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
@@ -15,6 +17,12 @@ import {
 export class BrokerEntity {
   @PrimaryGeneratedColumn()
   id: number;
+
+  @Column()
+  slug: string;
+
+  @Column({ name: 'is_public', type: 'boolean', default: false })
+  isPublic: boolean;
 
   @Column({ name: 'user_id' })
   userId: number;
@@ -52,4 +60,10 @@ export class BrokerEntity {
     (brokerCertificate) => brokerCertificate.broker,
   )
   brokerCertificates?: BrokerCertificate[];
+
+  @OneToMany(() => BrokerFavoriteEntity, (fav) => fav.broker)
+  brokerFavorites: BrokerFavoriteEntity[];
+
+  @OneToOne(() => BrokerProfileEntity, (profile) => profile.broker)
+  brokerProfile: BrokerProfileEntity;
 }

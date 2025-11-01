@@ -11,11 +11,12 @@ import {
   IWardResponseDto,
   WardResponseDto,
 } from '@/modules/geography/dto/ward-response.dto';
+import { PointWalletResponseDto } from '@/modules/point-wallets/dto/reponse/point-wallet-response.dto';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
 import { Status } from '@/shared/enums/status.enum';
 import { UserRole } from '@/shared/enums/user.enum';
-import { Exclude, Expose } from 'class-transformer';
+import { Exclude, Expose, Transform } from 'class-transformer';
 
 export interface IUserResponseDto {
   id?: number;
@@ -40,6 +41,7 @@ export interface IUserResponseDto {
   avatar?: string;
   avatarUrl?: string | null;
   broker?: IBrokerResponseDto;
+  pointWallet?: PointWalletResponseDto;
 }
 
 export class UserResponseDto
@@ -95,6 +97,8 @@ export class UserWithoutPassResponseDto
   avatarUrl?: string | null;
   @Expose()
   broker?: BrokerResponseDto;
+  @Expose()
+  pointWallet?: PointWalletResponseDto;
 }
 
 @Exclude()
@@ -123,7 +127,45 @@ export class UserBrokerResponseDto
 {
   @Expose() id: number;
   @Expose() fullName: string;
-  @Expose() phone: string;
+  @Expose() avatarUrl?: string;
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    if (value.length <= 3) return value;
+    return value.slice(0, -3) + '***';
+  })
+  phone: string;
+
+  @Expose()
+  province?: ProvinceResponseDto;
+
+  @Expose()
+  broker?: BrokerResponseDto;
+}
+
+@Exclude()
+export class UserBrokerDetailResponseDto
+  extends BaseResponseDto
+  implements IUserResponseDto
+{
+  @Expose() id: number;
+  @Expose() fullName: string;
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    if (value.length <= 3) return value;
+    return value.slice(0, -3) + '***';
+  })
+  phone: string;
+
+  @Expose()
+  address?: string;
+
+  @Expose()
+  avatarUrl?: string;
+
+  @Expose()
+  province?: ProvinceResponseDto;
 
   @Expose()
   broker?: BrokerResponseDto;

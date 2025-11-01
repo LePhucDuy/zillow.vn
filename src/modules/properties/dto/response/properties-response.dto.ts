@@ -165,6 +165,8 @@ export class PropertyDetailResponseDto
   @Expose() status?: PropertyStatus;
   @Expose() provinceCode?: string;
   @Expose() wardCode?: string;
+  @Expose() createdAt?: Date;
+  @Expose() updatedAt?: Date;
 
   @Expose()
   @Type(() => PropertyOwnerResponseDto)

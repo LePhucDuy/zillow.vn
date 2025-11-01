@@ -28,6 +28,7 @@ import {
 } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PropertyInformationQueryDto } from '../properties/dto/request/property-information-query.dto';
 import { Public } from '../shared/constant/meta-data';
 import { PaginationResult } from '../shared/interface/pagination-result.interface';
 import { UserEntity } from '../users/entities/user.entity';
@@ -46,6 +47,7 @@ import {
 } from './dto/request/update-listing.dto';
 import { ListingAnalyticsPriceResponseDto } from './dto/response/listing-analytics-price-response.dto';
 import {
+  ListingBrokerResponseDto,
   ListingDetailResponseDto,
   ListingHistoryResponseDto,
   ListingListResponseDto,
@@ -83,6 +85,7 @@ export class ListingsController {
       (f) => f.fieldname === 'authorizationDocument',
     );
     const legalDocument = files?.find((f) => f.fieldname === 'legalDocument');
+    const featuredMedia = files?.find((f) => f.fieldname === 'featuredMedia');
     const otherFiles = files?.filter(
       (f) =>
         f.fieldname !== 'authorizationDocument' &&
@@ -112,6 +115,7 @@ export class ListingsController {
       otherFiles,
       authorizationDocument,
       legalDocument,
+      featuredMedia,
       rawListingData,
     );
   }
@@ -145,6 +149,33 @@ export class ListingsController {
     const { meta, result } = await this.listingsService.paginate(filters);
     return {
       result: ListingListResponseDto.fromEntities(result),
+      meta,
+    };
+  }
+
+  @Get('by-property-information')
+  @Public()
+  async getListingsByPropertyInformation(
+    @Query() propertyInformationDto: PropertyInformationQueryDto,
+  ): Promise<ListingListResponseDto> {
+    const result =
+      await this.listingsService.findFeatureListingByPropertyInformation(
+        propertyInformationDto,
+      );
+    return ListingListResponseDto.fromEntity(result);
+  }
+
+  @Get('by-user/:userId')
+  @Public()
+  async paginateListingBroker(
+    @Query() filters: ListingPaginateWithUserId,
+    @Param('userId') userId: number,
+  ): Promise<PaginationResult<ListingBrokerResponseDto>> {
+    filters.userId = userId;
+    const { meta, result } =
+      await this.listingsService.paginatePublicListing(filters);
+    return {
+      result: ListingBrokerResponseDto.fromEntities(result),
       meta,
     };
   }
@@ -198,6 +229,8 @@ export class ListingsController {
       (f) => f.fieldname === 'authorizationDocument',
     );
     const legalDocument = files?.find((f) => f.fieldname === 'legalDocument');
+    const featuredMedia = files?.find((f) => f.fieldname === 'featuredMedia');
+
     const otherFiles = files?.filter(
       (f) =>
         f.fieldname !== 'authorizationDocument' &&
@@ -218,6 +251,7 @@ export class ListingsController {
       otherFiles,
       authorizationDocument,
       legalDocument,
+      featuredMedia,
       rawListingData,
     );
   }
@@ -271,6 +305,15 @@ export class ListingsController {
       brokerId,
       propertyId,
     );
+    return ListingDetailResponseDto.fromEntity(entity);
+  }
+
+  @Get('by-owner/:cccd')
+  @Public()
+  async getListingByOwner(
+    @Param('cccd') cccd: string,
+  ): Promise<ListingDetailResponseDto> {
+    const entity = await this.listingsService.findOneByOwner(cccd);
     return ListingDetailResponseDto.fromEntity(entity);
   }
 }

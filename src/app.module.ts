@@ -35,6 +35,12 @@ import { WebConfigModule } from './modules/web-config/web-config.module';
 import { PublicAnalyticsModule } from './modules/public-analytics/public-analytics.module';
 import { VdtModule } from './modules/vdt/vdt.module';
 import { MediaModule } from './modules/media/media.module';
+import { ChatModule } from './modules/chat/chat.module';
+import { ReferralModule } from './modules/referral/referral.module';
+import { PointWalletsModule } from './modules/point-wallets/point-wallets.module';
+import { ServiceFeesModule } from './modules/service-fees/service-fees.module';
+import { BrokerProfilesModule } from './modules/broker-profiles/broker-profiles.module';
+import { BrokerFavoritesModule } from './modules/broker-favorites/broker-favorites.module';
 
 @Module({
   imports: [
@@ -76,6 +82,12 @@ import { MediaModule } from './modules/media/media.module';
     VdtModule,
     PublicAnalyticsModule,
     MediaModule,
+    ChatModule,
+    ReferralModule,
+    PointWalletsModule,
+    ServiceFeesModule,
+    BrokerProfilesModule,
+    BrokerFavoritesModule,
   ],
   controllers: [AppController],
   providers: [

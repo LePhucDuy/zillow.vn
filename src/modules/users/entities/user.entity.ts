@@ -1,5 +1,7 @@
+import { BrokerFavoriteEntity } from '@/modules/broker-favorites/entities/broker-favorite.entity';
 import { BrokerEntity } from '@/modules/brokers/entities/broker.entity';
 import { FavoriteEntity } from '@/modules/favorites/entities/favorite.entity';
+import { PointWalletEntity } from '@/modules/point-wallets/entities/point-wallet.entity';
 import { SupportTicketEntity } from '@/modules/support_tickets/entities/support-tickets.entity';
 import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { Gender } from '@/shared/enums/gender.enum';
@@ -135,14 +137,6 @@ export class UserEntity {
   })
   avatar: string;
 
-  @Expose()
-  get avatarUrl() {
-    if (this.avatar) {
-      return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.avatar}`;
-    }
-    return null;
-  }
-
   @CreateDateColumn({
     name: 'created_at',
   })
@@ -160,10 +154,42 @@ export class UserEntity {
   @OneToMany(() => FavoriteEntity, (fav) => fav.user)
   favorites: FavoriteEntity[];
 
+  @OneToMany(() => BrokerFavoriteEntity, (brokerfav) => brokerfav.user)
+  brokerFavorites: BrokerFavoriteEntity[];
+
   @OneToMany(() => SupportTicketEntity, (ticket) => ticket.responsedBy)
   supportTickets: SupportTicketEntity[];
 
+  // added columns Tue 28 Oct 2025
+  @Column({
+    name: 'referral_code',
+    type: 'varchar',
+    nullable: true,
+  })
+  referralCode?: string | null;
+
+  @Column({
+    name: 'referred_by_user_id',
+    type: 'int',
+    nullable: true,
+  })
+  referredByUserId?: number | null;
+
+  @OneToOne(() => PointWalletEntity, (wallet) => wallet.user, {
+    eager: true,
+  })
+  pointWallet?: PointWalletEntity;
+
+  // getters
   get isBroker() {
     return this.brokerStatus === BrokerStatus.APPROVED;
+  }
+
+  @Expose()
+  get avatarUrl() {
+    if (this.avatar) {
+      return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.avatar}`;
+    }
+    return null;
   }
 }

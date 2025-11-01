@@ -8,13 +8,15 @@ import { BrokersController } from './brokers.controller';
 import { BrokersService } from './brokers.service';
 import { BrokerEntity } from './entities/broker.entity';
 import { ListingsModule } from '../listings/listings.module';
+import { BrokerProfilesModule } from '../broker-profiles/broker-profiles.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([BrokerEntity, UserEntity]),
     forwardRef(() => UsersModule),
     BrokerCertificatesModule,
-    ListingsModule,
+    forwardRef(() => ListingsModule),
+    forwardRef(() => BrokerProfilesModule),
   ],
   controllers: [BrokersController, BrokersAdminController],
   providers: [BrokersService],
