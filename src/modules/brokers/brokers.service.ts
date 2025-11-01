@@ -34,6 +34,7 @@ import { BrokerRemovedEvent } from './events/broker-removed.event';
 import { BrokerProfilesService } from '../broker-profiles/broker-profiles.service';
 import { MinioClientService } from '../minio-client/minio-client.service';
 import { generatePublicImageUrl } from '@/core/utils/image.util';
+import { CreateBrokerProfileDto } from '../broker-profiles/dto/request/create-broker-profile.dto';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
@@ -417,5 +418,25 @@ export class BrokersService extends BaseService<BrokerEntity> {
     }
     broker.isPublic = isPublic;
     return this.brokerRepository.save(broker);
+  }
+
+  async initializeMissingProfiles(): Promise<number> {
+    const brokers = await this.brokerRepository.find({
+      relations: ['brokerProfile'],
+    });
+
+    const missingBrokers = brokers.filter((b) => !b.brokerProfile);
+
+    if (!missingBrokers.length) return 0;
+
+    const dtos = missingBrokers.map((broker) => ({
+      brokerId: broker.id,
+      banner: '',
+      description: '',
+    }));
+
+    await this.brokerProfileService.createMany(dtos);
+
+    return dtos.length;
   }
 }
