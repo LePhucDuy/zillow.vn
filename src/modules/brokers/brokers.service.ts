@@ -309,7 +309,10 @@ export class BrokersService extends BaseService<BrokerEntity> {
 
     const where: FindOptionsWhere<BrokerEntity> = {
       isPublic: true,
-      ...(provinceCode ? { user: { provinceCode } } : {}),
+      user: {
+        brokerStatus: BrokerStatus.APPROVED,
+        ...(provinceCode ? { provinceCode } : {}),
+      },
       ...(rating ? { rating: MoreThanOrEqual(rating) } : {}),
     };
 
