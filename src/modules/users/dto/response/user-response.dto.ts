@@ -70,6 +70,11 @@ export class UserWithoutPassResponseDto
   @Expose()
   email?: string;
   @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    if (value.length <= 3) return value;
+    return value.slice(0, -3) + '***';
+  })
   phone?: string;
   @Expose()
   address?: string;
@@ -113,6 +118,11 @@ export class UserBasicDetailResponseDto
   @Expose()
   email?: string;
   @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    if (value.length <= 3) return value;
+    return value.slice(0, -3) + '***';
+  })
   phone?: string;
   @Expose()
   address?: string;

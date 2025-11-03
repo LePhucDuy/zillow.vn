@@ -67,10 +67,10 @@ export class CreateBrokerDto {
   certificatesMetadata: BrokerDocumentType[];
 
   @ApiProperty({ type: 'string', format: 'binary', required: false })
-  @IsNotEmpty()
   @Transform(({ value }) =>
     typeof value === 'string' ? value.split(',').map((v) => v.trim()) : value,
   )
+  @IsOptional()
   banner?: any;
 }
 
