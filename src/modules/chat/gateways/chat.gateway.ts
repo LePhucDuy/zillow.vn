@@ -127,5 +127,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       roomId: payload.roomId,
       userId: payload.userId,
     });
+
+    const unreadCount = await this.chatService.countUnreadRoomsByUser(
+      payload.userId,
+    );
+
+    this.server.to(`user_${payload.userId}`).emit('update_unread_count', {
+      userId: payload.userId,
+      unreadCount,
+    });
   }
 }
