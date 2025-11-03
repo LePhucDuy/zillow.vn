@@ -35,6 +35,7 @@ import { BrokerProfilesService } from '../broker-profiles/broker-profiles.servic
 import { MinioClientService } from '../minio-client/minio-client.service';
 import { generatePublicImageUrl } from '@/core/utils/image.util';
 import { CreateBrokerProfileDto } from '../broker-profiles/dto/request/create-broker-profile.dto';
+import { BrokerProfileEntity } from '../broker-profiles/entities/broker-profile.entity';
 
 @Injectable()
 export class BrokersService extends BaseService<BrokerEntity> {
@@ -308,7 +309,10 @@ export class BrokersService extends BaseService<BrokerEntity> {
 
     const where: FindOptionsWhere<BrokerEntity> = {
       isPublic: true,
-      ...(provinceCode ? { user: { provinceCode } } : {}),
+      user: {
+        brokerStatus: BrokerStatus.APPROVED,
+        ...(provinceCode ? { provinceCode } : {}),
+      },
       ...(rating ? { rating: MoreThanOrEqual(rating) } : {}),
     };
 
@@ -425,18 +429,55 @@ export class BrokersService extends BaseService<BrokerEntity> {
       relations: ['brokerProfile'],
     });
 
-    const missingBrokers = brokers.filter((b) => !b.brokerProfile);
+    // 1️⃣ Broker chưa có profile
+    const missingProfiles = brokers.filter((b) => !b.brokerProfile);
 
-    if (!missingBrokers.length) return 0;
+    // 2️⃣ Broker đã có profile nhưng chưa có slug
+    const brokersWithoutSlug = brokers.filter(
+      (b) => !b.slug && b.brokerProfile,
+    );
 
-    const dtos = missingBrokers.map((broker) => ({
-      brokerId: broker.id,
-      banner: '',
-      description: '',
-    }));
+    // Nếu không có broker nào cần xử lý thì dừng
+    if (!missingProfiles.length && !brokersWithoutSlug.length) return 0;
 
-    await this.brokerProfileService.createMany(dtos);
+    // --- Tạo profile cho broker còn thiếu ---
+    let createdProfiles: BrokerProfileEntity[] = [];
+    if (missingProfiles.length) {
+      const dtos = missingProfiles.map((broker) => ({
+        brokerId: broker.id,
+        banner: '',
+        description: '',
+      }));
 
-    return dtos.length;
+      createdProfiles = await this.brokerProfileService.createMany(dtos);
+    }
+
+    // --- Gộp 2 nhóm brokers cần tạo slug ---
+    const allToGenerateSlug = [
+      ...missingProfiles.map((b, i) => ({
+        broker: b,
+        profile: createdProfiles[i],
+      })),
+      ...brokersWithoutSlug.map((b) => ({
+        broker: b,
+        profile: b.brokerProfile,
+      })),
+    ];
+
+    // --- Tạo slug cho tất cả các broker chưa có ---
+    for (const { broker, profile } of allToGenerateSlug) {
+      const user = await this.userService.findOne({
+        where: { id: broker.userId },
+      });
+
+      const slug = generateBrokerSlug(user!.fullName, broker.id, profile.id);
+
+      await this.brokerRepository.update(broker.id, {
+        slug,
+        isPublic: true,
+      });
+    }
+
+    return allToGenerateSlug.length;
   }
 }
