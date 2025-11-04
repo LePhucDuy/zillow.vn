@@ -8,6 +8,7 @@ import { BrokerEntity } from '../brokers/entities/broker.entity';
 import { ListingEntity } from '../listings/entities/listing.entity';
 import { PropertyEntity } from '../properties/entities/property.entity';
 import { AnalyticsDto } from './dto/response/analytics-response.dto';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 
 @Injectable()
 export class PublicAnalyticsService {
@@ -20,11 +21,16 @@ export class PublicAnalyticsService {
     const brokerEnterpriseCount =
       (await this.dataSource.getRepository(BrokerEntity).countBy({
         brokerType: BrokerType.ENTERPRISE,
-        ekybStatus: Status.VERIFIED,
+        user: {
+          brokerStatus: BrokerStatus.APPROVED,
+        },
       })) || 0;
     const brokerIndividualCount =
       (await this.dataSource.getRepository(BrokerEntity).countBy({
         brokerType: BrokerType.INDIVIDUAL,
+        user: {
+          brokerStatus: BrokerStatus.APPROVED,
+        },
       })) || 0;
     const listingCountOfOwner =
       (await this.dataSource.getRepository(ListingEntity).countBy({
