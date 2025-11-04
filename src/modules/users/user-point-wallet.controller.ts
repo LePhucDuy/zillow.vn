@@ -24,11 +24,7 @@ export class UserPointWalletController {
 
   @Get()
   async getPointWalletForUser(@CurrentUser() user: UserEntity) {
-    let wallet = await this.pointWalletsService.findOne(user.id);
-    if (!wallet) {
-      wallet = await this.pointWalletsService.findOrCreateByUserId(user.id);
-    }
-
+    const wallet = await this.pointWalletsService.findOrCreateByUserId(user.id);
     const transactions = await this.pointTransactionsService.findByWalletId(
       wallet.id,
     );
