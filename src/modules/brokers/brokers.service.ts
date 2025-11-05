@@ -148,12 +148,14 @@ export class BrokersService extends BaseService<BrokerEntity> {
       return updatedBroker;
     });
   }
-  async updateEnterpriseBroker(userId: number, dto: UpdateBrokerDto) {
+  async updateEnterpriseBroker(brokerId: number, dto: UpdateBrokerDto) {
     return this.dataSource.transaction(async (manager) => {
-      const broker = await manager.findOne(BrokerEntity, { where: { userId } });
+      const broker = await manager.findOne(BrokerEntity, {
+        where: { id: brokerId },
+      });
       if (!broker) {
         throw new NotFoundException(
-          `Mô giới với user id ${userId} không tồn tại`,
+          `Mô giới với user id ${brokerId} không tồn tại`,
         );
       }
       manager.merge(BrokerEntity, broker, dto);

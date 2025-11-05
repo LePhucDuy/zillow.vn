@@ -4,6 +4,7 @@ import { EscoVerificationService } from './esco-verification.service';
 import { VerificationController } from './verification.controller';
 import { UsersModule } from '../users/users.module';
 import { BrokersModule } from '../brokers/brokers.module';
+import { ZillowVerificationService } from './zillow-verification.service';
 
 @Module({
   imports: [
@@ -12,6 +13,6 @@ import { BrokersModule } from '../brokers/brokers.module';
     forwardRef(() => BrokersModule),
   ],
   controllers: [VerificationController],
-  providers: [EscoVerificationService],
+  providers: [EscoVerificationService, ZillowVerificationService],
 })
 export class VerificationModule {}
