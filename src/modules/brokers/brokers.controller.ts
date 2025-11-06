@@ -71,6 +71,17 @@ export class BrokersController {
     return this.brokersService.createEnterPrise(user, body, files);
   }
 
+  @Post('upload-certificates')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(AnyFilesInterceptor())
+  async uploadCertificates(
+    @CurrentUser() user: UserEntity,
+    @Body() body: UpdateBrokerDto,
+    @UploadedFiles() files: Array<Express.Multer.File>,
+  ) {
+    return this.brokersService.uploadCertificates(user.id, body, files);
+  }
+
   @Patch('update')
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(AnyFilesInterceptor())

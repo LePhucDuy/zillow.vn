@@ -78,20 +78,21 @@ export class VerificationController {
     @UploadedFiles()
     files: EkybFilesRequestDto,
     @Body() body: { brokerId: number },
+    @CurrentUser() user: UserEntity,
   ) {
     const broker = await this.brokersService.findOne({
       where: { id: body.brokerId },
     });
 
-    if (!broker?.brokerType || broker.brokerType !== BrokerType.ENTERPRISE) {
-      throw new BadRequestException(
-        'Chỉ nhà môi giới doanh nghiệp mới xác thực EKYB',
-      );
-    }
+    // if (!broker?.brokerType || broker.brokerType !== BrokerType.ENTERPRISE) {
+    //   throw new BadRequestException(
+    //     'Chỉ nhà môi giới doanh nghiệp mới xác thực EKYB',
+    //   );
+    // }
 
-    if (broker.ekybStatus === Status.VERIFIED) {
-      throw new BadRequestException('Nhà môi giới đã được xác thực EKYB');
-    }
+    // if (broker.ekybStatus === Status.VERIFIED) {
+    //   throw new BadRequestException('Nhà môi giới đã được xác thực EKYB');
+    // }
 
     if (!files.citizenIdFront || !files.citizenIdBack || !files.license) {
       throw new BadRequestException('Thiếu các file cần thiết');
@@ -101,7 +102,7 @@ export class VerificationController {
       files.license[0],
       files.citizenIdFront[0],
       files.citizenIdBack[0],
-      body.brokerId,
+      user,
     );
 
     return ekybResult;

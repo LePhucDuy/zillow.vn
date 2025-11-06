@@ -8,6 +8,9 @@ import { Not } from 'typeorm';
 import { Gender } from '@/shared/enums/gender.enum';
 import { parse } from 'date-fns';
 import { UpdateUserDto } from '../users/dto/request/update-user.dto';
+import { BrokerType } from '@/shared/enums/broker-type.enum';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
+import { BrokerDocumentType } from '@/shared/enums/broker-document-type';
 
 @Injectable()
 export class ZillowVerificationService {
@@ -21,7 +24,7 @@ export class ZillowVerificationService {
     licenseFile: Express.Multer.File,
     citizenIdFront: Express.Multer.File,
     citizenIdBack: Express.Multer.File,
-    brokerId: number,
+    user: UserEntity,
   ) {
     const result = await this.escoService.ekybVerify(
       licenseFile,
@@ -36,29 +39,23 @@ export class ZillowVerificationService {
       throw new BadRequestException('invalid_ekyb_response');
     }
 
-    if (brokerId) {
-      const exists = await this.brokersService.findOne({
-        where: {
-          id: Not(brokerId),
-          taxCode: sokhop.mst,
-        },
-      });
-
-      if (exists) {
-        throw new BadRequestException('tax_id_number_exists');
-      }
-    }
-
-    await this.brokersService.updateEnterpriseBroker(brokerId, {
-      companyName: sokhop.dn_name,
-      taxCode: sokhop.mst,
-      address: dataGp.data.company_address.value,
-      ekybStatus: Status.VERIFIED,
-    });
-
-    const broker = await this.brokersService.findOne({
-      where: { id: brokerId },
-    });
+    const broker = await this.brokersService.createEnterPrise(
+      user,
+      {
+        companyName: sokhop.dn_name,
+        taxCode: sokhop.mst,
+        address: dataGp.data.company_address.value,
+        brokerType: BrokerType.ENTERPRISE,
+        certificatesMetadata: [
+          BrokerDocumentType.BUSINESS_LICENSE,
+          BrokerDocumentType.CITIZEN_ID_FRONT,
+          BrokerDocumentType.CITIZEN_ID_BACK,
+        ],
+        ekybStatus: Status.VERIFIED,
+        isPublic: true,
+      },
+      [licenseFile, citizenIdFront, citizenIdBack],
+    );
 
     return {
       success: true,
@@ -128,6 +125,9 @@ export class ZillowVerificationService {
     }
     user = foundUser;
 
-    return user;
+    return {
+      success: true,
+      user,
+    };
   }
 }

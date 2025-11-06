@@ -122,7 +122,7 @@ export class BrokersService extends BaseService<BrokerEntity> {
         // TODO: for notification system in future
         this.eventEmitter.emit(
           BrokerRegisteredEvent.name,
-          new BrokerRegisteredEvent(broker.id),
+          new BrokerRegisteredEvent(broker.id, user.id, user.fullName),
         );
         return broker;
       });
@@ -158,6 +158,7 @@ export class BrokersService extends BaseService<BrokerEntity> {
           `Mô giới với user id ${brokerId} không tồn tại`,
         );
       }
+      // broker.user.brokerStatus === BrokerStatus.APPROVED;
       manager.merge(BrokerEntity, broker, dto);
       const updatedBroker = await manager.save(broker);
       if (dto.brokerProfile) {
@@ -227,6 +228,36 @@ export class BrokersService extends BaseService<BrokerEntity> {
       }
 
       return updatedBroker;
+    });
+  }
+
+  async uploadCertificates(
+    userId: number,
+    dto: UpdateBrokerDto,
+    files: Array<Express.Multer.File>,
+  ): Promise<BrokerEntity> {
+    return this.dataSource.transaction(async (entityManager) => {
+      const brokerRepo = entityManager.getRepository(BrokerEntity);
+      const { certificatesMetadata } = dto;
+
+      const broker = await brokerRepo.findOneBy({ userId });
+      if (!broker) {
+        throw new NotFoundException(`Không tìm thấy mô giới`);
+      }
+
+      const uploadedFiles = await this.brokerCertificateFilesService.uploadFile(
+        files,
+        broker,
+      );
+
+      await this.brokerCertificatesService.createAfterUploadedFiles(
+        broker,
+        uploadedFiles,
+        certificatesMetadata!,
+        entityManager,
+      );
+
+      return broker;
     });
   }
 

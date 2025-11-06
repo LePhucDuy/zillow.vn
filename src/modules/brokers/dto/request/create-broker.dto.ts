@@ -1,5 +1,7 @@
 import { BrokerDocumentType } from '@/shared/enums/broker-document-type';
+import { BrokerStatus } from '@/shared/enums/broker-status.enum';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
+import { Status } from '@/shared/enums/status.enum';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEnum, IsNotEmpty, IsOptional, ValidateIf } from 'class-validator';
@@ -72,6 +74,10 @@ export class CreateBrokerDto {
   )
   @IsOptional()
   banner?: any;
+
+  @IsOptional()
+  @IsEnum(Status)
+  ekybStatus: Status;
 }
 
 export class CreateBrokerWithFilesDto extends CreateBrokerDto {
