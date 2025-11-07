@@ -278,10 +278,6 @@ export class BrokersService extends BaseService<BrokerEntity> {
     });
     if (!broker) throw new NotFoundException();
 
-    if (broker.brokerType === BrokerType.ENTERPRISE) {
-      broker.ekybStatus = Status.VERIFIED;
-    }
-
     const { user } = broker;
     user.brokerStatus = BrokerStatus.APPROVED;
 
