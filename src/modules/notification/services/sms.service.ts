@@ -34,7 +34,7 @@ export class SmsService implements INotificationService {
         ),
       );
 
-      console.log('SMS Response:', response.data);
+      // console.log('SMS Response:', response.data);
       if (response.data.error == 1) {
         throw new Error(response.data.error_text);
       }

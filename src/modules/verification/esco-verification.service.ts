@@ -141,8 +141,6 @@ export class EscoVerificationService {
       ),
     );
 
-    console.log('response', response);
-
     const responseData = response.data;
     const ocrData = responseData.data.data;
 

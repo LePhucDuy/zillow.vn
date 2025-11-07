@@ -36,7 +36,7 @@ export class BrokerProfilesService extends BaseService<BrokerProfileEntity> {
   }
 
   async createMany(dtos: CreateBrokerProfileDto[]) {
-    console.log('dtos', dtos);
+    // console.log('dtos', dtos);
     const entities = dtos.map((dto) =>
       this.brokerProfileRepository.create({
         brokerId: dto.brokerId,
