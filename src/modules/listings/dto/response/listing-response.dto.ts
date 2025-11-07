@@ -22,6 +22,7 @@ import {
   PropertyBasicDetailResponseDto,
   PropertyDetailResponseDto,
   PropertyResponseDto,
+  PublicPropertyDetailResponseDto,
 } from '@/modules/properties/dto/response/properties-response.dto';
 import { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
 import type { IUserResponseDto } from '@/modules/users/dto/response/user-response.dto';
@@ -159,53 +160,38 @@ export class ListingDetailResponseDto
 {
   @Expose()
   id?: number;
-
   @Expose()
   price?: number;
-
   @Expose()
   priceUnit?: string;
-
   @Expose()
   listingType?: ListingType;
-
   @Expose()
   listerType?: ListerType | undefined;
-
   @Expose()
   @Type(() => ListingCategoryResponseDto)
   listingCategory?: IListingCategoryResponseDto;
-
   @Expose()
   isFeatured?: boolean;
-
   @Expose()
   expireAt?: Date;
-
   @Expose()
   createdAt?: Date;
-
   @Expose()
   description?: string;
-
   @Expose()
   videoLinks?: string[];
-
   @Expose()
   status?: ListingStatus;
-
   @Expose()
   @Type(() => UserBasicDetailResponseDto)
   user?: IUserResponseDto;
-
   @Expose()
   @Type(() => PropertyDetailResponseDto)
   property?: IPropertyResponseDto;
-
   @Expose()
   @Type(() => ListingMediaListResponseDto)
   medias?: IListingMediaResponseDto[];
-
   @Expose()
   @Type(() => ListingDocumentResponseDto)
   documents?: IListingDocumentResponseDto[];
@@ -218,17 +204,13 @@ export class ListingHistoryResponseDto
 {
   @Expose()
   id?: number;
-
   @Expose()
   price?: number;
-
   @Expose()
   priceUnit?: string;
-
   @Expose()
   @Type(() => UserBrokerResponseDto)
   user?: IUserResponseDto;
-
   @Expose()
   @Type(() => PropertyDetailResponseDto)
   property?: IPropertyResponseDto;
@@ -241,16 +223,57 @@ export class ListingBrokerResponseDto
 {
   @Expose()
   id?: number;
-
   @Expose()
   price?: number;
-
   @Expose()
   priceUnit?: string;
-
   @Expose()
   @Type(() => PropertyDetailResponseDto)
   property?: IPropertyResponseDto;
+}
+
+@Exclude()
+export class PublicListingDetailResponseDto
+  extends BaseResponseDto
+  implements IListingResponseDto
+{
+  @Expose()
+  id?: number;
+  @Expose()
+  price?: number;
+  @Expose()
+  priceUnit?: string;
+  @Expose()
+  listingType?: ListingType;
+  @Expose()
+  listerType?: ListerType | undefined;
+  @Expose()
+  @Type(() => ListingCategoryResponseDto)
+  listingCategory?: IListingCategoryResponseDto;
+  @Expose()
+  isFeatured?: boolean;
+  @Expose()
+  expireAt?: Date;
+  @Expose()
+  createdAt?: Date;
+  @Expose()
+  description?: string;
+  @Expose()
+  videoLinks?: string[];
+  @Expose()
+  status?: ListingStatus;
+  @Expose()
+  @Type(() => UserBasicDetailResponseDto)
+  user?: IUserResponseDto;
+  @Expose()
+  @Type(() => PublicPropertyDetailResponseDto)
+  property?: IPropertyResponseDto;
+  @Expose()
+  @Type(() => ListingMediaListResponseDto)
+  medias?: IListingMediaResponseDto[];
+  @Expose()
+  @Type(() => ListingDocumentResponseDto)
+  documents?: IListingDocumentResponseDto[];
 }
 
 export class ListingPaginationResponseDto
