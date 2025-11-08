@@ -9,6 +9,7 @@ import { WardResponseDto } from '@/modules/geography/dto/ward-response.dto';
 import {
   PropertyOwnerResponseDto,
   IPropertyOwnerResponseDto,
+  PropertyOwnerListResponseDto,
 } from '@/modules/property-owners/dto/response/property-owner-response.dto';
 import { LocationResponseDto } from './location-response.dto';
 import type { PaginationResult } from '@/modules/shared/interface/pagination-result.interface';
@@ -129,6 +130,52 @@ export class PropertyBasicDetailResponseDto
  */
 @Exclude()
 export class PropertyDetailResponseDto
+  extends BaseResponseDto
+  implements IPropertyResponseDto
+{
+  @Expose() id?: number;
+  @Expose()
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return value;
+    return value.split('_')[1] ?? value;
+  })
+  uniqueIdentifier?: string;
+  @Expose() title?: string;
+  @Expose() slug?: string;
+  @Expose() description?: string;
+  @Expose() area?: number;
+  @Expose() address?: string;
+
+  @Expose()
+  @Transform(
+    ({ value }) =>
+      value?.coordinates
+        ? { lat: value.coordinates[1], lng: value.coordinates[0] }
+        : null,
+    { toClassOnly: true },
+  )
+  location?: LocationResponseDto;
+
+  @Expose() multiPolygon?: any;
+  @Expose() direction?: PropertyDirection;
+  @Expose() numberOfFloors?: number;
+  @Expose() numberOfBedrooms?: number;
+  @Expose() numberOfBathrooms?: number;
+  @Expose() legalStatus?: LegalDocumentStatus;
+  @Expose() status?: PropertyStatus;
+  @Expose() provinceCode?: string;
+  @Expose() wardCode?: string;
+  @Expose() createdAt?: Date;
+  @Expose() updatedAt?: Date;
+
+  @Expose()
+  @Type(() => PropertyOwnerListResponseDto)
+  owners?: PropertyOwnerResponseDto[];
+}
+
+@Exclude()
+export class PublicPropertyDetailResponseDto
   extends BaseResponseDto
   implements IPropertyResponseDto
 {

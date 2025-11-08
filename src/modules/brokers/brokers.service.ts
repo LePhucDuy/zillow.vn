@@ -122,7 +122,7 @@ export class BrokersService extends BaseService<BrokerEntity> {
         // TODO: for notification system in future
         this.eventEmitter.emit(
           BrokerRegisteredEvent.name,
-          new BrokerRegisteredEvent(broker.id),
+          new BrokerRegisteredEvent(broker.id, user.id, user.fullName),
         );
         return broker;
       });
@@ -148,14 +148,17 @@ export class BrokersService extends BaseService<BrokerEntity> {
       return updatedBroker;
     });
   }
-  async updateEnterpriseBroker(userId: number, dto: UpdateBrokerDto) {
+  async updateEnterpriseBroker(brokerId: number, dto: UpdateBrokerDto) {
     return this.dataSource.transaction(async (manager) => {
-      const broker = await manager.findOne(BrokerEntity, { where: { userId } });
+      const broker = await manager.findOne(BrokerEntity, {
+        where: { id: brokerId },
+      });
       if (!broker) {
         throw new NotFoundException(
-          `Mô giới với user id ${userId} không tồn tại`,
+          `Mô giới với user id ${brokerId} không tồn tại`,
         );
       }
+      // broker.user.brokerStatus === BrokerStatus.APPROVED;
       manager.merge(BrokerEntity, broker, dto);
       const updatedBroker = await manager.save(broker);
       if (dto.brokerProfile) {
@@ -228,6 +231,36 @@ export class BrokersService extends BaseService<BrokerEntity> {
     });
   }
 
+  async uploadCertificates(
+    userId: number,
+    dto: UpdateBrokerDto,
+    files: Array<Express.Multer.File>,
+  ): Promise<BrokerEntity> {
+    return this.dataSource.transaction(async (entityManager) => {
+      const brokerRepo = entityManager.getRepository(BrokerEntity);
+      const { certificatesMetadata } = dto;
+
+      const broker = await brokerRepo.findOneBy({ userId });
+      if (!broker) {
+        throw new NotFoundException(`Không tìm thấy mô giới`);
+      }
+
+      const uploadedFiles = await this.brokerCertificateFilesService.uploadFile(
+        files,
+        broker,
+      );
+
+      await this.brokerCertificatesService.createAfterUploadedFiles(
+        broker,
+        uploadedFiles,
+        certificatesMetadata!,
+        entityManager,
+      );
+
+      return broker;
+    });
+  }
+
   async ensureNotRegisterBroker(id: number): Promise<boolean> {
     const user = await this.userService.findOne({ where: { id } });
 
@@ -244,10 +277,6 @@ export class BrokersService extends BaseService<BrokerEntity> {
       relations: ['user', 'brokerProfile'],
     });
     if (!broker) throw new NotFoundException();
-
-    if (broker.brokerType === BrokerType.ENTERPRISE) {
-      broker.ekybStatus = Status.VERIFIED;
-    }
 
     const { user } = broker;
     user.brokerStatus = BrokerStatus.APPROVED;

@@ -18,6 +18,7 @@ import { CurrentUser } from '@/core/decorator/user.decorator';
 import { BrokersService } from '../brokers/brokers.service';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 import { Status } from '@/shared/enums/status.enum';
+import { ZillowVerificationService } from './zillow-verification.service';
 
 @Controller({
   path: 'verification',
@@ -28,7 +29,7 @@ import { Status } from '@/shared/enums/status.enum';
 @UseGuards(JwtAuthGuard)
 export class VerificationController {
   constructor(
-    private readonly escoVerificationService: EscoVerificationService,
+    private readonly zillowVerificationService: ZillowVerificationService,
     private readonly brokersService: BrokersService,
   ) {}
 
@@ -55,7 +56,7 @@ export class VerificationController {
       throw new BadRequestException('Thiếu các file cần thiết');
     }
 
-    return this.escoVerificationService.ekycVerify(
+    return this.zillowVerificationService.ekycVerify(
       user,
       files.citizenIdFront[0],
       files.citizenIdBack[0],
@@ -76,31 +77,32 @@ export class VerificationController {
   async eKybVerify(
     @UploadedFiles()
     files: EkybFilesRequestDto,
-    @Body() body: { brokerId?: number },
+    @Body() body: { brokerId: number },
+    @CurrentUser() user: UserEntity,
   ) {
     const broker = await this.brokersService.findOne({
       where: { id: body.brokerId },
     });
 
-    if (!broker?.brokerType || broker.brokerType !== BrokerType.ENTERPRISE) {
-      throw new BadRequestException(
-        'Chỉ nhà môi giới doanh nghiệp mới xác thực EKYB',
-      );
-    }
+    // if (!broker?.brokerType || broker.brokerType !== BrokerType.ENTERPRISE) {
+    //   throw new BadRequestException(
+    //     'Chỉ nhà môi giới doanh nghiệp mới xác thực EKYB',
+    //   );
+    // }
 
-    if (broker.ekybStatus === Status.VERIFIED) {
-      throw new BadRequestException('Nhà môi giới đã được xác thực EKYB');
-    }
+    // if (broker.ekybStatus === Status.VERIFIED) {
+    //   throw new BadRequestException('Nhà môi giới đã được xác thực EKYB');
+    // }
 
     if (!files.citizenIdFront || !files.citizenIdBack || !files.license) {
       throw new BadRequestException('Thiếu các file cần thiết');
     }
 
-    const ekybResult = await this.escoVerificationService.ekybVerify(
+    const ekybResult = await this.zillowVerificationService.ekybVerify(
       files.license[0],
       files.citizenIdFront[0],
       files.citizenIdBack[0],
-      body.brokerId,
+      user,
     );
 
     return ekybResult;

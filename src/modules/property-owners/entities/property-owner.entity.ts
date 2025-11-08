@@ -18,6 +18,9 @@ export class PropertyOwnerEntity {
   @Column({ name: 'full_name', nullable: true })
   fullName?: string;
 
+  @Column({ nullable: true })
+  phone?: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
