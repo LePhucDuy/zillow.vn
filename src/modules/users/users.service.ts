@@ -5,6 +5,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
@@ -133,29 +134,40 @@ export class UsersService extends BaseService<UserEntity> {
       throw new NotFoundException(`Người dùng với id ${id} không tồn tại`);
     }
 
-    return this.dataSource.manager.transaction(async (entityManager) => {
-      const { avatar, ...rest } = input;
+    return this.dataSource.transaction(async (entityManager) => {
       const repo = entityManager.getRepository(UserEntity);
-      const updatedUser = repo.merge(user, rest);
+      const { avatar, ...rest } = input;
 
-      updatedUser.address = input.address || null;
-      updatedUser.gender = input.gender || null;
-      updatedUser.email = input.email || null;
+      let avatarPath = user.avatar;
 
       if (avatar) {
-        await this.minioClientService.deleteFile(user.avatar);
+        if (user.avatar) {
+          await this.minioClientService.deleteFile(user.avatar);
+        }
+
         const uploadedFile = await this.minioClientService.upload(
           avatar,
           avatar.originalname,
           `avatars/${id}`,
         );
-        updatedUser.avatar = uploadedFile.fileName;
+
+        avatarPath = uploadedFile.fileName;
       }
 
-      await repo.save(user);
-      return user;
+      await repo.update(id, {
+        ...rest,
+        avatar: avatarPath,
+      });
+
+      const updatedUser = await repo.findOne({ where: { id } });
+      if (!updatedUser) {
+        throw new InternalServerErrorException('Cập nhật người dùng thất bại');
+      }
+
+      return updatedUser;
     });
   }
+
   async updateAvatar(
     id: number,
     input: Express.Multer.File,
