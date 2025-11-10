@@ -261,11 +261,20 @@ export class ListingsService extends BaseService<ListingEntity> {
     filters: ListingPaginateWithUserId,
   ): Promise<PaginationResult<ListingEntity>> {
     const findOpts = this.buildPaginationOptions(filters);
-    findOpts.where = {
-      ...findOpts.where,
-      status: ListingStatus.APPROVED,
-      isFeatured: true,
-    };
+    if (Array.isArray(findOpts.where)) {
+      findOpts.where = findOpts.where.map((cond) => ({
+        ...cond,
+        status: ListingStatus.APPROVED,
+        isFeatured: true,
+      }));
+    } else {
+      findOpts.where = {
+        ...findOpts.where,
+        status: ListingStatus.APPROVED,
+        isFeatured: true,
+      };
+    }
+
     const result = await this.paginateService.paginate(
       this.listingRepository,
       filters,
