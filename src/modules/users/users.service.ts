@@ -15,6 +15,7 @@ import {
   Between,
   DataSource,
   FindOptionsWhere,
+  ILike,
   In,
   Not,
   Repository,
@@ -32,6 +33,7 @@ import { UserEntity } from './entities/user.entity';
 import { UserEkycVerifiedEvent } from './events/user-ekyc-verified.event';
 import { UserRegisteredEvent } from './events/user-registered.event';
 import { PropertyOwnersService } from '../property-owners/property-owners.service';
+import { UserFilterDto } from './dto/request/user-filter.dto';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
@@ -91,15 +93,22 @@ export class UsersService extends BaseService<UserEntity> {
     });
   }
 
-  async findAll(paginationQuery: PaginationQueryDto) {
-    return this.paginationService.paginate(
-      this.userRepository,
-      paginationQuery,
-      {
-        relations: ['broker'],
-        order: { createdAt: 'DESC' },
-      },
-    );
+  async findAll(userFilterDto: UserFilterDto) {
+    let where: any = undefined;
+
+    if (userFilterDto.search) {
+      where = [
+        { fullName: ILike(`%${userFilterDto.search}%`) },
+        { email: ILike(`%${userFilterDto.search}%`) },
+        { phone: ILike(`%${userFilterDto.search}%`) },
+      ];
+    }
+
+    return this.paginationService.paginate(this.userRepository, userFilterDto, {
+      where,
+      relations: ['broker'],
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async findOneById(
