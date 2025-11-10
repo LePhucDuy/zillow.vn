@@ -49,6 +49,8 @@ import { ListingStatusEvent } from './events/listings-status.event';
 import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
 import { UsersService } from '../users/users.service';
+import { ListingSortBy } from '@/shared/enums/sort.enum';
+import { PriceUnit } from '@/shared/enums/price-unit.enun';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -257,20 +259,38 @@ export class ListingsService extends BaseService<ListingEntity> {
 
   async paginatePublicListing(
     filters: ListingPaginateWithUserId,
-    type?: 'all',
   ): Promise<PaginationResult<ListingEntity>> {
     const findOpts = this.buildPaginationOptions(filters);
-    if (type !== 'all') {
+    if (Array.isArray(findOpts.where)) {
+      findOpts.where = findOpts.where.map((cond) => ({
+        ...cond,
+        status: ListingStatus.APPROVED,
+        isFeatured: true,
+      }));
+    } else {
       findOpts.where = {
         ...findOpts.where,
         status: ListingStatus.APPROVED,
+        isFeatured: true,
       };
     }
-    return this.paginateService.paginate(
+
+    const result = await this.paginateService.paginate(
       this.listingRepository,
       filters,
       findOpts,
     );
+
+    if (filters.sortBy === ListingSortBy.PRICE) {
+      result.result.sort((a, b) => {
+        const toMillion = (l: ListingEntity) =>
+          l.priceUnit === PriceUnit.BILLION ? l.price * 1000 : l.price;
+        const diff = toMillion(b) - toMillion(a);
+        return filters.sortOrder === 'ASC' ? -diff : diff;
+      });
+    }
+
+    return result;
   }
 
   async paginate(

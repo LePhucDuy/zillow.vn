@@ -3,6 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { BrokerProfilesService } from '../../broker-profiles/broker-profiles.service';
 import { BrokersService } from '@/modules/brokers/brokers.service';
 import { BrokerRegisteredEvent } from '@/modules/brokers/events/broker-registered.event';
+import { generateBrokerSlug } from '@/core/utils/string.util';
 
 @Injectable()
 export class BrokerRegisteredListener {
@@ -15,11 +16,15 @@ export class BrokerRegisteredListener {
 
   @OnEvent(BrokerRegisteredEvent.name)
   async handleBrokerRegisteredEvent(event: BrokerRegisteredEvent) {
-    const { brokerId } = event;
+    const { brokerId, userId, fullName } = event;
     this.logger.log(`Received BrokerRegisteredEvent for brokerId: ${brokerId}`);
 
     const newProfile = await this.brokerProfilesService.create({
       brokerId,
+    });
+
+    await this.brokersService.updateBroker(userId, {
+      slug: generateBrokerSlug(fullName, brokerId, newProfile.id),
     });
 
     this.logger.log(

@@ -51,6 +51,7 @@ import {
   ListingDetailResponseDto,
   ListingHistoryResponseDto,
   ListingListResponseDto,
+  PublicListingDetailResponseDto,
 } from './dto/response/listing-response.dto';
 import { ListingsAnalyticsService } from './listings-analytics.service';
 import { ListingsService } from './listings.service';
@@ -185,12 +186,12 @@ export class ListingsController {
   async findOne(
     @Param('id', ParseIntPipe) id: number,
     @Query('relations') relations?: string[],
-  ): Promise<ListingDetailResponseDto> {
+  ): Promise<PublicListingDetailResponseDto> {
     const entity = await this.listingsService.findListingById(
       id,
       relations ?? [],
     );
-    return ListingDetailResponseDto.fromEntity(entity);
+    return PublicListingDetailResponseDto.fromEntity(entity);
   }
 
   @Get('by-property/:slug')

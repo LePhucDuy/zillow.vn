@@ -74,6 +74,8 @@ export class BrokerDetailResponseDto
   @Expose() rating?: number;
   @Expose() slug?: string;
   @Expose() taxCode?: string;
+  @Expose() ekybStatus?: Status;
+  @Expose() rejectedReason: string;
   @Expose()
   @Type(() => UserBrokerDetailResponseDto)
   user?: IUserResponseDto;

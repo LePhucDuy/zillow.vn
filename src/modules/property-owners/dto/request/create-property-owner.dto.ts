@@ -37,4 +37,9 @@ export class CreatePropertyOwnerDto {
   @Length(1, 128)
   @ApiProperty()
   fullName?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty()
+  phone?: string;
 }

@@ -39,7 +39,7 @@ export const generateBrokerSlug = (
   brokerId: number,
   brokerProfileId: number,
 ): string => {
-  console.log('Generating slug for:', { fullName, brokerId, brokerProfileId });
+  // console.log('Generating slug for:', { fullName, brokerId, brokerProfileId });
 
   let slug = removeVietnameseTones(fullName)
     .toLowerCase()

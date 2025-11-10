@@ -44,7 +44,14 @@ export class MinioClientService {
       'Content-Type': file.mimetype,
     };
 
-    const fullPath = `${path}/${fileName}`;
+    const sanitizedFileName = fileName
+      .normalize('NFD') // loại bỏ dấu tiếng Việt
+      .replace(/[\u0300-\u036f]/g, '') // xoá ký tự tổ hợp dấu
+      .replace(/[^a-zA-Z0-9._-]/g, '_') // thay mọi ký tự đặc biệt bằng "_"
+      .replace(/_+/g, '_') // gộp nhiều "_" liên tiếp thành 1
+      .replace(/^_+|_+$/g, ''); // xoá "_" ở đầu/cuối
+
+    const fullPath = path ? `${path}/${sanitizedFileName}` : sanitizedFileName;
     const fileBuffer = file.buffer;
 
     await this.minioClient.putObject(
