@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { SmsService } from './services/sms.service';
+import { SmsOtpService } from './services/sms-otp.service';
 
 @Injectable()
 export class NotificationService {
-  constructor(private readonly smsService: SmsService) {}
+  constructor(private readonly smsOtpservice: SmsOtpService) {}
 
-  getSmsService() {
-    return this.smsService;
+  getSmsOtpService() {
+    return this.smsOtpservice;
   }
 }

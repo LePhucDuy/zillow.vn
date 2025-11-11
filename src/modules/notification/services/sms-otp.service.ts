@@ -4,8 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import { INotificationService } from '../interfaces/notification-service.interface';
 
 @Injectable()
-export class SmsService implements INotificationService {
-  private readonly logger = new Logger(SmsService.name);
+export class SmsOtpService implements INotificationService {
+  private readonly logger = new Logger(SmsOtpService.name);
 
   constructor(private readonly httpService: HttpService) {}
 
@@ -24,7 +24,7 @@ export class SmsService implements INotificationService {
 
       const response = await firstValueFrom(
         this.httpService.post(
-          'https://escovietnam.vn/Esco-Api/sms-send-pass.htm',
+          'https://escovietnam.vn/Esco-Api/sms-send-otp.htm',
           formData,
           {
             headers: {
@@ -34,13 +34,13 @@ export class SmsService implements INotificationService {
         ),
       );
 
-      // console.log('SMS Response:', response.data);
+      console.log('OTP SMS Response:', response.data);
       if (response.data.error == 1) {
         throw new Error(response.data.error_text);
       }
     } catch (error) {
-      this.logger.error(`Failed to send SMS to ${to}:`, error.message);
-      throw new Error(error.message || 'Failed to send SMS');
+      this.logger.error(`Failed to send OTP SMS to ${to}:`, error.message);
+      throw new Error(error.message || 'Failed to send OTP SMS');
     }
   }
 }
