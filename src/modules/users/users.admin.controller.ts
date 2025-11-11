@@ -22,6 +22,7 @@ import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { UsersService } from './users.service';
+import { UserFilterDto } from './dto/request/user-filter.dto';
 
 @Controller({
   path: 'admin/users',
@@ -67,8 +68,8 @@ export class UsersAdminController {
 
   @Get()
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.MODERATOR)
-  findAll(@Query() paginationQuery: PaginationQueryDto) {
-    return this.usersService.findAll(paginationQuery);
+  findAll(@Query() userFilterDto: UserFilterDto) {
+    return this.usersService.findAll(userFilterDto);
   }
 
   @Get(':id')

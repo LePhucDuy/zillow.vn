@@ -97,4 +97,10 @@ export class BrokerCertificatesService {
       where: { broker: { id: brokerId } },
     });
   }
+
+  async findByUserId(userId: number) {
+    return this.brokerCertificateRepository.find({
+      where: { broker: { user: { id: userId } } },
+    });
+  }
 }

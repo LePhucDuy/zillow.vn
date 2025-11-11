@@ -41,6 +41,7 @@ import { PointWalletsModule } from './modules/point-wallets/point-wallets.module
 import { ServiceFeesModule } from './modules/service-fees/service-fees.module';
 import { BrokerProfilesModule } from './modules/broker-profiles/broker-profiles.module';
 import { BrokerFavoritesModule } from './modules/broker-favorites/broker-favorites.module';
+import { ForgotPasswordModule } from './modules/forgot-password/forgot-password.module';
 
 @Module({
   imports: [
@@ -88,6 +89,7 @@ import { BrokerFavoritesModule } from './modules/broker-favorites/broker-favorit
     ServiceFeesModule,
     BrokerProfilesModule,
     BrokerFavoritesModule,
+    ForgotPasswordModule,
   ],
   controllers: [AppController],
   providers: [

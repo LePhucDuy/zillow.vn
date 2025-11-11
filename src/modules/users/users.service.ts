@@ -15,23 +15,24 @@ import {
   Between,
   DataSource,
   FindOptionsWhere,
+  ILike,
   In,
   Not,
   Repository,
 } from 'typeorm';
 import { MinioClientService } from '../minio-client/minio-client.service';
+import { PropertyOwnersService } from '../property-owners/property-owners.service';
 import { ReferralService } from '../referral/referral.service';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
 import { CountUserDto } from './dto/request/count-user.dto';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
+import { UserFilterDto } from './dto/request/user-filter.dto';
 import { CountUserResponseDto } from './dto/response/count-users.response.dto';
 import { UserEntity } from './entities/user.entity';
 import { UserEkycVerifiedEvent } from './events/user-ekyc-verified.event';
 import { UserRegisteredEvent } from './events/user-registered.event';
-import { PropertyOwnersService } from '../property-owners/property-owners.service';
 
 @Injectable()
 export class UsersService extends BaseService<UserEntity> {
@@ -91,15 +92,22 @@ export class UsersService extends BaseService<UserEntity> {
     });
   }
 
-  async findAll(paginationQuery: PaginationQueryDto) {
-    return this.paginationService.paginate(
-      this.userRepository,
-      paginationQuery,
-      {
-        relations: ['broker'],
-        order: { createdAt: 'DESC' },
-      },
-    );
+  async findAll(userFilterDto: UserFilterDto) {
+    let where: any = undefined;
+
+    if (userFilterDto.search) {
+      where = [
+        { fullName: ILike(`%${userFilterDto.search}%`) },
+        { email: ILike(`%${userFilterDto.search}%`) },
+        { phone: ILike(`%${userFilterDto.search}%`) },
+      ];
+    }
+
+    return this.paginationService.paginate(this.userRepository, userFilterDto, {
+      where,
+      relations: ['broker'],
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async findOneById(

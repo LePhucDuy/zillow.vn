@@ -1,12 +1,12 @@
 import { HttpModule } from '@nestjs/axios';
 import { Global, Module } from '@nestjs/common';
 import { NotificationService } from './notification.service';
-import { SmsService } from './services/sms.service';
+import { SmsOtpService } from './services/sms-otp.service';
 
 @Global()
 @Module({
   imports: [HttpModule],
-  providers: [NotificationService, SmsService],
+  providers: [NotificationService, SmsOtpService],
   exports: [NotificationService],
 })
 export class NotificationModule {}

@@ -184,7 +184,7 @@ export class AuthService {
         this.logger.log(
           `Sending new password to phone ${user.phone}: ${messageToSend}`,
         );
-        const smsService = this.notificationService.getSmsService();
+        const smsService = this.notificationService.getSmsOtpService();
         await smsService.send(user.phone, messageToSend!);
 
         return true;
