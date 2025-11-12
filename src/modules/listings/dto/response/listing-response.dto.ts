@@ -116,6 +116,9 @@ export class ListingListResponseDto
   priceUnit?: string;
 
   @Expose()
+  description?: string;
+
+  @Expose()
   listingType?: ListingType;
 
   @Expose()
