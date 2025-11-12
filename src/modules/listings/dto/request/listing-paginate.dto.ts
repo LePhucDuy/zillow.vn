@@ -1,6 +1,7 @@
 import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
 import { AreaRange } from '@/shared/enums/area-range.enum';
 import { ListingCategoryType } from '@/shared/enums/listing-category-type';
+import { ListingStatus } from '@/shared/enums/listing-status.enum';
 import { ListingType } from '@/shared/enums/listing-type.enum';
 import { PriceRange } from '@/shared/enums/price-range.enum';
 import { PriceUnit } from '@/shared/enums/price-unit.enun';
@@ -75,6 +76,16 @@ export class ListingPaginateUserDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   isFeature?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  updatedAt?: string;
+
+  @ApiPropertyOptional({ enum: ListingStatus })
+  @IsOptional()
+  @IsEnum(ListingStatus)
+  status?: ListingStatus;
 }
 
 export class ListingPaginateWithUserId extends ListingPaginateUserDto {
