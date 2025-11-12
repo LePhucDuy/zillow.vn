@@ -1,6 +1,8 @@
 import { PropertyUtil } from '@/core/utils/property.util';
 import { ListingDocumentType } from '@/shared/enums/listing-document-type';
 import { ListingStatus } from '@/shared/enums/listing-status.enum';
+import { PriceUnit } from '@/shared/enums/price-unit.enun';
+import { ListingSortBy } from '@/shared/enums/sort.enum';
 import {
   forwardRef,
   Inject,
@@ -14,6 +16,7 @@ import {
   DataSource,
   EntityManager,
   FindManyOptions,
+  MoreThanOrEqual,
   Raw,
   Repository,
 } from 'typeorm';
@@ -36,6 +39,7 @@ import { PaginationResult } from '../shared/interface/pagination-result.interfac
 import { BaseService } from '../shared/service/base.service';
 import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
+import { UsersService } from '../users/users.service';
 import { CreateListingDto } from './dto/request/create-listing.dto';
 import {
   ListingPaginateUserDto,
@@ -48,9 +52,6 @@ import { ListingsRemovedEvent } from './events/listings-removed.event';
 import { ListingStatusEvent } from './events/listings-status.event';
 import { ListingsUpdatedEvent } from './events/listings-updated.event';
 import { buildRangeCondition } from './helpers/split-string.helper';
-import { UsersService } from '../users/users.service';
-import { ListingSortBy } from '@/shared/enums/sort.enum';
-import { PriceUnit } from '@/shared/enums/price-unit.enun';
 
 @Injectable()
 export class ListingsService extends BaseService<ListingEntity> {
@@ -228,6 +229,10 @@ export class ListingsService extends BaseService<ListingEntity> {
       }),
       ...(filters.userId && { user: { id: filters.userId } }),
       ...(filters.isFeature && { isFeatured: filters.isFeature }),
+      ...(filters.status && { status: filters.status }),
+      ...(filters.updatedAt && {
+        updatedAt: MoreThanOrEqual(new Date(filters.updatedAt)),
+      }),
     };
   }
 
