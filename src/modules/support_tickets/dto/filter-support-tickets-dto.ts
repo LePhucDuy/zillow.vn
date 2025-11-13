@@ -1,7 +1,7 @@
 import { PaginationQueryDto } from '@/modules/shared/dto/pagination-query.dto';
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsEnum, IsString } from 'class-validator';
 import { SupportTicketStatus } from '@/shared/enums/support-ticket.enum';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
 
 export class FilterSupportTicketsDto extends PaginationQueryDto {
   @ApiPropertyOptional()
@@ -13,4 +13,9 @@ export class FilterSupportTicketsDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(SupportTicketStatus)
   status?: SupportTicketStatus;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  phone?: string;
 }

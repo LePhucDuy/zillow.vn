@@ -2,7 +2,7 @@ import { SupportTicketEntity } from '@/modules/support_tickets/entities/support-
 import { SupportTicketStatus } from '@/shared/enums/support-ticket.enum';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindManyOptions, Raw, Repository } from 'typeorm';
+import { Raw, Repository } from 'typeorm';
 import { PaginationService } from '../shared/service/pagination.service';
 import { UserEntity } from '../users/entities/user.entity';
 import { CreateSupportTicketDto } from './dto/create-support-tickets.dto';
@@ -48,48 +48,52 @@ export class SupportTicketsService {
   }
 
   async findAll(filter: FilterSupportTicketsDto) {
-    const { searchKey, status } = filter;
+    const { searchKey, status, phone } = filter;
 
-    const where: FindManyOptions<SupportTicketEntity>['where'] = [];
+    const baseWhere: any = {};
+
+    if (status) {
+      baseWhere.status = status;
+    }
+
+    if (phone) {
+      baseWhere.phone = phone;
+    }
+
+    let where: any = baseWhere;
 
     if (searchKey) {
-      const cleanSearch = searchKey.trim();
-
-      where.push(
+      const cleanSearch = searchKey.trim().toLowerCase();
+      where = [
         {
+          ...baseWhere,
           phone: Raw(
             (alias) =>
               `unaccent(lower(${alias})) ILIKE unaccent(lower('%${cleanSearch}%'))`,
           ),
         },
         {
+          ...baseWhere,
           name: Raw(
             (alias) =>
               `unaccent(lower(${alias})) ILIKE unaccent(lower('%${cleanSearch}%'))`,
           ),
         },
         {
+          ...baseWhere,
           email: Raw(
             (alias) =>
               `unaccent(lower(${alias})) ILIKE unaccent(lower('%${cleanSearch}%'))`,
           ),
         },
-      );
-    }
-
-    if (status) {
-      if (where.length > 0) {
-        where.forEach((cond) => Object.assign(cond, { status }));
-      } else {
-        where.push({ status });
-      }
+      ];
     }
 
     return this.paginationService.paginate(
       this.supportTicketRepository,
       filter,
       {
-        where: where.length > 0 ? where : undefined,
+        where: where,
         relations: ['responsedBy'],
         order: { createdAt: 'DESC' },
       },
