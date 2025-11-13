@@ -10,6 +10,7 @@ import { DeepPartial, MoreThan, Not, Repository } from 'typeorm';
 import { UsersService } from '../users/users.service';
 import { ChatRoomResponseDto } from './dto/response/chat-room-response.dto';
 import { generatePublicImageUrl } from '@/core/utils/image.util';
+import { BrokerType } from '@/shared/enums/broker-type.enum';
 
 @Injectable()
 export class ChatService {
@@ -71,7 +72,10 @@ export class ChatService {
         },
         {
           userId: user2.id,
-          fullName: user2.fullName,
+          fullName:
+            user2.broker?.brokerType === BrokerType.ENTERPRISE
+              ? user2.broker.companyName
+              : user2.fullName,
           avatar: generatePublicImageUrl(user2.avatarUrl || ''),
           joinedAt: now,
           lastMessage: null,
@@ -150,7 +154,10 @@ export class ChatService {
             const user = await this.userService.findOneById(m.userId);
             return {
               userId: m.userId,
-              fullName: user?.fullName ?? '',
+              fullName:
+                user?.broker?.brokerType === BrokerType.ENTERPRISE
+                  ? (user?.broker?.companyName ?? 'Công ty không xác định')
+                  : (user?.fullName ?? 'Người dùng không xác định'),
               avatar: generatePublicImageUrl(user?.avatar) ?? null,
               lastMessage: m.lastMessage ?? null,
               lastMessageAt: m.lastMessageAt ?? null,
