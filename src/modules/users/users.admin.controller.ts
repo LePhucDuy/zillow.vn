@@ -16,13 +16,12 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { BrokersService } from '../brokers/brokers.service';
 import { Public, Roles } from '../shared/constant/meta-data';
-import { PaginationQueryDto } from '../shared/dto/pagination-query.dto';
 import { BrokerRejectedDto } from './dto/request/broker-rejected.dto';
 import { CreateUserDto } from './dto/request/create-user.dto';
 import { UpdateUserDto } from './dto/request/update-user.dto';
+import { UserFilterDto } from './dto/request/user-filter.dto';
 import { UserResponseDto } from './dto/response/user-response.dto';
 import { UsersService } from './users.service';
-import { UserFilterDto } from './dto/request/user-filter.dto';
 
 @Controller({
   path: 'admin/users',
