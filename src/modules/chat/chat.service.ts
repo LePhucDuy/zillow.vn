@@ -6,10 +6,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { ChatRoomEntity } from './entities/chat-room.entity';
 import { MessageEntity } from './entities/message.entity';
-import { DeepPartial, MoreThan, Not, Repository } from 'typeorm';
+import { DeepPartial, Repository } from 'typeorm';
 import { UsersService } from '../users/users.service';
 import { ChatRoomResponseDto } from './dto/response/chat-room-response.dto';
-import { generatePublicImageUrl } from '@/core/utils/image.util';
 import { BrokerType } from '@/shared/enums/broker-type.enum';
 
 @Injectable()
@@ -66,7 +65,7 @@ export class ChatService {
         {
           userId: user1.id,
           fullName: user1.fullName,
-          avatar: generatePublicImageUrl(user1.avatarUrl || ''),
+          avatar: user1.avatarUrl || '',
           joinedAt: now,
           lastMessage: null,
         },
@@ -76,7 +75,7 @@ export class ChatService {
             user2.broker?.brokerType === BrokerType.ENTERPRISE
               ? user2.broker.companyName
               : user2.fullName,
-          avatar: generatePublicImageUrl(user2.avatarUrl || ''),
+          avatar: user2.avatarUrl || '',
           joinedAt: now,
           lastMessage: null,
         },
@@ -158,7 +157,7 @@ export class ChatService {
                 user?.broker?.brokerType === BrokerType.ENTERPRISE
                   ? (user?.broker?.companyName ?? 'Công ty không xác định')
                   : (user?.fullName ?? 'Người dùng không xác định'),
-              avatar: generatePublicImageUrl(user?.avatar) ?? null,
+              avatar: user?.avatar ?? null,
               lastMessage: m.lastMessage ?? null,
               lastMessageAt: m.lastMessageAt ?? null,
               lastReadAt: m.lastReadAt ?? null,

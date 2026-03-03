@@ -26,7 +26,7 @@ export class PostEntity {
   slug: string;
 
   @RelationId((post: PostEntity) => post.postCategory)
-  postCategoryId: number;
+  postCategoryId!: number;
 
   @ManyToOne(() => PostCategoryEntity, (category) => category.posts, {
     eager: true,

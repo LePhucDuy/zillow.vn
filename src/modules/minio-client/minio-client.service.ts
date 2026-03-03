@@ -199,4 +199,12 @@ export class MinioClientService {
       });
     });
   }
+
+  async getObject(filename: string) {
+    return this.minioClient.getObject(this.bucketName, filename);
+  }
+
+  async getStatObject(filename: string) {
+    return this.minioClient.statObject(this.bucketName, filename);
+  }
 }

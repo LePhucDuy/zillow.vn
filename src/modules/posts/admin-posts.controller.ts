@@ -53,7 +53,6 @@ export class AdminPostsController {
   @UseInterceptors(ClassSerializerInterceptor)
   @Get()
   async findAll(@Query() paginationQuery: FiltersPostPaginateDto) {
-    // paginationQuery.perPage = 1;
     const data = await this.postsService.paginate(paginationQuery);
 
     const result = plainToInstance(PostCollectionResponseDto, data.result, {

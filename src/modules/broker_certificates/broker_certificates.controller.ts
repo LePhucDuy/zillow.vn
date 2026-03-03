@@ -34,18 +34,19 @@ export class BrokerCertificatesController {
   @Get('current-user')
   async findByCurrentUser(@CurrentUser() user: UserEntity) {
     const response = await this.service.findByUserId(user.id);
-    let result: BrokerCertificate[] = [];
+    // let result: BrokerCertificate[] = [];
 
-    if (response.length) {
-      result = (await Promise.all(
-        response.map(async (item) => ({
-          ...item,
-          url: await this.minioClientService.getPresignedUrl(item.url),
-        })),
-      )) as BrokerCertificate[];
-    }
+    // if (response.length) {
+    //   result = (await Promise.all(
+    //     response.map(async (item) => ({
+    //       ...item,
+    //       url: await this.minioClientService.getPresignedUrl(item.url),
+    //     })),
+    //   )) as BrokerCertificate[];
+    // }
 
-    return result;
+    // return result;
+    return response;
   }
 
   @Post(':brokerId')

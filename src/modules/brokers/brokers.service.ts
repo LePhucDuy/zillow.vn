@@ -33,8 +33,6 @@ import { BrokerRegisteredEvent } from './events/broker-registered.event';
 import { BrokerRemovedEvent } from './events/broker-removed.event';
 import { BrokerProfilesService } from '../broker-profiles/broker-profiles.service';
 import { MinioClientService } from '../minio-client/minio-client.service';
-import { generatePublicImageUrl } from '@/core/utils/image.util';
-import { CreateBrokerProfileDto } from '../broker-profiles/dto/request/create-broker-profile.dto';
 import { BrokerProfileEntity } from '../broker-profiles/entities/broker-profile.entity';
 
 @Injectable()
@@ -434,9 +432,9 @@ export class BrokersService extends BaseService<BrokerEntity> {
       throw new NotFoundException(`Mô giới với slug ${slug} không tồn tại`);
     }
 
-    broker.brokerProfile.banner = generatePublicImageUrl(
-      broker.brokerProfile.banner || '',
-    );
+    // broker.brokerProfile.banner = generatePublicImageUrl(
+    //   broker.brokerProfile.banner || '',
+    // );
 
     return broker;
   }

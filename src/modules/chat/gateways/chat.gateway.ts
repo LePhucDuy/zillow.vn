@@ -1,4 +1,3 @@
-import { generatePublicImageUrl } from '@/core/utils/image.util';
 import {
   MessageBody,
   OnGatewayConnection,
@@ -65,10 +64,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {
     const { roomId, senderId, content, avatar } = payload;
 
-    await this.chatService.updateMemberAvatar(
-      senderId,
-      generatePublicImageUrl(avatar),
-    );
+    await this.chatService.updateMemberAvatar(senderId, avatar);
 
     const message = await this.chatService.storeMessage(
       roomId,
@@ -81,7 +77,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       ...message,
       sender: {
         ...message.sender,
-        avatarUrl: generatePublicImageUrl(avatar),
+        avatarUrl: avatar,
       },
     });
 
@@ -89,7 +85,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     updatedRoom.members = updatedRoom.members?.map((m) => ({
       ...m,
-      avatar: m.avatar ? generatePublicImageUrl(m.avatar) : null,
+      avatar: m.avatar ? m.avatar : null,
     }));
 
     this.server.to(roomId).emit('update_room_list', {

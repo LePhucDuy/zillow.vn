@@ -65,18 +65,19 @@ export class BrokersAdminController {
   @Get(':id/certificates')
   async findCertificates(@Param('id') id: number) {
     const result = await this.brokerCertificatesService.findByBrokerId(id);
-    const transformedResult = await Promise.all(
-      result.map(async (cert) => {
-        const presignedUrl = await this.minioClientService.getPresignedUrl(
-          cert.url,
-        );
-        return {
-          ...cert,
-          url: presignedUrl,
-        };
-      }),
-    );
+    // const transformedResult = await Promise.all(
+    //   result.map(async (cert) => {
+    //     const presignedUrl = await this.minioClientService.getPresignedUrl(
+    //       cert.url,
+    //     );
+    //     return {
+    //       ...cert,
+    //       url: presignedUrl,
+    //     };
+    //   }),
+    // );
 
-    return transformedResult;
+    // return transformedResult;
+    return result;
   }
 }

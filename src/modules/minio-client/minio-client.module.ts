@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestMinioModule } from 'nestjs-minio/dist/nest-minio.module';
 import { MinioClientService } from './minio-client.service';
+import { MinioClientController } from './minio-client.controller';
 
 @Global()
 @Module({
@@ -20,5 +21,6 @@ import { MinioClientService } from './minio-client.service';
   ],
   providers: [MinioClientService],
   exports: [MinioClientService],
+  controllers: [MinioClientController],
 })
 export class MinioClientModule {}

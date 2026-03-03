@@ -35,14 +35,15 @@ export class ListingDocumentsController {
   @UseGuards(JwtAuthGuard)
   async findAll(@Query() query: ListingDocumentFiltersDto) {
     const documents = await this.listingDocumentsService.findAll(query);
-    const transformedDocuments = documents.map(async (doc) => {
-      return {
-        ...doc,
-        fileUrl: await this.minioClientService.getPresignedUrl(doc.fileName),
-      };
-    });
+    // const transformedDocuments = documents.map(async (doc) => {
+    //   return {
+    //     ...doc,
+    //     fileUrl: await this.minioClientService.getPresignedUrl(doc.fileName),
+    //   };
+    // });
 
-    return Promise.all(transformedDocuments);
+    // return Promise.all(transformedDocuments);
+    return documents;
   }
 
   @Get(':id')
