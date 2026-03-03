@@ -39,7 +39,7 @@ export interface IUserResponseDto {
   vneid?: Status;
   isBroker?: boolean;
   avatar?: string;
-  avatarUrl?: string | null;
+  // avatarUrl?: string | null;
   broker?: IBrokerResponseDto;
   pointWallet?: PointWalletResponseDto;
 }
@@ -93,8 +93,8 @@ export class UserWithoutPassResponseDto
   isBroker?: boolean;
   @Expose()
   avatar?: string;
-  @Expose()
-  avatarUrl?: string | null;
+  // @Expose()
+  // avatarUrl?: string | null;
   @Expose()
   broker?: BrokerResponseDto;
   @Expose()
@@ -121,8 +121,8 @@ export class UserBasicDetailResponseDto
   phone?: string;
   @Expose()
   address?: string;
-  @Expose()
-  avatarUrl?: string;
+  // @Expose()
+  // avatarUrl?: string;
 }
 
 @Exclude()
@@ -132,7 +132,7 @@ export class UserBrokerResponseDto
 {
   @Expose() id: number;
   @Expose() fullName: string;
-  @Expose() avatarUrl?: string;
+  // @Expose() avatarUrl?: string;
   @Expose()
   @Transform(({ value }) => {
     if (!value) return value;
@@ -166,8 +166,8 @@ export class UserBrokerDetailResponseDto
   @Expose()
   address?: string;
 
-  @Expose()
-  avatarUrl?: string;
+  // @Expose()
+  // avatarUrl?: string;
 
   @Expose()
   province?: ProvinceResponseDto;

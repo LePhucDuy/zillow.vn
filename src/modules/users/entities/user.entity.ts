@@ -185,11 +185,11 @@ export class UserEntity {
     return this.brokerStatus === BrokerStatus.APPROVED;
   }
 
-  @Expose()
-  get avatarUrl() {
-    if (this.avatar) {
-      return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.avatar}`;
-    }
-    return null;
-  }
+  // @Expose()
+  // get avatarUrl() {
+  //   if (this.avatar) {
+  //     return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.avatar}`;
+  //   }
+  //   return null;
+  // }
 }

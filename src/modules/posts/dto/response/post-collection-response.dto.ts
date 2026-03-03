@@ -15,8 +15,8 @@ export class PostCollectionResponseDto extends BaseResponseDto {
   excerpt: string;
   @Expose()
   featuredImage?: string;
-  @Expose()
-  featuredImageUrl?: string;
+  // @Expose()
+  // featuredImageUrl?: string;
   @Expose()
   isFeatured: boolean;
   @Expose()

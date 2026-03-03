@@ -65,7 +65,7 @@ export class ChatService {
         {
           userId: user1.id,
           fullName: user1.fullName,
-          avatar: user1.avatarUrl || '',
+          avatar: user1.avatar || '',
           joinedAt: now,
           lastMessage: null,
         },
@@ -75,7 +75,7 @@ export class ChatService {
             user2.broker?.brokerType === BrokerType.ENTERPRISE
               ? user2.broker.companyName
               : user2.fullName,
-          avatar: user2.avatarUrl || '',
+          avatar: user2.avatar || '',
           joinedAt: now,
           lastMessage: null,
         },

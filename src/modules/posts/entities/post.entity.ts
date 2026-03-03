@@ -61,13 +61,13 @@ export class PostEntity {
   })
   featuredImage?: string;
 
-  @Expose()
-  get featuredImageUrl() {
-    if (this.featuredImage) {
-      return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.featuredImage}`;
-    }
-    return null;
-  }
+  // @Expose()
+  // get featuredImageUrl() {
+  //   if (this.featuredImage) {
+  //     return `${process.env.MINIO_URL}/${process.env.MINIO_BUCKET}/${this.featuredImage}`;
+  //   }
+  //   return null;
+  // }
 
   @Column({
     name: 'is_featured',

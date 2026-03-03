@@ -32,6 +32,6 @@ export class ListingDocumentEntity {
   @JoinColumn({ name: 'listing_id' })
   listing: ListingEntity;
 
-  @Expose()
-  fileUrl?: string;
+  // @Expose()
+  // fileUrl?: string;
 }
