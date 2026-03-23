@@ -31,6 +31,8 @@ export class PostCategoriesService {
     }
 
     if (input.slug) {
+      input.slug = StringUtil.generateSlug(input.slug);
+
       const isSlugUnique = await this.ensureSlugIsUnique(input.slug);
 
       if (!isSlugUnique) {

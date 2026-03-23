@@ -257,6 +257,10 @@ export class ListingsService extends BaseService<ListingEntity> {
             (alias) =>
               `unaccent(LOWER(${alias})) LIKE unaccent(LOWER('%${search}%'))`,
           ),
+          address: Raw(
+            (alias) =>
+              `unaccent(LOWER(${alias})) LIKE unaccent(LOWER('%${search}%'))`,
+          ),
         },
       },
     ];

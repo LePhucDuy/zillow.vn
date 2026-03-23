@@ -34,7 +34,7 @@ export class SmsOtpService implements INotificationService {
         ),
       );
 
-      console.log('OTP SMS Response:', response.data);
+      // console.log('OTP SMS Response:', response.data);
       if (response.data.error == 1) {
         throw new Error(response.data.error_text);
       }

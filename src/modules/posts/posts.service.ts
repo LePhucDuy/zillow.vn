@@ -32,7 +32,21 @@ export class PostsService {
     return count === 0;
   }
 
+  private async ensureTitleIsUnique(title: string): Promise<boolean> {
+    const count = await this.postRepository.count({
+      where: { title },
+    });
+
+    return count === 0;
+  }
+
   async create(input: CreatePostDto): Promise<PostEntity> {
+    const isTitleUnique = await this.ensureTitleIsUnique(input.title);
+
+    if (!isTitleUnique) {
+      throw new ConflictException('Tiêu đề đã tồn tại');
+    }
+
     input.slug = input.slug?.trim()
       ? StringUtil.generateSlug(input.slug)
       : StringUtil.generateSlug(input.title);
