@@ -16,7 +16,7 @@ import {
   DataSource,
   EntityManager,
   FindManyOptions,
-  MoreThanOrEqual,
+  LessThanOrEqual,
   Raw,
   Repository,
 } from 'typeorm';
@@ -231,7 +231,7 @@ export class ListingsService extends BaseService<ListingEntity> {
       ...(filters.isFeature && { isFeatured: filters.isFeature }),
       ...(filters.status && { status: filters.status }),
       ...(filters.updatedAt && {
-        updatedAt: MoreThanOrEqual(new Date(filters.updatedAt)),
+        updatedAt: LessThanOrEqual(new Date(filters.updatedAt)),
       }),
     };
   }

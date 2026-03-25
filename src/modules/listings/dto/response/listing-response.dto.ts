@@ -135,6 +135,9 @@ export class ListingListResponseDto
   createdAt?: Date;
 
   @Expose()
+  updatedAt?: Date;
+
+  @Expose()
   @Type(() => PropertyBasicDetailResponseDto)
   property?: IPropertyResponseDto;
 
