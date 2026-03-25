@@ -126,6 +126,17 @@ export class AuthService {
       throw new UnauthorizedException('Mật khẩu cũ không chính xác');
     }
 
+    const isSamePassword = await this.userPasswordService.verifyPassword(
+      id,
+      input.newPassword,
+    );
+
+    if (isSamePassword) {
+      throw new BadRequestException(
+        'Mật khẩu mới không được trùng mật khẩu cũ',
+      );
+    }
+
     return this.userPasswordService.updatePassword(id, input.newPassword);
   }
 
